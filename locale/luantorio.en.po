@@ -1,0 +1,252 @@
+# English translations for Luantorio.
+msgid ""
+msgstr ""
+"Project-Id-Version: Luantorio\n"
+"PO-Revision-Date: 2026-12-04 09:34+0000\n"
+"Last-Translator: Luantorio contributors\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: api_machines.lua:6
+msgid "Idle"
+msgstr "Idle"
+
+#: api_machines.lua:7
+msgid "Active"
+msgstr "Active"
+
+#: api_machines.lua:8
+msgid "No Power"
+msgstr "No Power"
+
+#: api_machines.lua:9
+msgid "Output Full"
+msgstr "Output Full"
+
+#: api_machines.lua:51
+msgid "@1/@2 FE"
+msgstr "@1/@2 FE"
+
+#: api_machines.lua:53
+msgid "@1: @2 (@3% | @4)"
+msgstr "@1: @2 (@3% | @4)"
+
+#: api_machines.lua:57
+msgid "No Recipe Selected"
+msgstr "No Recipe Selected"
+
+#: api_machines.lua:67
+msgid "@1: No Recipe Selected"
+msgstr "@1: No Recipe Selected"
+
+#: api_recipes.lua:51
+msgid "Iron Dust"
+msgstr "Iron Dust"
+
+#: api_recipes.lua:52
+msgid "Copper Dust"
+msgstr "Copper Dust"
+
+#: api_recipes.lua:53
+msgid "Gold Dust"
+msgstr "Gold Dust"
+
+#: api_recipes.lua:54
+msgid "Tin Dust"
+msgstr "Tin Dust"
+
+#: api_recipes.lua:55
+msgid "Coal Dust"
+msgstr "Coal Dust"
+
+#: api_storage.lua:154
+msgid "Empty"
+msgstr "Empty"
+
+#: api_storage.lua:164
+msgid "Cache: @1 (@2/@3)"
+msgstr "Cache: @1 (@2/@3)"
+
+#: cable.lua:6
+msgid "LV Copper Cable"
+msgstr "LV Copper Cable"
+
+#: cable.lua:27
+msgid "Cable is not connected to an energy grid."
+msgstr "Cable is not connected to an energy grid."
+
+#: cable.lua:29
+msgid "Grid @1 | Supply: @2 FE/s | Demand: @3 FE/s | Satisfaction: @4% | Stored: @5 / @6 FE"
+msgstr "Grid @1 | Supply: @2 FE/s | Demand: @3 FE/s | Satisfaction: @4% | Stored: @5 / @6 FE"
+
+#: cache.lua:211
+msgid "Cache"
+msgstr "Cache"
+
+#: components.lua:10
+msgid "Iron Plate"
+msgstr "Iron Plate"
+
+#: components.lua:12
+msgid "Iron Rod"
+msgstr "Iron Rod"
+
+#: components.lua:14
+msgid "Iron Screw"
+msgstr "Iron Screw"
+
+#: components.lua:16
+msgid "Copper Wire"
+msgstr "Copper Wire"
+
+#: components.lua:18
+msgid "Tin Plate"
+msgstr "Tin Plate"
+
+#: components.lua:20
+msgid "Tin Gear"
+msgstr "Tin Gear"
+
+#: components.lua:22
+msgid "Lead Plate"
+msgstr "Lead Plate"
+
+#: components.lua:24
+msgid "Silver Wire"
+msgstr "Silver Wire"
+
+#: components.lua:42
+msgid "@1 (@2 @3 -> @4)"
+msgstr "@1 (@2 @3 -> @4)"
+
+#: constructor.lua:6
+msgid "Electric Constructor"
+msgstr "Electric Constructor"
+
+#: conveyor.lua:117
+msgid "Conveyor Belt"
+msgstr "Conveyor Belt"
+
+#: conveyor.lua:174
+msgid "Conveyor Line (Jammed)"
+msgstr "Conveyor Line (Jammed)"
+
+#: conveyor.lua:176
+msgid "Conveyor is running smoothly. Total Length: @1"
+msgstr "Conveyor is running smoothly. Total Length: @1"
+
+#: conveyor_lift.lua:322
+msgid "Conveyor Lift"
+msgstr "Conveyor Lift"
+
+#: conveyor_lift.lua:352
+msgid "Conveyor Lift (Jammed)"
+msgstr "Conveyor Lift (Jammed)"
+
+#: conveyor_lift.lua:354
+msgid "Extend the conveyor lift to connect both ports."
+msgstr "Extend the conveyor lift to connect both ports."
+
+#: conveyor_lift.lua:356
+msgid "Up"
+msgstr "Up"
+
+#: conveyor_lift.lua:356
+msgid "Down"
+msgstr "Down"
+
+#: conveyor_lift.lua:357
+msgid "Conveyor Lift: @1 (@2 blocks)"
+msgstr "Conveyor Lift: @1 (@2 blocks)"
+
+#: electric_crusher.lua:5
+msgid "Electric Crusher"
+msgstr "Electric Crusher"
+
+#: electric_smelter.lua:5
+msgid "Electric Smelter"
+msgstr "Electric Smelter"
+
+#: ores.lua:8
+msgid "Lead Ore"
+msgstr "Lead Ore"
+
+#: ores.lua:8
+msgid "Lead Lump"
+msgstr "Lead Lump"
+
+#: ores.lua:9
+msgid "Lead Ingot"
+msgstr "Lead Ingot"
+
+#: ores.lua:9
+msgid "Lead Dust"
+msgstr "Lead Dust"
+
+#: ores.lua:13
+msgid "Silver Ore"
+msgstr "Silver Ore"
+
+#: ores.lua:13
+msgid "Silver Lump"
+msgstr "Silver Lump"
+
+#: ores.lua:14
+msgid "Silver Ingot"
+msgstr "Silver Ingot"
+
+#: ores.lua:14
+msgid "Silver Dust"
+msgstr "Silver Dust"
+
+#: solid_generator.lua:58
+msgid "@1 / @2 FE"
+msgstr "@1 / @2 FE"
+
+#: solid_generator.lua:60
+msgid "Solid-Fuel Generator: Active (@1 / @2 FE | +@3 FE/s)"
+msgstr "Solid-Fuel Generator: Active (@1 / @2 FE | +@3 FE/s)"
+
+#: solid_generator.lua:61
+msgid "Solid-Fuel Generator: Idle (@1 / @2 FE)"
+msgstr "Solid-Fuel Generator: Idle (@1 / @2 FE)"
+
+#: solid_generator.lua:64 solid_generator.lua:119
+msgid "Solid-Fuel Generator"
+msgstr "Solid-Fuel Generator"
+
+#: solid_generator.lua:65
+msgid "Fuel"
+msgstr "Fuel"
+
+#: splitter_merger.lua:145
+msgid "Conveyor Splitter"
+msgstr "Conveyor Splitter"
+
+#: splitter_merger.lua:157
+msgid "Conveyor Merger"
+msgstr "Conveyor Merger"
+
+#: strongbox.lua:13 strongbox.lua:25
+msgid "Strongbox"
+msgstr "Strongbox"
+
+#: wrench.lua:19
+msgid "Factory Wrench"
+msgstr "Factory Wrench"
+
+#: wrench.lua:28
+msgid "Conveyor Lift direction: Up"
+msgstr "Conveyor Lift direction: Up"
+
+#: wrench.lua:29
+msgid "Conveyor Lift direction: Down"
+msgstr "Conveyor Lift direction: Down"
+
+#: wrench.lua:32
+msgid "Conveyor line direction reversed."
+msgstr "Conveyor line direction reversed."
