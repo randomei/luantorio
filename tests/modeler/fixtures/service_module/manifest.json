@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "service_module",
+  "namespace": "modeler_runtime",
+  "structure_version": 1,
+  "controller": {
+    "node": "modeler_runtime:controller",
+    "active_node": "modeler_runtime:controller_active"
+  },
+  "layers": [["CBI", "B._"]],
+  "symbols": {
+    "B": {
+      "role": "casing",
+      "nodes": ["luantorio:industrial_casing", "default:steelblock"]
+    },
+    "I": {
+      "role": "item_input",
+      "node": "luantorio:item_input_port",
+      "port_id": "supply",
+      "face": "right",
+      "inventory": "supply"
+    }
+  },
+  "texture": {"atlas_size": 64, "tile_size": 16, "padding": 1, "active_variant": true},
+  "export": {
+    "format": "obj",
+    "asset_prefix": "modeler_service_module",
+    "lua_file": "service_module_geometry.lua",
+    "variants": [{
+      "offset": [2, 0, 0],
+      "base_node": "luantorio:item_input_port",
+      "rotation_offset": 1
+    }]
+  },
+  "connector_anchors": {"supply": [2.5, 0.02, 0]},
+  "collision": {
+    "mode": "hybrid",
+    "overrides": [{
+      "offset": [2, 0, 0],
+      "collision": [[-0.5, -0.5, -0.32, 0.42, 0.26, 0.32]],
+      "selection": [[-0.5, -0.5, -0.36, 0.5, 0.28, 0.36]]
+    }]
+  }
+}

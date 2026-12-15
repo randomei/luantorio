@@ -5,6 +5,7 @@ luantorio.machines.register({
     name = "luantorio:constructor",
     description = S("Electric Constructor"),
     recipe_choices = recipes.constructing,
+    get_recipe = recipes.get_constructing,
     recipe = function(item_name, meta)
         local recipe = recipes.get_constructing(meta:get_string("recipe_id"))
         if recipe and recipe.input == item_name then return recipe end

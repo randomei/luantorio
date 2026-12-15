@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "industrial_sieve",
+  "namespace": "luantorio",
+  "structure_version": 1,
+  "controller": {
+    "node": "luantorio:sieve_controller",
+    "formed_node": "luantorio:sieve_controller_formed",
+    "active_node": "luantorio:sieve_controller_active"
+  },
+  "layers": [["SSS", "SSS"], ["ICD", "SEW"]],
+  "symbols": {
+    "S": {"node": "luantorio:industrial_casing", "role": "casing"},
+    "I": {"node": "luantorio:item_input_port", "role": "item_input",
+          "port_id": "input", "inventory": "src", "face": "left"},
+    "D": {"node": "luantorio:item_output_port", "role": "item_output",
+          "port_id": "product", "inventory": "dst_product", "face": "right"},
+    "W": {"node": "luantorio:item_output_port", "role": "item_output",
+          "port_id": "gravel", "inventory": "dst_gravel", "face": "right"},
+    "E": {"node": "luantorio:energy_port_lv", "role": "energy_input",
+          "port_id": "power", "tier": 1, "face": "back"}
+  },
+  "texture": {
+    "atlas_size": 64, "tile_size": 16, "padding": 1,
+    "active_variant": true, "front_material": "panel", "front_size": 32
+  },
+  "export": {
+    "format": "obj", "asset_prefix": "luantorio_industrial_sieve",
+    "lua_file": "industrial_sieve_geometry.lua"
+  },
+  "materials": {
+    "product_teal": {"color": "#487d78", "accent": "#99c9b3", "details": ["edges"]},
+    "gravel_ochre": {"color": "#a06a37", "accent": "#ebb96b", "details": ["edges"]},
+    "woven_screen": {"color": "#313b3d", "accent": "#81938c", "details": ["wire_mesh"]}
+  },
+  "connector_anchors": {
+    "input": [-1.5, -0.365, 0],
+    "product": [1.5, -0.365, 0],
+    "gravel": [1.5, -0.365, 1],
+    "power": [0, 0, 1.5]
+  },
+  "geometry_budget": {"target_triangles_per_cell": 150,
+                      "warning_triangles_per_cell": 300, "warning_boxes_per_cell": 16}
+}

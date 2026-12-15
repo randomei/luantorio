@@ -1,0 +1,3765 @@
+{
+  "asset_prefix": "luantorio_refractory_furnace",
+  "atlas_regions": {
+    "coil_copper": [
+      1,
+      1,
+      14,
+      14
+    ],
+    "combustion": [
+      17,
+      1,
+      14,
+      14
+    ],
+    "dark_steel": [
+      33,
+      1,
+      14,
+      14
+    ],
+    "electrum": [
+      49,
+      1,
+      14,
+      14
+    ],
+    "feed_blue": [
+      1,
+      17,
+      14,
+      14
+    ],
+    "feed_ochre": [
+      17,
+      17,
+      14,
+      14
+    ],
+    "firebrick": [
+      33,
+      17,
+      14,
+      14
+    ],
+    "indicator_on": [
+      49,
+      17,
+      14,
+      14
+    ],
+    "insulation": [
+      1,
+      33,
+      14,
+      14
+    ],
+    "iron": [
+      17,
+      33,
+      14,
+      14
+    ],
+    "panel": [
+      33,
+      33,
+      14,
+      14
+    ],
+    "refractory": [
+      49,
+      33,
+      14,
+      14
+    ],
+    "steel": [
+      1,
+      49,
+      14,
+      14
+    ]
+  },
+  "files": {
+    "models/luantorio_refractory_furnace_refractory_furnace_controller_formed.obj": "35a864a4948fd4fe87f4b3ad0d2b61df6c9d3041db58cfe864461b049df1ead1",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_0_1.obj": "217aeca27c51bd53a0d3f94d8c2cecf2d5cad629de0c0dbbd329f76a5743ede9",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_0_2.obj": "e9c65205d90b56d26a6e72689ae215655198c7bb6130d88210050e3c6365979f",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_1_0.obj": "a733d25bdd4028b8e728358b787012356d10d879087b5cf22df783f122f28833",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_1_1.obj": "5d02368c426524031ac0cf524f733a3de0c838e453edfa37e14949d34090ade7",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_1_2.obj": "983c9335cafb489180e0908d859238f1fb6c11dd708b381ec196dd1405e186cf",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_m1_0.obj": "b3b4d4aef5390c767e0c1c9e28bb1f07f43b5b1b0e0a3abaf5a83493ffca179f",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_m1_1.obj": "87057c76df500974b052ce7f3f268d20d938569b8fb5924cf4e924724a02bee6",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_m1_2.obj": "49a27c54a8d310d68e9ce4ad54a224c8c0f624b9f7db8bc158f14ef0174b64b8",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_0_0.obj": "a474dbe51006c5f836ba56d00869aeba96885782004f31439f3d3a01e7e441e8",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_0_1.obj": "007fd9e68b885e2574ced3edb8acbcb5c222d4bfba020507e8ecf76f5d0b22ba",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_0_2.obj": "a9eb77e56fcc90f563802cb380d12f0689ca1798a4d58694d3b2a62094c0cf98",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_1_0.obj": "cda91b51483f894786411df58ce973b318c672e871d36b217f637f1e3d262501",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_1_1.obj": "f7695e0e7cee37ee1eb6a2ca35daf691a85d2d0fa93c039b0899f7ecbdd7ea1f",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_1_2.obj": "de1bf0ffe971a65f6c720bda8916b4ac1521fc99f95867bcf6df6a245d319c2a",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_m1_0.obj": "2e282e1a1e1ac590b8a7be06afb1d6eefcb1f8218b5ddce03a0b47e66fe6561c",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_m1_1.obj": "7e9734136c9142c507269b4d6b1337958ab25d66ed5359ad23403234bf008bc9",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_m1_2.obj": "ff40a4bc90490a10ed34b81d9cd0688393daf3ee6117d7899dcac3469beaebf7",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_0_0.obj": "7495b9775dfb940d1d56f9cb868f888792dda249ec82ed9f134ee00deefcf2ac",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_0_1.obj": "0353f89a7da2d33e2a7e97459dd3696bc0661c94cf020b719a001a7b1dfcc840",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_0_2.obj": "aea68a549a6f3487dd382db2e96dbf63619680cf005df34b24c786b634cd2b99",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_1_0.obj": "a56e1432dfa895cfdf525e605a0c88f6cf55260d964cd4f0e91109a206de38b1",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_1_1.obj": "48520678f790552727d69ca2d104b77ebb76fe4287a5c5698ac1ac22a6ff8638",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_1_2.obj": "cf79bbdddee6d72dcc72d32f195b3a5f5dc161e60a37af9fcaad92748a096c8a",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_m1_0.obj": "44f6e117b720228f45c3dbc624ebb5cebe69001dedd5f451e34d6fe33caaef60",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_m1_1.obj": "1b6b4d6deffe261a1cd61169b9b5a89422966c7de7bdc332d57527f12505ce8f",
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_m1_2.obj": "5b37a506839211214a7350e3a7d2e9a9a2737f75c0953f4fc61b461615b86331",
+    "refractory_furnace_geometry.lua": "a1ecfe5a19f40bf3006c06251ac6f3ae02d66c7a248654fdb452f4f1f738f573",
+    "textures/luantorio_refractory_furnace_atlas.png": "5b907a74d6ec98b2fd7b4a196ea9414a4eeced78b4ab61d3cf5d70571f2acfd3",
+    "textures/luantorio_refractory_furnace_atlas_active.png": "4085c4a5b48657e0d0c5d3ea37803dcb15873ce9ebca7f008dd34f2a27c4286d",
+    "textures/luantorio_refractory_furnace_front.png": "3ecc8e2e850c2abcdd2c1c11fe6013b5fc5b286a54afd75339586eed4ec57b50"
+  },
+  "format": 1,
+  "machine": "refractory_furnace",
+  "meshes": {
+    "models/luantorio_refractory_furnace_refractory_furnace_controller_formed.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          2
+        ],
+        [
+          "iron",
+          6
+        ],
+        [
+          "refractory",
+          6
+        ],
+        [
+          "combustion",
+          2
+        ],
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "panel",
+          2
+        ],
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "indicator_on",
+          12
+        ]
+      ],
+      "triangles": 50
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_0_1.obj": {
+      "material_runs": [
+        [
+          "refractory",
+          12
+        ]
+      ],
+      "triangles": 12
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_0_2.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          2
+        ]
+      ],
+      "triangles": 2
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_1_0.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          4
+        ],
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "steel",
+          8
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          10
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          10
+        ],
+        [
+          "iron",
+          6
+        ],
+        [
+          "refractory",
+          6
+        ]
+      ],
+      "triangles": 66
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_1_1.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          2
+        ],
+        [
+          "dark_steel",
+          4
+        ],
+        [
+          "steel",
+          8
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          10
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          10
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          10
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          10
+        ]
+      ],
+      "triangles": 86
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_1_2.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          4
+        ],
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "steel",
+          8
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          10
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          10
+        ]
+      ],
+      "triangles": 54
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_m1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "firebrick",
+          4
+        ]
+      ],
+      "triangles": 26
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_m1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "steel",
+          4
+        ],
+        [
+          "dark_steel",
+          4
+        ],
+        [
+          "firebrick",
+          2
+        ]
+      ],
+      "triangles": 18
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_0_m1_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "firebrick",
+          4
+        ]
+      ],
+      "triangles": 26
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_0_0.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          6
+        ],
+        [
+          "steel",
+          10
+        ],
+        [
+          "iron",
+          14
+        ],
+        [
+          "refractory",
+          8
+        ],
+        [
+          "steel",
+          58
+        ]
+      ],
+      "triangles": 96
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_0_1.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          2
+        ],
+        [
+          "steel",
+          10
+        ]
+      ],
+      "triangles": 12
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_0_2.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          6
+        ],
+        [
+          "steel",
+          26
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          10
+        ],
+        [
+          "dark_steel",
+          34
+        ]
+      ],
+      "triangles": 124
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_1_0.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          9
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          42
+        ],
+        [
+          "iron",
+          14
+        ],
+        [
+          "refractory",
+          8
+        ],
+        [
+          "steel",
+          10
+        ]
+      ],
+      "triangles": 123
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_1_1.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          4
+        ],
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          42
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          42
+        ]
+      ],
+      "triangles": 130
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_1_2.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          9
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          42
+        ],
+        [
+          "steel",
+          22
+        ],
+        [
+          "insulation",
+          10
+        ],
+        [
+          "dark_steel",
+          22
+        ]
+      ],
+      "triangles": 145
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_m1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "steel",
+          12
+        ],
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "firebrick",
+          9
+        ]
+      ],
+      "triangles": 39
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_m1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "firebrick",
+          4
+        ]
+      ],
+      "triangles": 24
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_1_m1_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "steel",
+          12
+        ],
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "firebrick",
+          9
+        ],
+        [
+          "steel",
+          22
+        ]
+      ],
+      "triangles": 61
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_0_0.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          6
+        ],
+        [
+          "steel",
+          10
+        ],
+        [
+          "iron",
+          14
+        ],
+        [
+          "refractory",
+          8
+        ],
+        [
+          "steel",
+          22
+        ],
+        [
+          "feed_blue",
+          12
+        ],
+        [
+          "steel",
+          24
+        ],
+        [
+          "feed_blue",
+          12
+        ]
+      ],
+      "triangles": 108
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_0_1.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          2
+        ],
+        [
+          "steel",
+          10
+        ],
+        [
+          "feed_ochre",
+          12
+        ],
+        [
+          "steel",
+          24
+        ],
+        [
+          "feed_ochre",
+          12
+        ]
+      ],
+      "triangles": 60
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_0_2.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          6
+        ],
+        [
+          "steel",
+          10
+        ]
+      ],
+      "triangles": 16
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_1_0.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          9
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          42
+        ],
+        [
+          "iron",
+          14
+        ],
+        [
+          "refractory",
+          8
+        ],
+        [
+          "steel",
+          10
+        ]
+      ],
+      "triangles": 123
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_1_1.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          4
+        ],
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          42
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          42
+        ]
+      ],
+      "triangles": 130
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_1_2.obj": {
+      "material_runs": [
+        [
+          "firebrick",
+          9
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "insulation",
+          8
+        ],
+        [
+          "coil_copper",
+          42
+        ]
+      ],
+      "triangles": 91
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_m1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "steel",
+          12
+        ],
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "firebrick",
+          9
+        ]
+      ],
+      "triangles": 39
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_m1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "firebrick",
+          4
+        ]
+      ],
+      "triangles": 24
+    },
+    "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_m1_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "steel",
+          12
+        ],
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "firebrick",
+          9
+        ]
+      ],
+      "triangles": 39
+    }
+  },
+  "parts": [
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.34,
+          -0.49,
+          -0.41,
+          0.1,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.47,
+          -0.29,
+          -0.38,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.39,
+          -0.29,
+          -0.46,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.45,
+          0.26,
+          -0.44,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.22,
+          0.49,
+          -0.08,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.12,
+          0.49,
+          -0.18,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_m1_m1_0",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_m1_0.obj",
+      "offset": [
+        -1,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.34,
+          -0.49,
+          -0.41,
+          0.1,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.47,
+          -0.29,
+          -0.46,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.45,
+          0.26,
+          -0.44,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.22,
+          0.47,
+          -0.18,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.22,
+          -0.49,
+          -0.41,
+          0.22,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.38,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.46,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.44,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.08,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.18,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_0_m1_0",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_0_m1_0.obj",
+      "offset": [
+        0,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.22,
+          -0.49,
+          -0.41,
+          0.22,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.46,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.44,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.47,
+          -0.18,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.1,
+          -0.49,
+          -0.41,
+          0.34,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.38,
+          0.47,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.46,
+          0.39,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.44,
+          0.45,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.08,
+          0.22,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.18,
+          0.12,
+          0.5,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_1_m1_0",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_1_m1_0.obj",
+      "offset": [
+        1,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.1,
+          -0.49,
+          -0.41,
+          0.34,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.46,
+          0.47,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.44,
+          0.45,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.47,
+          -0.18,
+          0.22,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.34,
+          -0.49,
+          -0.5,
+          0.1,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.47,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.39,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.45,
+          0.26,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.22,
+          0.49,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.12,
+          0.49,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_m1_m1_1",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_m1_1.obj",
+      "offset": [
+        -1,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.34,
+          -0.49,
+          -0.5,
+          0.1,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.47,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.45,
+          0.26,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.22,
+          0.47,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.22,
+          -0.49,
+          -0.5,
+          0.22,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_0_m1_1",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_0_m1_1.obj",
+      "offset": [
+        0,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.22,
+          -0.49,
+          -0.5,
+          0.22,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.47,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.1,
+          -0.49,
+          -0.5,
+          0.34,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.47,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.39,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.5,
+          0.45,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.5,
+          0.22,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.5,
+          0.12,
+          0.5,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_1_m1_1",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_1_m1_1.obj",
+      "offset": [
+        1,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.1,
+          -0.49,
+          -0.5,
+          0.34,
+          -0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.47,
+          0.32,
+          0.5
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.5,
+          0.45,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.47,
+          -0.5,
+          0.22,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.34,
+          -0.49,
+          -0.5,
+          0.1,
+          -0.24,
+          0.41
+        ],
+        [
+          -0.47,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.38
+        ],
+        [
+          -0.39,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.46
+        ],
+        [
+          -0.45,
+          0.26,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.22,
+          0.49,
+          -0.5,
+          0.5,
+          0.5,
+          0.12
+        ],
+        [
+          -0.12,
+          0.49,
+          -0.5,
+          0.5,
+          0.5,
+          0.22
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_m1_m1_2",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_m1_2.obj",
+      "offset": [
+        -1,
+        -1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.34,
+          -0.49,
+          -0.5,
+          0.1,
+          -0.24,
+          0.41
+        ],
+        [
+          -0.47,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.46
+        ],
+        [
+          -0.45,
+          0.26,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.22,
+          0.47,
+          -0.5,
+          0.5,
+          0.5,
+          0.22
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.22,
+          -0.49,
+          -0.5,
+          0.22,
+          -0.24,
+          0.41
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.38
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.46
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.5,
+          0.5,
+          0.5,
+          0.12
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.5,
+          0.5,
+          0.5,
+          0.22
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_0_m1_2",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_0_m1_2.obj",
+      "offset": [
+        0,
+        -1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.22,
+          -0.49,
+          -0.5,
+          0.22,
+          -0.24,
+          0.41
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.5,
+          0.32,
+          0.46
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.5,
+          0.47,
+          -0.5,
+          0.5,
+          0.5,
+          0.22
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.1,
+          -0.49,
+          -0.5,
+          0.34,
+          -0.24,
+          0.41
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.47,
+          0.32,
+          0.38
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.39,
+          0.32,
+          0.46
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.5,
+          0.45,
+          0.5,
+          0.44
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.5,
+          0.22,
+          0.5,
+          0.12
+        ],
+        [
+          -0.5,
+          0.49,
+          -0.5,
+          0.12,
+          0.5,
+          0.22
+        ],
+        [
+          -0.43,
+          0.48,
+          0.125,
+          0.4,
+          0.5,
+          0.325
+        ],
+        [
+          -0.375,
+          0.48,
+          0.07,
+          0.345,
+          0.5,
+          0.38
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_1_m1_2",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_1_m1_2.obj",
+      "offset": [
+        1,
+        -1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.1,
+          -0.49,
+          -0.5,
+          0.34,
+          -0.24,
+          0.41
+        ],
+        [
+          -0.5,
+          -0.29,
+          -0.5,
+          0.47,
+          0.32,
+          0.46
+        ],
+        [
+          -0.5,
+          0.26,
+          -0.5,
+          0.45,
+          0.5,
+          0.44
+        ],
+        [
+          -0.5,
+          0.47,
+          -0.5,
+          0.22,
+          0.5,
+          0.22
+        ],
+        [
+          -0.43,
+          0.48,
+          0.07,
+          0.4,
+          0.5,
+          0.38
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:item_input_port",
+      "collision": [
+        [
+          -0.22,
+          -0.5,
+          -0.08,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.12,
+          -0.5,
+          -0.18,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.29,
+          -0.5,
+          -0.045,
+          -0.17,
+          0.5,
+          0.125
+        ],
+        [
+          0.21,
+          -0.48,
+          -0.325,
+          0.5,
+          0.5,
+          -0.195
+        ],
+        [
+          0.275,
+          -0.48,
+          -0.39,
+          0.5,
+          0.5,
+          -0.13
+        ],
+        [
+          0.4,
+          -0.33,
+          -0.406,
+          0.5,
+          0.5,
+          -0.38
+        ],
+        [
+          0.22,
+          -0.285,
+          -0.45,
+          0.42,
+          -0.155,
+          -0.34
+        ],
+        [
+          0.22,
+          0.465,
+          -0.45,
+          0.42,
+          0.5,
+          -0.34
+        ],
+        [
+          -0.5,
+          -0.413,
+          -0.285,
+          -0.13,
+          -0.2,
+          0.285
+        ],
+        [
+          -0.44,
+          -0.14,
+          -0.3,
+          -0.18,
+          0.23,
+          0.3
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_m1_0_0",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_0_0.obj",
+      "offset": [
+        -1,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.45,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "active_node": "luantorio:refractory_furnace_controller_active",
+      "active_texture": "textures/luantorio_refractory_furnace_atlas_active.png",
+      "base_node": "luantorio:refractory_furnace_controller",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.08,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.18,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.48,
+          -0.325,
+          0.5,
+          0.5,
+          -0.195
+        ],
+        [
+          -0.5,
+          -0.48,
+          -0.39,
+          0.5,
+          0.5,
+          -0.13
+        ],
+        [
+          -0.5,
+          -0.33,
+          -0.406,
+          0.5,
+          0.5,
+          -0.38
+        ],
+        [
+          -0.43,
+          -0.16,
+          -0.459,
+          0.43,
+          0.14,
+          -0.4
+        ],
+        [
+          -0.34,
+          -0.46,
+          -0.49,
+          0.27,
+          -0.23,
+          -0.4
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_controller_formed",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_controller_formed.obj",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.2,
+          0.5,
+          0.5,
+          -0.16
+        ],
+        [
+          -0.5,
+          -0.48,
+          -0.39,
+          0.5,
+          0.5,
+          -0.13
+        ],
+        [
+          -0.5,
+          -0.33,
+          -0.406,
+          0.5,
+          0.5,
+          -0.38
+        ],
+        [
+          -0.43,
+          -0.16,
+          -0.459,
+          0.43,
+          0.14,
+          -0.4
+        ],
+        [
+          -0.34,
+          -0.46,
+          -0.49,
+          0.27,
+          -0.23,
+          -0.4
+        ],
+        [
+          0.29,
+          -0.345,
+          -0.49,
+          0.41,
+          -0.255,
+          -0.47
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:item_output_port",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.08,
+          0.22,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.18,
+          0.12,
+          0.5,
+          0.5
+        ],
+        [
+          0.17,
+          -0.5,
+          -0.045,
+          0.29,
+          0.5,
+          0.125
+        ],
+        [
+          -0.5,
+          -0.48,
+          -0.325,
+          -0.21,
+          0.5,
+          -0.195
+        ],
+        [
+          -0.5,
+          -0.48,
+          -0.39,
+          -0.275,
+          0.5,
+          -0.13
+        ],
+        [
+          -0.5,
+          -0.33,
+          -0.406,
+          -0.4,
+          0.5,
+          -0.38
+        ],
+        [
+          -0.42,
+          -0.285,
+          -0.45,
+          -0.22,
+          -0.155,
+          -0.34
+        ],
+        [
+          -0.42,
+          0.465,
+          -0.45,
+          -0.22,
+          0.5,
+          -0.34
+        ],
+        [
+          0.14,
+          -0.413,
+          -0.285,
+          0.5,
+          -0.18,
+          0.285
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_1_0_0",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_1_0_0.obj",
+      "offset": [
+        1,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.45,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:item_input_port",
+      "collision": [
+        [
+          -0.22,
+          -0.5,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.12,
+          -0.5,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.29,
+          -0.5,
+          -0.085,
+          -0.17,
+          0.5,
+          0.085
+        ],
+        [
+          -0.5,
+          -0.413,
+          -0.285,
+          -0.13,
+          -0.2,
+          0.285
+        ],
+        [
+          -0.44,
+          -0.14,
+          -0.3,
+          -0.18,
+          0.04,
+          0.3
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_m1_0_1",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_0_1.obj",
+      "offset": [
+        -1,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          -0.11,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.41,
+          -0.43,
+          -0.42,
+          0.41,
+          0.4,
+          0.42
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_0_0_1",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_0_0_1.obj",
+      "offset": [
+        0,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.41,
+          -0.43,
+          -0.42,
+          0.41,
+          0.4,
+          0.42
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.22,
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.12,
+          0.5,
+          0.5
+        ],
+        [
+          0.17,
+          -0.5,
+          -0.085,
+          0.29,
+          0.5,
+          0.085
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_1_0_1",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_1_0_1.obj",
+      "offset": [
+        1,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          0.2,
+          -0.5,
+          -0.5,
+          0.24,
+          0.5,
+          0.5
+        ],
+        [
+          0.17,
+          -0.5,
+          -0.085,
+          0.29,
+          0.5,
+          0.085
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.22,
+          -0.5,
+          -0.5,
+          0.5,
+          0.5,
+          0.12
+        ],
+        [
+          -0.12,
+          -0.5,
+          -0.5,
+          0.5,
+          0.5,
+          0.22
+        ],
+        [
+          -0.29,
+          -0.5,
+          -0.125,
+          -0.17,
+          0.5,
+          0.045
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_m1_0_2",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_0_2.obj",
+      "offset": [
+        -1,
+        0,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.22,
+          -0.5,
+          -0.5,
+          0.5,
+          0.5,
+          0.22
+        ],
+        [
+          -0.29,
+          -0.5,
+          -0.125,
+          -0.17,
+          0.5,
+          0.045
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.5,
+          0.5,
+          0.12
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.5,
+          0.5,
+          0.22
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_0_0_2",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_0_0_2.obj",
+      "offset": [
+        0,
+        0,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          0.2,
+          0.5,
+          0.5,
+          0.24
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:energy_port_mv",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.22,
+          0.5,
+          0.12
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.12,
+          0.5,
+          0.22
+        ],
+        [
+          0.17,
+          -0.5,
+          -0.125,
+          0.29,
+          0.5,
+          0.045
+        ],
+        [
+          -0.43,
+          -0.5,
+          0.125,
+          0.4,
+          0.5,
+          0.325
+        ],
+        [
+          -0.375,
+          -0.5,
+          0.07,
+          0.345,
+          0.5,
+          0.38
+        ],
+        [
+          -0.18,
+          -0.18,
+          0.324,
+          0.18,
+          0.18,
+          0.5
+        ],
+        [
+          -0.285,
+          0.33,
+          0.36,
+          0.285,
+          0.5,
+          0.42
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_1_0_2",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_1_0_2.obj",
+      "offset": [
+        1,
+        0,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.22,
+          0.5,
+          0.22
+        ],
+        [
+          0.17,
+          -0.5,
+          -0.125,
+          0.29,
+          0.5,
+          0.045
+        ],
+        [
+          -0.43,
+          -0.5,
+          0.07,
+          0.4,
+          0.5,
+          0.38
+        ],
+        [
+          -0.173866649,
+          -0.173866649,
+          0.324,
+          0.173866649,
+          0.173866649,
+          0.5
+        ],
+        [
+          -0.285,
+          0.33,
+          0.36,
+          0.285,
+          0.5,
+          0.42
+        ],
+        [
+          -0.2508,
+          0.3774,
+          0.331,
+          0.2508,
+          0.4026,
+          0.3836
+        ],
+        [
+          -0.2508,
+          0.4374,
+          0.331,
+          0.2508,
+          0.4626,
+          0.3836
+        ],
+        [
+          -0.2508,
+          0.4774,
+          0.331,
+          0.2508,
+          0.5,
+          0.3836
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.22,
+          -0.5,
+          -0.08,
+          0.5,
+          0.01,
+          0.5
+        ],
+        [
+          -0.12,
+          -0.5,
+          -0.18,
+          0.5,
+          0.01,
+          0.5
+        ],
+        [
+          -0.3,
+          -0.02,
+          -0.19,
+          0.5,
+          0.24,
+          0.5
+        ],
+        [
+          -0.21,
+          -0.02,
+          -0.28,
+          0.5,
+          0.24,
+          0.5
+        ],
+        [
+          -0.27,
+          0.23,
+          -0.045,
+          0.5,
+          0.34,
+          0.125
+        ],
+        [
+          -0.29,
+          -0.5,
+          -0.045,
+          -0.17,
+          0.03,
+          0.125
+        ],
+        [
+          -0.07,
+          0.232,
+          0.25,
+          0.5,
+          0.3,
+          0.5
+        ],
+        [
+          0.016,
+          0.256,
+          0.29,
+          0.144,
+          0.384,
+          0.5
+        ],
+        [
+          0.236,
+          0.256,
+          0.29,
+          0.364,
+          0.384,
+          0.5
+        ],
+        [
+          0.456,
+          0.256,
+          0.29,
+          0.5,
+          0.384,
+          0.5
+        ],
+        [
+          0.21,
+          -0.5,
+          -0.325,
+          0.5,
+          -0.16,
+          -0.195
+        ],
+        [
+          0.275,
+          -0.5,
+          -0.39,
+          0.5,
+          -0.16,
+          -0.13
+        ],
+        [
+          0.4,
+          -0.5,
+          -0.406,
+          0.5,
+          -0.3,
+          -0.38
+        ],
+        [
+          0.22,
+          -0.5,
+          -0.45,
+          0.42,
+          -0.405,
+          -0.34
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_m1_1_0",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_1_0.obj",
+      "offset": [
+        -1,
+        1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.3,
+          -0.5,
+          -0.45,
+          0.5,
+          0.37912829,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.08,
+          0.5,
+          0.01,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.18,
+          0.5,
+          0.01,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.19,
+          0.5,
+          0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.28,
+          0.5,
+          0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          0.23,
+          -0.045,
+          0.5,
+          0.34,
+          0.125
+        ],
+        [
+          -0.5,
+          0.232,
+          0.25,
+          -0.33,
+          0.3,
+          0.5
+        ],
+        [
+          -0.5,
+          0.256,
+          0.29,
+          -0.416,
+          0.384,
+          0.5
+        ],
+        [
+          0.33,
+          0.232,
+          0.25,
+          0.5,
+          0.3,
+          0.5
+        ],
+        [
+          0.416,
+          0.256,
+          0.29,
+          0.5,
+          0.384,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.325,
+          0.5,
+          -0.16,
+          -0.195
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.39,
+          0.5,
+          -0.16,
+          -0.13
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.406,
+          0.5,
+          -0.3,
+          -0.38
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_0_1_0",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_0_1_0.obj",
+      "offset": [
+        0,
+        1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.406,
+          0.5,
+          0.37912829,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.08,
+          0.22,
+          0.01,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.18,
+          0.12,
+          0.01,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.19,
+          0.3,
+          0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.28,
+          0.21,
+          0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          0.23,
+          -0.045,
+          0.27,
+          0.34,
+          0.125
+        ],
+        [
+          0.17,
+          -0.5,
+          -0.045,
+          0.29,
+          0.03,
+          0.125
+        ],
+        [
+          -0.5,
+          0.232,
+          0.25,
+          0.07,
+          0.3,
+          0.5
+        ],
+        [
+          -0.5,
+          0.256,
+          0.29,
+          -0.456,
+          0.384,
+          0.5
+        ],
+        [
+          -0.364,
+          0.256,
+          0.29,
+          -0.236,
+          0.384,
+          0.5
+        ],
+        [
+          -0.144,
+          0.256,
+          0.29,
+          -0.016,
+          0.384,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.325,
+          -0.21,
+          -0.16,
+          -0.195
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.39,
+          -0.275,
+          -0.16,
+          -0.13
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.406,
+          -0.4,
+          -0.3,
+          -0.38
+        ],
+        [
+          -0.42,
+          -0.5,
+          -0.45,
+          -0.22,
+          -0.405,
+          -0.34
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_1_1_0",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_1_1_0.obj",
+      "offset": [
+        1,
+        1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.45,
+          0.3,
+          0.37912829,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.22,
+          -0.5,
+          -0.5,
+          0.5,
+          0.01,
+          0.5
+        ],
+        [
+          -0.12,
+          -0.5,
+          -0.5,
+          0.5,
+          0.01,
+          0.5
+        ],
+        [
+          -0.3,
+          -0.02,
+          -0.5,
+          0.5,
+          0.24,
+          0.5
+        ],
+        [
+          -0.21,
+          -0.02,
+          -0.5,
+          0.5,
+          0.24,
+          0.5
+        ],
+        [
+          -0.27,
+          0.23,
+          -0.085,
+          0.5,
+          0.34,
+          0.085
+        ],
+        [
+          -0.29,
+          -0.5,
+          -0.085,
+          -0.17,
+          0.03,
+          0.085
+        ],
+        [
+          -0.07,
+          0.232,
+          -0.5,
+          0.5,
+          0.3,
+          -0.21
+        ],
+        [
+          0.016,
+          0.256,
+          -0.5,
+          0.144,
+          0.384,
+          -0.25
+        ],
+        [
+          0.236,
+          0.256,
+          -0.5,
+          0.364,
+          0.384,
+          -0.25
+        ],
+        [
+          0.456,
+          0.256,
+          -0.5,
+          0.5,
+          0.384,
+          -0.25
+        ],
+        [
+          -0.07,
+          0.232,
+          0.23,
+          0.5,
+          0.3,
+          0.5
+        ],
+        [
+          0.016,
+          0.256,
+          0.27,
+          0.144,
+          0.384,
+          0.5
+        ],
+        [
+          0.236,
+          0.256,
+          0.27,
+          0.364,
+          0.384,
+          0.5
+        ],
+        [
+          0.456,
+          0.256,
+          0.27,
+          0.5,
+          0.384,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_m1_1_1",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_1_1.obj",
+      "offset": [
+        -1,
+        1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.3,
+          -0.5,
+          -0.5,
+          0.5,
+          0.37912829,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.5,
+          0.01,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.5,
+          0.5,
+          0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          0.23,
+          -0.085,
+          0.5,
+          0.34,
+          0.085
+        ],
+        [
+          -0.5,
+          0.232,
+          -0.5,
+          -0.33,
+          0.3,
+          -0.21
+        ],
+        [
+          -0.5,
+          0.256,
+          -0.5,
+          -0.416,
+          0.384,
+          -0.25
+        ],
+        [
+          -0.5,
+          0.232,
+          0.23,
+          -0.33,
+          0.3,
+          0.5
+        ],
+        [
+          -0.5,
+          0.256,
+          0.27,
+          -0.416,
+          0.384,
+          0.5
+        ],
+        [
+          0.33,
+          0.232,
+          -0.5,
+          0.5,
+          0.3,
+          -0.21
+        ],
+        [
+          0.416,
+          0.256,
+          -0.5,
+          0.5,
+          0.384,
+          -0.25
+        ],
+        [
+          0.33,
+          0.232,
+          0.23,
+          0.5,
+          0.3,
+          0.5
+        ],
+        [
+          0.416,
+          0.256,
+          0.27,
+          0.5,
+          0.384,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_0_1_1",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_0_1_1.obj",
+      "offset": [
+        0,
+        1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.02,
+          -0.5,
+          0.5,
+          0.37912829,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.22,
+          0.01,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.12,
+          0.01,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.5,
+          0.3,
+          0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.5,
+          0.21,
+          0.24,
+          0.5
+        ],
+        [
+          -0.5,
+          0.23,
+          -0.085,
+          0.27,
+          0.34,
+          0.085
+        ],
+        [
+          0.17,
+          -0.5,
+          -0.085,
+          0.29,
+          0.03,
+          0.085
+        ],
+        [
+          -0.5,
+          0.232,
+          -0.5,
+          0.07,
+          0.3,
+          -0.21
+        ],
+        [
+          -0.5,
+          0.256,
+          -0.5,
+          -0.456,
+          0.384,
+          -0.25
+        ],
+        [
+          -0.364,
+          0.256,
+          -0.5,
+          -0.236,
+          0.384,
+          -0.25
+        ],
+        [
+          -0.144,
+          0.256,
+          -0.5,
+          -0.016,
+          0.384,
+          -0.25
+        ],
+        [
+          -0.5,
+          0.232,
+          0.23,
+          0.07,
+          0.3,
+          0.5
+        ],
+        [
+          -0.5,
+          0.256,
+          0.27,
+          -0.456,
+          0.384,
+          0.5
+        ],
+        [
+          -0.364,
+          0.256,
+          0.27,
+          -0.236,
+          0.384,
+          0.5
+        ],
+        [
+          -0.144,
+          0.256,
+          0.27,
+          -0.016,
+          0.384,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_1_1_1",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_1_1_1.obj",
+      "offset": [
+        1,
+        1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.3,
+          0.37912829,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.22,
+          -0.5,
+          -0.5,
+          0.5,
+          0.01,
+          0.12
+        ],
+        [
+          -0.12,
+          -0.5,
+          -0.5,
+          0.5,
+          0.01,
+          0.22
+        ],
+        [
+          -0.3,
+          -0.02,
+          -0.5,
+          0.5,
+          0.24,
+          0.21
+        ],
+        [
+          -0.21,
+          -0.02,
+          -0.5,
+          0.5,
+          0.24,
+          0.3
+        ],
+        [
+          -0.27,
+          0.23,
+          -0.125,
+          0.5,
+          0.34,
+          0.045
+        ],
+        [
+          -0.29,
+          -0.5,
+          -0.125,
+          -0.17,
+          0.03,
+          0.045
+        ],
+        [
+          -0.07,
+          0.232,
+          -0.5,
+          0.5,
+          0.3,
+          -0.23
+        ],
+        [
+          0.016,
+          0.256,
+          -0.5,
+          0.144,
+          0.384,
+          -0.27
+        ],
+        [
+          0.236,
+          0.256,
+          -0.5,
+          0.364,
+          0.384,
+          -0.27
+        ],
+        [
+          0.456,
+          0.256,
+          -0.5,
+          0.5,
+          0.384,
+          -0.27
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_m1_1_2",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_m1_1_2.obj",
+      "offset": [
+        -1,
+        1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.22,
+          -0.5,
+          -0.5,
+          0.5,
+          0.01,
+          0.22
+        ],
+        [
+          -0.3,
+          -0.02,
+          -0.5,
+          0.5,
+          0.24,
+          0.3
+        ],
+        [
+          -0.27,
+          0.23,
+          -0.125,
+          0.5,
+          0.34,
+          0.045
+        ],
+        [
+          -0.29,
+          -0.5,
+          -0.125,
+          -0.17,
+          0.03,
+          0.045
+        ],
+        [
+          -0.07,
+          0.232,
+          -0.5,
+          0.5,
+          0.3,
+          -0.23
+        ],
+        [
+          0.0208717099,
+          0.26087171,
+          -0.5,
+          0.13912829,
+          0.37912829,
+          -0.27
+        ],
+        [
+          0.24087171,
+          0.26087171,
+          -0.5,
+          0.35912829,
+          0.37912829,
+          -0.27
+        ],
+        [
+          0.46087171,
+          0.26087171,
+          -0.5,
+          0.5,
+          0.37912829,
+          -0.27
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.5,
+          0.01,
+          0.12
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.5,
+          0.01,
+          0.22
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.5,
+          0.5,
+          0.24,
+          0.21
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.5,
+          0.5,
+          0.24,
+          0.3
+        ],
+        [
+          -0.5,
+          0.23,
+          -0.125,
+          0.5,
+          0.34,
+          0.045
+        ],
+        [
+          -0.5,
+          0.232,
+          -0.5,
+          -0.33,
+          0.3,
+          -0.23
+        ],
+        [
+          -0.5,
+          0.256,
+          -0.5,
+          -0.416,
+          0.384,
+          -0.27
+        ],
+        [
+          0.33,
+          0.232,
+          -0.5,
+          0.5,
+          0.3,
+          -0.23
+        ],
+        [
+          0.416,
+          0.256,
+          -0.5,
+          0.5,
+          0.384,
+          -0.27
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_0_1_2",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_0_1_2.obj",
+      "offset": [
+        0,
+        1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.5,
+          0.01,
+          0.22
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.5,
+          0.5,
+          0.24,
+          0.3
+        ],
+        [
+          -0.5,
+          0.23,
+          -0.125,
+          0.5,
+          0.34,
+          0.045
+        ],
+        [
+          -0.5,
+          0.232,
+          -0.5,
+          -0.33,
+          0.3,
+          -0.23
+        ],
+        [
+          -0.5,
+          0.26087171,
+          -0.5,
+          -0.42087171,
+          0.37912829,
+          -0.27
+        ],
+        [
+          0.33,
+          0.232,
+          -0.5,
+          0.5,
+          0.3,
+          -0.23
+        ],
+        [
+          0.42087171,
+          0.26087171,
+          -0.5,
+          0.5,
+          0.37912829,
+          -0.27
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    },
+    {
+      "base_node": "luantorio:refractory_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.22,
+          0.01,
+          0.12
+        ],
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.12,
+          0.01,
+          0.22
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.5,
+          0.3,
+          0.24,
+          0.21
+        ],
+        [
+          -0.5,
+          -0.02,
+          -0.5,
+          0.21,
+          0.24,
+          0.3
+        ],
+        [
+          -0.5,
+          0.23,
+          -0.125,
+          0.27,
+          0.34,
+          0.045
+        ],
+        [
+          0.17,
+          -0.5,
+          -0.125,
+          0.29,
+          0.03,
+          0.045
+        ],
+        [
+          -0.5,
+          0.232,
+          -0.5,
+          0.07,
+          0.3,
+          -0.23
+        ],
+        [
+          -0.5,
+          0.256,
+          -0.5,
+          -0.456,
+          0.384,
+          -0.27
+        ],
+        [
+          -0.364,
+          0.256,
+          -0.5,
+          -0.236,
+          0.384,
+          -0.27
+        ],
+        [
+          -0.144,
+          0.256,
+          -0.5,
+          -0.016,
+          0.384,
+          -0.27
+        ],
+        [
+          -0.43,
+          -0.5,
+          0.125,
+          0.4,
+          -0.21,
+          0.325
+        ],
+        [
+          -0.375,
+          -0.5,
+          0.07,
+          0.345,
+          -0.21,
+          0.38
+        ],
+        [
+          -0.285,
+          -0.5,
+          0.36,
+          0.285,
+          -0.37,
+          0.42
+        ]
+      ],
+      "formed_node": "luantorio:refractory_furnace_formed_1_1_2",
+      "mesh": "models/luantorio_refractory_furnace_refractory_furnace_formed_1_1_2.obj",
+      "offset": [
+        1,
+        1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.4,
+          0.37912829,
+          0.42
+        ]
+      ],
+      "texture": "textures/luantorio_refractory_furnace_atlas.png"
+    }
+  ],
+  "statistics": {
+    "active_controller_variants": 1,
+    "atlas_size": [
+      64,
+      64
+    ],
+    "avg_triangles_per_cell": 63.851851851851855,
+    "checked_cells": 27,
+    "collision_boxes": 213,
+    "construction_materials": {
+      "luantorio:energy_port_mv": 1,
+      "luantorio:item_input_port": 2,
+      "luantorio:item_output_port": 1,
+      "luantorio:refractory_casing": 13,
+      "luantorio:refractory_furnace_controller": 1,
+      "luantorio:reinforced_casing": 9
+    },
+    "errors": [],
+    "formed_mappings": 27,
+    "ignored_cells": 0,
+    "machine": "refractory_furnace",
+    "materials": 13,
+    "max_triangles_per_cell": 145,
+    "mesh_files": 27,
+    "physical_cells": 27,
+    "required_air_cells": 0,
+    "selection_boxes": 82,
+    "texture_file_bytes": 6497,
+    "textures": 3,
+    "triangles": 1724,
+    "valid": true,
+    "validation": "static",
+    "warnings": [
+      "(-1, 0, 0): more nodeboxes than the advisory limit",
+      "(1, 0, 0): more nodeboxes than the advisory limit",
+      "(-1, 1, 0): more nodeboxes than the advisory limit",
+      "(0, 1, 0): more nodeboxes than the advisory limit",
+      "(1, 1, 0): more nodeboxes than the advisory limit",
+      "(-1, 1, 1): more nodeboxes than the advisory limit",
+      "(0, 1, 1): more nodeboxes than the advisory limit",
+      "(1, 1, 1): more nodeboxes than the advisory limit",
+      "(-1, 1, 2): more nodeboxes than the advisory limit",
+      "(0, 1, 2): more nodeboxes than the advisory limit",
+      "(1, 1, 2): more nodeboxes than the advisory limit"
+    ]
+  }
+}

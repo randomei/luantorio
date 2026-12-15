@@ -1,0 +1,36 @@
+# Russian translations for Luantorio Warfare.
+msgid ""
+msgstr ""
+"Project-Id-Version: Luantorio Warfare\n"
+"PO-Revision-Date: 2026-12-04 00:00+0000\n"
+"Last-Translator: Luantorio contributors\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#: init.lua:8
+msgid "Bullet Casing"
+msgstr "Патронная гильза"
+
+#: init.lua:12
+msgid "Bullet Tip"
+msgstr "Пуля"
+
+#: init.lua:25
+msgid "@1 (@2 @3 -> @4)"
+msgstr "@1 (@2 @3 -> @4)"
+
+#: init.lua:34
+msgid "Turret Ammo"
+msgstr "Патроны для турели"
+
+#: turret.lua:12
+msgid "Basic Turret"
+msgstr "Базовая турель"
+
+#: turret.lua:15
+msgid "Ammunition"
+msgstr "Боеприпасы"

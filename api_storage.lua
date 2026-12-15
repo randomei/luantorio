@@ -193,8 +193,16 @@ function luantorio.storage.insert(pos, item_name, count, source_pos)
 
     local node = core.get_node(pos)
     if node.name == "ignore" then return count end
+    if source_pos and luantorio.conveyor.connection_problem(core.get_node(source_pos).name, node.name) then
+        return count
+    end
 
-    if is_cache(node.name) then
+    if luantorio.multiblock and luantorio.multiblock.node_kind(node.name) == "port" then
+        local offered = math.min(count, 65535)
+        local stack = ItemStack(item_name .. " " .. offered)
+        local leftover = luantorio.multiblock.insert_stack(pos, stack, source_pos)
+        return count - offered + leftover:get_count()
+    elseif is_cache(node.name) then
         local net, net_item, net_count, net_cap = luantorio.storage.get_cache_network(pos, item_name)
         if #net > 0 and (net_item == "" or net_item == item_name) then
             local free_space = net_cap - net_count
@@ -244,13 +252,15 @@ function luantorio.storage.insert_cache_stack(pos, stack)
 end
 
 -- Extracts items from any luantorio storage container or conveyor
-function luantorio.storage.extract(pos, item_name, count)
+function luantorio.storage.extract(pos, item_name, count, target_pos)
     if count <= 0 or item_name == "" then return 0 end
 
     local node = core.get_node(pos)
     if node.name == "ignore" then return 0 end
 
-    if is_cache(node.name) then
+    if luantorio.multiblock and luantorio.multiblock.node_kind(node.name) == "port" then
+        return luantorio.multiblock.extract_stack(pos, count, target_pos, item_name, true):get_count()
+    elseif is_cache(node.name) then
         local net, net_item, net_count = luantorio.storage.get_cache_network(pos)
         if net_item == item_name and net_count > 0 then
             local to_take = math.min(count, net_count)
@@ -277,7 +287,10 @@ function luantorio.storage.extract_any(pos, max_count, target_pos)
     local node = core.get_node(pos)
     if node.name == "ignore" then return nil, 0 end
 
-    if is_cache(node.name) then
+    if luantorio.multiblock and luantorio.multiblock.node_kind(node.name) == "port" then
+        local stack = luantorio.multiblock.extract_stack(pos, max_count, target_pos, nil, true)
+        if not stack:is_empty() then return stack:get_name(), stack:get_count() end
+    elseif is_cache(node.name) then
         local net, net_item, net_count = luantorio.storage.get_cache_network(pos)
         if net_item ~= "" and net_count > 0 then
             local to_take = math.min(max_count, net_count)

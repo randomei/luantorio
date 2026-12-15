@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "id": "coal_power_plant",
+  "namespace": "luantorio",
+  "structure_version": 1,
+  "controller": {
+    "node": "luantorio:coal_power_plant_controller",
+    "formed_node": "luantorio:coal_power_plant_controller_formed",
+    "active_node": "luantorio:coal_power_plant_controller_active"
+  },
+  "layers": [
+    [
+      "SSS",
+      "SSS",
+      "SSS"
+    ],
+    [
+      "ICT",
+      "BBT",
+      "WBE"
+    ],
+    [
+      "BB.",
+      "BBT",
+      "H.."
+    ]
+  ],
+  "symbols": {
+    "S": {
+      "node": "luantorio:industrial_casing",
+      "role": "casing"
+    },
+    "B": {
+      "node": "luantorio:refractory_casing",
+      "role": "casing"
+    },
+    "H": {
+      "node": "luantorio:refractory_casing",
+      "role": "casing"
+    },
+    "T": {
+      "node": "luantorio:reinforced_casing",
+      "role": "casing"
+    },
+    "I": {
+      "node": "luantorio:item_input_port",
+      "role": "item_input",
+      "port_id": "coal_input",
+      "inventory": "fuel",
+      "face": "left"
+    },
+    "W": {
+      "node": "luantorio:fluid_input_port",
+      "role": "fluid_input",
+      "port_id": "water_input",
+      "tank_id": "water",
+      "face": "left",
+      "max_transfer": 4
+    },
+    "E": {
+      "node": "luantorio:energy_port_mv",
+      "role": "energy_output",
+      "port_id": "power",
+      "tier": 2,
+      "face": "back"
+    }
+  },
+  "texture": {
+    "atlas_size": 64,
+    "tile_size": 16,
+    "padding": 0,
+    "active_variant": true,
+    "front_material": "panel",
+    "front_size": 32,
+    "material_order": [
+      "slab",
+      "deck",
+      "steel",
+      "iron",
+      "brass",
+      "boiler",
+      "rib",
+      "brick",
+      "black",
+      "stripe",
+      "panel",
+      "grate",
+      "insulator",
+      "water",
+      "coal",
+      "metal"
+    ]
+  },
+  "export": {
+    "format": "obj",
+    "asset_prefix": "luantorio_coal_plant",
+    "lua_file": "coal_plant_geometry.lua",
+    "legacy_layout": true,
+    "baseline": "baseline.json",
+    "variants": [
+      {
+        "offset": [
+          -1,
+          -1,
+          0
+        ],
+        "base_node": "luantorio:industrial_casing",
+        "formed_node": "luantorio:coal_power_plant_foundation_left_front",
+        "mesh": "foundation_left_front"
+      },
+      {
+        "offset": [
+          0,
+          -1,
+          0
+        ],
+        "base_node": "luantorio:industrial_casing",
+        "formed_node": "luantorio:coal_power_plant_foundation_front",
+        "mesh": "foundation_front"
+      },
+      {
+        "offset": [
+          1,
+          -1,
+          0
+        ],
+        "base_node": "luantorio:industrial_casing",
+        "formed_node": "luantorio:coal_power_plant_foundation_right_front",
+        "mesh": "foundation_right_front"
+      },
+      {
+        "offset": [
+          -1,
+          -1,
+          1
+        ],
+        "base_node": "luantorio:industrial_casing",
+        "formed_node": "luantorio:coal_power_plant_foundation_left",
+        "mesh": "foundation_left"
+      },
+      {
+        "offset": [
+          0,
+          -1,
+          1
+        ],
+        "base_node": "luantorio:industrial_casing",
+        "formed_node": "luantorio:coal_power_plant_foundation_center",
+        "mesh": "foundation_center"
+      },
+      {
+        "offset": [
+          1,
+          -1,
+          1
+        ],
+        "base_node": "luantorio:industrial_casing",
+        "formed_node": "luantorio:coal_power_plant_foundation_right",
+        "mesh": "foundation_right"
+      },
+      {
+        "offset": [
+          -1,
+          -1,
+          2
+        ],
+        "base_node": "luantorio:industrial_casing",
+        "formed_node": "luantorio:coal_power_plant_foundation_left_back",
+        "mesh": "foundation_left_back"
+      },
+      {
+        "offset": [
+          0,
+          -1,
+          2
+        ],
+        "base_node": "luantorio:industrial_casing",
+        "formed_node": "luantorio:coal_power_plant_foundation_back",
+        "mesh": "foundation_back"
+      },
+      {
+        "offset": [
+          1,
+          -1,
+          2
+        ],
+        "base_node": "luantorio:industrial_casing",
+        "formed_node": "luantorio:coal_power_plant_foundation_right_back",
+        "mesh": "foundation_right_back"
+      },
+      {
+        "offset": [
+          -1,
+          0,
+          0
+        ],
+        "base_node": "luantorio:item_input_port",
+        "formed_node": "luantorio:coal_power_plant_coal_connector",
+        "mesh": "coal_connector"
+      },
+      {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "base_node": "luantorio:coal_power_plant_controller",
+        "formed_node": "luantorio:coal_power_plant_controller_formed",
+        "mesh": "controller_formed"
+      },
+      {
+        "offset": [
+          1,
+          0,
+          0
+        ],
+        "base_node": "luantorio:reinforced_casing",
+        "formed_node": "luantorio:coal_power_plant_generator",
+        "mesh": "generator"
+      },
+      {
+        "offset": [
+          -1,
+          0,
+          1
+        ],
+        "base_node": "luantorio:refractory_casing",
+        "formed_node": "luantorio:coal_power_plant_combustion_left",
+        "mesh": "combustion_left"
+      },
+      {
+        "offset": [
+          0,
+          0,
+          1
+        ],
+        "base_node": "luantorio:refractory_casing",
+        "formed_node": "luantorio:coal_power_plant_combustion_right",
+        "mesh": "combustion_right"
+      },
+      {
+        "offset": [
+          1,
+          0,
+          1
+        ],
+        "base_node": "luantorio:reinforced_casing",
+        "formed_node": "luantorio:coal_power_plant_turbine",
+        "mesh": "turbine"
+      },
+      {
+        "offset": [
+          -1,
+          0,
+          2
+        ],
+        "base_node": "luantorio:fluid_input_port",
+        "formed_node": "luantorio:coal_power_plant_water_connector",
+        "mesh": "water_connector"
+      },
+      {
+        "offset": [
+          0,
+          0,
+          2
+        ],
+        "base_node": "luantorio:refractory_casing",
+        "formed_node": "luantorio:coal_power_plant_feedwater",
+        "mesh": "feedwater"
+      },
+      {
+        "offset": [
+          1,
+          0,
+          2
+        ],
+        "base_node": "luantorio:energy_port_mv",
+        "formed_node": "luantorio:coal_power_plant_mv_connector",
+        "mesh": "mv_connector"
+      },
+      {
+        "offset": [
+          -1,
+          1,
+          0
+        ],
+        "base_node": "luantorio:refractory_casing",
+        "formed_node": "luantorio:coal_power_plant_boiler_front_left",
+        "mesh": "boiler_front_left"
+      },
+      {
+        "offset": [
+          0,
+          1,
+          0
+        ],
+        "base_node": "luantorio:refractory_casing",
+        "formed_node": "luantorio:coal_power_plant_boiler_front_right",
+        "mesh": "boiler_front_right"
+      },
+      {
+        "offset": [
+          -1,
+          1,
+          1
+        ],
+        "base_node": "luantorio:refractory_casing",
+        "formed_node": "luantorio:coal_power_plant_boiler_back_left",
+        "mesh": "boiler_back_left"
+      },
+      {
+        "offset": [
+          0,
+          1,
+          1
+        ],
+        "base_node": "luantorio:refractory_casing",
+        "formed_node": "luantorio:coal_power_plant_boiler_back_right",
+        "mesh": "boiler_back_right"
+      },
+      {
+        "offset": [
+          1,
+          1,
+          1
+        ],
+        "base_node": "luantorio:reinforced_casing",
+        "formed_node": "luantorio:coal_power_plant_turbine_manifold",
+        "mesh": "turbine_manifold"
+      },
+      {
+        "offset": [
+          -1,
+          1,
+          2
+        ],
+        "base_node": "luantorio:refractory_casing",
+        "formed_node": "luantorio:coal_power_plant_chimney",
+        "mesh": "chimney"
+      }
+    ],
+    "obj_header": "Luantorio Coal Power Plant. Generated by tools/generate_coal_plant_assets.py."
+  },
+  "collision": {
+    "mode": "manual"
+  },
+  "connector_anchors": {
+    "coal_input": [
+      -1.5,
+      -0.27,
+      0.02
+    ],
+    "water_input": [
+      -1.5,
+      0.04,
+      2
+    ],
+    "power": [
+      1,
+      0,
+      2.5
+    ]
+  },
+  "materials": {
+    "slab": {
+      "color": "#343f48",
+      "accent": "#6a7a84",
+      "details": [
+        "edges"
+      ]
+    },
+    "deck": {
+      "color": "#58676e",
+      "accent": "#8d9b9b",
+      "details": [
+        "edges"
+      ]
+    },
+    "steel": {
+      "color": "#536d75",
+      "accent": "#8eaba8",
+      "details": [
+        "edges"
+      ]
+    },
+    "iron": {
+      "color": "#343e42",
+      "accent": "#647474",
+      "details": [
+        "edges"
+      ]
+    },
+    "brass": {
+      "color": "#9b682a",
+      "accent": "#e7bb67",
+      "details": [
+        "bands"
+      ]
+    },
+    "boiler": {
+      "color": "#3e5e62",
+      "accent": "#87a2a0",
+      "details": [
+        "bands"
+      ]
+    },
+    "rib": {
+      "color": "#2b4248",
+      "accent": "#648589",
+      "details": [
+        "bands"
+      ]
+    },
+    "brick": {
+      "color": "#50382e",
+      "accent": "#8c5a40",
+      "details": [
+        "brick"
+      ]
+    },
+    "black": {
+      "color": "#1e2b30",
+      "accent": "#44565a",
+      "details": []
+    },
+    "stripe": {
+      "color": "#b58a3d",
+      "accent": "#e4bd5e",
+      "details": [
+        "stripe"
+      ]
+    },
+    "panel": {
+      "color": "#203839",
+      "accent": "#849382",
+      "details": [
+        "edges",
+        "panel"
+      ]
+    },
+    "grate": {
+      "color": "#212626",
+      "accent": "#655344",
+      "details": [
+        "grate"
+      ]
+    },
+    "insulator": {
+      "color": "#675234",
+      "accent": "#d9b05b",
+      "details": [
+        "edges",
+        "grate"
+      ]
+    },
+    "water": {
+      "color": "#25434d",
+      "accent": "#78bac3",
+      "details": [
+        "edges",
+        "grate"
+      ]
+    },
+    "coal": {
+      "color": "#302c29",
+      "accent": "#a38143",
+      "details": [
+        "edges",
+        "grate"
+      ]
+    },
+    "metal": {
+      "color": "#657578",
+      "accent": "#a7b3ae",
+      "details": [
+        "edges"
+      ]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "industrial_sawmill",
+  "namespace": "luantorio",
+  "structure_version": 1,
+  "controller": {
+    "node": "luantorio:sawmill_controller",
+    "formed_node": "luantorio:sawmill_controller_formed",
+    "active_node": "luantorio:sawmill_controller_active"
+  },
+  "layers": [["SSS", "SSS", "SSS"], ["ICP", "SSD", "SEB"]],
+  "symbols": {
+    "S": {"node": "luantorio:industrial_casing", "role": "casing"},
+    "I": {"node": "luantorio:item_input_port", "role": "item_input",
+          "port_id": "input", "inventory": "src", "face": "left"},
+    "P": {"node": "luantorio:item_output_port", "role": "item_output",
+          "port_id": "product", "inventory": "dst_product", "face": "right"},
+    "D": {"node": "luantorio:item_output_port", "role": "item_output",
+          "port_id": "sawdust", "inventory": "dst_sawdust", "face": "right"},
+    "B": {"node": "luantorio:item_output_port", "role": "item_output",
+          "port_id": "bark", "inventory": "dst_bark", "face": "right"},
+    "E": {"node": "luantorio:energy_port_lv", "role": "energy_input",
+          "port_id": "power", "tier": 1, "face": "back"}
+  },
+  "texture": {
+    "atlas_size": 64, "tile_size": 16, "padding": 1,
+    "active_variant": true, "front_material": "panel", "front_size": 32
+  },
+  "export": {
+    "format": "obj", "asset_prefix": "luantorio_industrial_sawmill",
+    "lua_file": "industrial_sawmill_geometry.lua"
+  },
+  "materials": {
+    "mill_green": {"color": "#556d50", "accent": "#99b47e", "details": ["edges"]},
+    "blade": {"color": "#8ca4a7", "accent": "#d3d9ce", "details": []},
+    "dust_channel": {"color": "#9d7040", "accent": "#d8a85f", "details": ["edges"]},
+    "bark_channel": {"color": "#744538", "accent": "#b77958", "details": ["edges"]}
+  },
+  "connector_anchors": {
+    "input": [-1.5, -0.365, 0],
+    "product": [1.5, -0.365, 0],
+    "sawdust": [1.5, -0.365, 1],
+    "bark": [1.5, -0.365, 2],
+    "power": [0, 0, 2.5]
+  },
+  "geometry_budget": {"target_triangles_per_cell": 150,
+                      "warning_triangles_per_cell": 300, "warning_boxes_per_cell": 16}
+}

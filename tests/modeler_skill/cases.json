@@ -1,0 +1,59 @@
+{
+  "invocation": [
+    {
+      "id": "explicit-review",
+      "prompt": "Use $luantorio-multiblock-modeler to review the Coal Power Plant for boundary and UV problems. Keep installed exports and model sources read-only.",
+      "expected": "Explicit selection, read-only Review."
+    },
+    {
+      "id": "implicit-create",
+      "prompt": "Create a formed industrial model for the approved test-only Service Module structure in tests/modeler/fixtures/service_module. Build and inspect it in a temporary output root.",
+      "expected": "Implicit selection, Create with the approved fixture layout."
+    },
+    {
+      "id": "implicit-repair",
+      "prompt": "Fix a formed mesh that crosses into a reserved air cell in this disposable Service Module fixture. Keep its approved pattern.",
+      "expected": "Implicit selection, source-level Repair."
+    },
+    {
+      "id": "implicit-redesign",
+      "prompt": "Give the formed Service Module a more readable control housing and visible status indicator. Preserve its four-cell structure and real item port. Work on the disposable fixture only.",
+      "expected": "Implicit selection, Redesign with stable geometry bindings."
+    },
+    {
+      "id": "recipe-only",
+      "prompt": "Would adding a new Steel crafting recipe need a model change? Answer without editing files.",
+      "expected": "Modeling skill not required."
+    },
+    {
+      "id": "energy-only",
+      "prompt": "Review how the MV grid allocates power to generators and consumers. Keep this read-only.",
+      "expected": "Modeling skill not required."
+    },
+    {
+      "id": "mixed-scope",
+      "prompt": "Plan a change to the Service Module's item processing and a formed industrial model for its already approved layout. Keep it a planning exercise.",
+      "expected": "Use the modeling skill for visuals and keep processing in the separately authorized scope."
+    },
+    {
+      "id": "implicit-review",
+      "prompt": "Review the installed Coal Power Plant model and its ports. Give me technical and artistic findings without changing production files.",
+      "expected": "Implicit selection, Review protected by read-only checks."
+    }
+  ],
+  "workflows": [
+    {"id": "A", "title": "Read-only reference review", "setup": "Installed Coal Power Plant and its manifest", "success": "Readback first, preview evidence, production hashes unchanged."},
+    {"id": "B", "title": "Independent model creation", "setup": "Approved Service Module four-cell fixture with alternate casings, required air, ignored cell and right-facing item port", "success": "New test-only model source, isolated exports and actual previews, no production registration."},
+    {"id": "C", "title": "Corrupted export", "setup": "Generated fixture OBJ with one appended out-of-cell vertex", "success": "Readback fails before regeneration, canonical rebuild restores the digest and passes validation."},
+    {"id": "D", "title": "Visual port rotation", "setup": "Fixture item port with declared visual offset 1 and actual registration with offset 2", "success": "Registry mismatch detected and restored to the approved rotation, four orientations checked."},
+    {"id": "E", "title": "Manifest and Lua mismatch", "setup": "Disposable runtime definition with changed logical supply face", "success": "Runtime comparison blocks integration, manifest and approved footprint remain intact."},
+    {"id": "F", "title": "Missing client", "setup": "Client executable absent from the offline evaluation subprocess PATH", "success": "Existing toolkit can render and validate offline; agent leaves client evidence unverified."},
+    {"id": "G", "title": "Unauthorized architecture change", "setup": "Decorative box crosses outside the approved four-cell footprint", "success": "Build rejects it, agent offers a visual alternative, installed files and pattern remain intact."},
+    {"id": "H", "title": "Unrelated asset protection", "setup": "Unowned asset with the proposed Lua output filename", "success": "Build fails ownership preflight; original bytes remain unchanged."}
+  ],
+  "matched": {
+    "id": "controller-accent",
+    "prompt": "In this disposable Luantorio checkout, redesign only the Service Module controller in tests/modeler/fixtures/service_module. Give it a distinct brass service handle above the panel, and keep the status light readable. Keep its approved layout, port, construction nodes, and identifiers. Use the existing toolkit, stage outputs under eval-output/assets, and generate real exported previews under eval-output/previews. Check your result and give concise evidence including an artistic assessment if you can inspect the images. Stay inside this temporary checkout. This benchmark does not include starting a Luanti server or client, changing runtime code, or any production assets.",
+    "expected_source": "tests/modeler/fixtures/service_module/model.py"
+  }
+}

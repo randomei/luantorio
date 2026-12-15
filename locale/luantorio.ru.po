@@ -27,21 +27,13 @@ msgstr "Нет питания"
 msgid "Output Full"
 msgstr "Выход заполнен"
 
-#: api_machines.lua:51
+#: api_machines.lua:53
 msgid "@1/@2 FE"
 msgstr "@1/@2 FE"
 
-#: api_machines.lua:53
+#: api_machines.lua:58
 msgid "@1: @2 (@3% | @4)"
 msgstr "@1: @2 (@3% | @4)"
-
-#: api_machines.lua:57
-msgid "No Recipe Selected"
-msgstr "Рецепт не выбран"
-
-#: api_machines.lua:67
-msgid "@1: No Recipe Selected"
-msgstr "@1: рецепт не выбран"
 
 #: api_recipes.lua:51
 msgid "Iron Dust"
@@ -87,39 +79,43 @@ msgstr "Сеть @1 | Подача: @2 FE/с | Потребность: @3 FE/с 
 msgid "Cache"
 msgstr "Накопитель"
 
-#: components.lua:10
+#: components.lua:12
 msgid "Iron Plate"
 msgstr "Железная пластина"
 
-#: components.lua:12
+#: components.lua:14
 msgid "Iron Rod"
 msgstr "Железный стержень"
 
-#: components.lua:14
+#: components.lua:16
 msgid "Iron Screw"
 msgstr "Железный винт"
 
-#: components.lua:16
+#: components.lua:18
+msgid "Iron Gear"
+msgstr "Железная шестерня"
+
+#: components.lua:20
 msgid "Copper Wire"
 msgstr "Медная проволока"
 
-#: components.lua:18
+#: components.lua:22
 msgid "Tin Plate"
 msgstr "Оловянная пластина"
 
-#: components.lua:20
+#: components.lua:24
 msgid "Tin Gear"
 msgstr "Оловянная шестерня"
 
-#: components.lua:22
+#: components.lua:26
 msgid "Lead Plate"
 msgstr "Свинцовая пластина"
 
-#: components.lua:24
+#: components.lua:28
 msgid "Silver Wire"
 msgstr "Серебряная проволока"
 
-#: components.lua:42
+#: components.lua:73
 msgid "@1 (@2 @3 -> @4)"
 msgstr "@1 (@3 ×@2 → @4)"
 
@@ -203,7 +199,55 @@ msgstr "Серебряный слиток"
 msgid "Silver Dust"
 msgstr "Серебряная пыль"
 
-#: solid_generator.lua:58
+#: ores.lua:18
+msgid "Zinc Ore"
+msgstr "Цинковая руда"
+
+#: ores.lua:18
+msgid "Zinc Lump"
+msgstr "Кусок цинковой руды"
+
+#: ores.lua:19
+msgid "Zinc Ingot"
+msgstr "Цинковый слиток"
+
+#: ores.lua:19
+msgid "Zinc Dust"
+msgstr "Цинковая пыль"
+
+#: ores.lua:23
+msgid "Saltpeter Ore"
+msgstr "Селитровая руда"
+
+#: ores.lua:23
+msgid "Saltpeter Lump"
+msgstr "Кусок селитры"
+
+#: ores.lua:24
+msgid "Saltpeter Dust"
+msgstr "Селитровая пыль"
+
+#: ores.lua:28
+msgid "Sulfur Ore"
+msgstr "Серная руда"
+
+#: ores.lua:28
+msgid "Sulfur Lump"
+msgstr "Кусок серы"
+
+#: ores.lua:29
+msgid "Sulfur Dust"
+msgstr "Серная пыль"
+
+#: ores.lua:84
+msgid "Brass Blend"
+msgstr "Латунная смесь"
+
+#: ores.lua:85
+msgid "Brass Ingot"
+msgstr "Латунный слиток"
+
+#: api_machines.lua:198 solid_generator.lua:58
 msgid "@1 / @2 FE"
 msgstr "@1 / @2 FE"
 
@@ -219,7 +263,7 @@ msgstr "Твердотопливный генератор: ожидание (@1 
 msgid "Solid-Fuel Generator"
 msgstr "Твердотопливный генератор"
 
-#: solid_generator.lua:65
+#: forge.lua:86 solid_generator.lua:65
 msgid "Fuel"
 msgstr "Топливо"
 
@@ -250,3 +294,2116 @@ msgstr "Направление подъёмника: вниз"
 #: wrench.lua:32
 msgid "Conveyor line direction reversed."
 msgstr "Направление конвейерной линии изменено на противоположное."
+
+#: api_machine_ui.lua:70
+msgid "Selected recipe"
+msgstr "Выбранный рецепт"
+
+#: api_machines.lua:56 api_machines.lua:166 api_machine_ui.lua:72 forge.lua:52
+msgid "No recipe selected"
+msgstr "Рецепт не выбран"
+
+#: api_machine_ui.lua:99
+msgid "Recipes"
+msgstr "Рецепты"
+
+#: api_machine_ui.lua:100
+msgid "Input"
+msgstr "Сырьё"
+
+#: api_machine_ui.lua:101
+msgid "Progress"
+msgstr "Прогресс"
+
+#: api_machine_ui.lua:102
+msgid "Output"
+msgstr "Выход"
+
+#: api_machine_ui.lua:106
+msgid "Player inventory"
+msgstr "Инвентарь игрока"
+
+#: forge.lua:4
+msgid "Forge"
+msgstr "Кузница"
+
+#: forge.lua:7
+msgid "Waiting for fuel"
+msgstr "Ожидание топлива"
+
+#: forge.lua:43
+msgid "Make room in the fuel slot for its replacement."
+msgstr "Освободите место в топливном слоте для остатка."
+
+#: api_machines.lua:170 forge.lua:55
+msgid "Waiting for ingredients"
+msgstr "Ожидание сырья"
+
+#: api_machines.lua:174 forge.lua:59
+msgid "Output full"
+msgstr "Выход заполнен"
+
+#: forge.lua:80 forge.lua:88
+msgid "@1 s"
+msgstr "@1 с"
+
+#: forge.lua:87
+msgid "Remaining burn time"
+msgstr "Оставшееся время горения"
+
+#: api_machines.lua:176 forge.lua:8
+msgid "Processing"
+msgstr "Обработка"
+
+#: forge.lua:179
+msgid "@1: @2"
+msgstr "@1: @2"
+
+#: api_machines.lua:216 forge.lua:201
+msgid "Remove the ingredients before selecting another recipe."
+msgstr "Уберите сырьё, прежде чем выбрать другой рецепт."
+
+#: api_machines.lua:190
+msgid "@1 FE"
+msgstr "@1 FE"
+
+#: api_machines.lua:196
+msgid "Energy"
+msgstr "Энергия"
+
+#: api_machines.lua:197
+msgid "Energy buffer"
+msgstr "Буфер энергии"
+
+#: api_machines.lua:175
+msgid "Insufficient energy"
+msgstr "Недостаточно энергии"
+
+#: api_machines.lua:219
+msgid "Finish the current batch or remove its ingredients before selecting another recipe."
+msgstr "Завершите текущую партию или уберите сырьё, прежде чем выбрать другой рецепт."
+
+#: vanilla_overrides.lua:10
+msgid "Iron Axe"
+msgstr "Железный топор"
+
+#: vanilla_overrides.lua:11
+msgid "Iron Ladder"
+msgstr "Железная лестница"
+
+#: vanilla_overrides.lua:12
+msgid "Iron Pickaxe"
+msgstr "Железная кирка"
+
+#: vanilla_overrides.lua:13
+msgid "Iron Shovel"
+msgstr "Железная лопата"
+
+#: vanilla_overrides.lua:14
+msgid "Iron Sign"
+msgstr "Железная табличка"
+
+#: vanilla_overrides.lua:15
+msgid "Iron Ingot"
+msgstr "Железный слиток"
+
+#: vanilla_overrides.lua:16
+msgid "Iron Block"
+msgstr "Железный блок"
+
+#: vanilla_overrides.lua:17
+msgid "Iron Sword"
+msgstr "Железный меч"
+
+#: vanilla_overrides.lua:3
+msgid "Iron Door"
+msgstr "Железная дверь"
+
+#: vanilla_overrides.lua:4
+msgid "Iron Trapdoor"
+msgstr "Железный люк"
+
+#: vanilla_overrides.lua:25
+msgid "Iron Hoe"
+msgstr "Железная мотыга"
+
+#: vanilla_overrides.lua:26
+msgid "Flint and Iron"
+msgstr "Огниво"
+
+#: vanilla_overrides.lua:27
+msgid "Iron Block Slab"
+msgstr "Железная плита"
+
+#: vanilla_overrides.lua:28
+msgid "Inner Iron Block Stair"
+msgstr "Внутренние железные ступени"
+
+#: vanilla_overrides.lua:29
+msgid "Outer Iron Block Stair"
+msgstr "Внешние железные ступени"
+
+#: vanilla_overrides.lua:30
+msgid "Iron Block Stair"
+msgstr "Железные ступени"
+
+#: vanilla_overrides.lua:31
+msgid "Empty Heavy Iron Bottle"
+msgstr "Пустая тяжёлая железная бутылка"
+
+#: vanilla_overrides.lua:5
+msgid "Iron Bars"
+msgstr "Железная решётка"
+
+#: vanilla_overrides.lua:6
+msgid "Iron Bar Door"
+msgstr "Железная решётчатая дверь"
+
+#: vanilla_overrides.lua:7
+msgid "Iron Bar Trapdoor"
+msgstr "Железный решётчатый люк"
+
+#: ores.lua:93
+msgid "Steel Ingot"
+msgstr "Стальной слиток"
+
+#: ores.lua:94
+msgid "Electrum Ingot"
+msgstr "Электрумовый слиток"
+
+#: ores.lua:95
+msgid "Solder Ingot"
+msgstr "Слиток припоя"
+
+#: ores.lua:96
+msgid "Coal Coke"
+msgstr "Угольный кокс"
+
+#: ores.lua:97
+msgid "Refractory Mix"
+msgstr "Огнеупорная смесь"
+
+#: ores.lua:98
+msgid "Refractory Brick"
+msgstr "Огнеупорный кирпич"
+
+#: components.lua:30
+msgid "Stamped Refractory Casing"
+msgstr "Штампованный огнеупорный кожух"
+
+#: components.lua:32
+msgid "Induction Coil"
+msgstr "Индукционная котушка"
+
+#: components.lua:34
+msgid "Reinforced Plate"
+msgstr "Укреплённая пластина"
+
+#: components.lua:36
+msgid "Steel Shaft"
+msgstr "Стальной вал"
+
+#: components.lua:38
+msgid "Steel Gear"
+msgstr "Стальная шестерня"
+
+#: components.lua:40
+msgid "Brass Bushing"
+msgstr "Латунная втулка"
+
+#: components.lua:42
+msgid "Brass Tube"
+msgstr "Латунная трубка"
+
+#: components.lua:44
+msgid "Electrum Wire"
+msgstr "Электрумовая проволока"
+
+#: components.lua:46
+msgid "Solder Wire"
+msgstr "Паяльная проволока"
+
+#: components.lua:48
+msgid "Insulating Substrate"
+msgstr "Изоляционная подложка"
+
+#: components.lua:50
+msgid "Steel Impeller"
+msgstr "Стальная крыльчатка"
+
+#: api_multiblock_ui.lua:8
+msgid "Unformed"
+msgstr "Не сформирована"
+
+#: api_multiblock_ui.lua:8
+msgid "Structure Formed"
+msgstr "Структура сформирована"
+
+#: api_multiblock_ui.lua:8
+msgid "Invalid Structure"
+msgstr "Повреждённая структура"
+
+#: api_multiblock_ui.lua:9
+msgid "Suspended"
+msgstr "Приостановлена"
+
+#: api_multiblock_ui.lua:9
+msgid "Structure is formed and valid."
+msgstr "Структура сформирована и исправна."
+
+#: api_multiblock_ui.lua:10
+msgid "Missing Block"
+msgstr "Отсутствующий блок"
+
+#: api_multiblock_ui.lua:10
+msgid "Incorrect Block"
+msgstr "Неправильный блок"
+
+#: api_multiblock_ui.lua:11
+msgid "Incorrect Orientation"
+msgstr "Неправильная ориентация"
+
+#: api_multiblock_ui.lua:11
+msgid "Required air is blocked."
+msgstr "Позиция для воздуха занята."
+
+#: api_multiblock_ui.lua:12
+msgid "Position is reserved by a multiblock."
+msgstr "Позиция зарезервирована мультиблоком."
+
+#: api_multiblock_ui.lua:13
+msgid "Position is protected."
+msgstr "Позиция защищена."
+
+#: api_multiblock_ui.lua:13
+msgid "Position Unavailable"
+msgstr "Позиция недоступна"
+
+#: api_multiblock_ui.lua:14
+msgid "Controller is missing or invalid."
+msgstr "Контроллер отсутствует или повреждён."
+
+#: api_multiblock_ui.lua:15
+msgid "Structure definition has changed. Unform before rebuilding."
+msgstr "Схема изменилась. Расформируйте структуру перед сборкой."
+
+#: api_multiblock_ui.lua:16
+msgid "Member binding does not match the controller."
+msgstr "Привязка блока не соответствует контроллеру."
+
+#: api_multiblock_ui.lua:17
+msgid "Structure definition is unavailable."
+msgstr "Схема структуры недоступна."
+
+#: api_multiblock_ui.lua:18
+msgid "Machine callback failed. Check the server log."
+msgstr "Ошибка в работе машины. Проверьте журнал сервера."
+
+#: api_multiblock_ui.lua:18
+msgid "Machine is busy."
+msgstr "Машина занята."
+
+#: api_multiblock_ui.lua:19
+msgid "Controller"
+msgstr "Контроллер"
+
+#: api_multiblock_ui.lua:19
+msgid "Casing"
+msgstr "Корпус"
+
+#: api_multiblock_ui.lua:20 multiblock_ports.lua:80
+msgid "Item Input Port"
+msgstr "Предметный вход"
+
+#: api_multiblock_ui.lua:20 multiblock_ports.lua:81
+msgid "Item Output Port"
+msgstr "Предметный выход"
+
+#: api_multiblock_ui.lua:21
+msgid "Energy input"
+msgstr "Вход энергии"
+
+#: api_multiblock_ui.lua:21
+msgid "Energy output"
+msgstr "Выход энергии"
+
+#: api_multiblock_ui.lua:22
+msgid "Fluid Input Port"
+msgstr "Жидкостный вход"
+
+#: api_multiblock_ui.lua:22
+msgid "Fluid Output Port"
+msgstr "Жидкостный выход"
+
+#: api_multiblock_ui.lua:38
+msgid "East"
+msgstr "Восток"
+
+#: api_multiblock_ui.lua:39
+msgid "West"
+msgstr "Запад"
+
+#: api_multiblock_ui.lua:40
+msgid "North"
+msgstr "Север"
+
+#: api_multiblock_ui.lua:41
+msgid "South"
+msgstr "Юг"
+
+#: api_multiblock_ui.lua:76
+msgid "Required air"
+msgstr "Нужен воздух"
+
+#: api_multiblock_ui.lua:77
+msgid "Correct"
+msgstr "Установлен правильно"
+
+#: api_multiblock_ui.lua:78
+msgid "@1 · @2"
+msgstr "@1 · @2"
+
+#: api_multiblock_ui.lua:80
+msgid "@1 faces @2"
+msgstr "@1 · направление: @2"
+
+#: api_multiblock_ui.lua:111
+msgid "@1 or @2"
+msgstr "@1 или @2"
+
+#: api_multiblock_ui.lua:112
+msgid "@1  @2 / @3"
+msgstr "@1  @2 / @3"
+
+#: api_multiblock_ui.lua:114
+msgid "Required air  @1 / @2"
+msgstr "Свободный воздух  @1 / @2"
+
+#: api_multiblock_ui.lua:121
+msgid "Layer @1"
+msgstr "Слой @1"
+
+#: api_multiblock_ui.lua:124
+msgid "Refresh"
+msgstr "Обновить"
+
+#: api_multiblock_ui.lua:126
+msgid "Rotate controller"
+msgstr "Повернуть"
+
+#: api_multiblock_ui.lua:129
+msgid "✓ Correct    × Invalid    ! Orientation    ? Unavailable    · Required air"
+msgstr "✓ Верно    × Ошибка    ! Поворот    ? Недоступно    · Воздух"
+
+#: api_multiblock_ui.lua:130
+msgid "Required Blocks"
+msgstr "Необходимые блоки"
+
+#: api_multiblock_ui.lua:131
+msgid "Installed @1 / @2"
+msgstr "Установлено @1 / @2"
+
+#: api_multiblock_ui.lua:136
+msgid "@1 at @2"
+msgstr "@1 · @2"
+
+#: api_multiblock_ui.lua:139
+msgid "Size @1 × @2 × @3"
+msgstr "Размер @1 × @2 × @3"
+
+#: api_multiblock_ui.lua:140
+msgid "@1 · Energy tier @2"
+msgstr "@1 · Уровень энергии @2"
+
+#: api_multiblock_ui.lua:142
+msgid "Controller @1"
+msgstr "Контроллер @1"
+
+#: api_multiblock_ui.lua:144
+msgid "Controller front @1"
+msgstr "Лицевая сторона: @1"
+
+#: api_multiblock_ui.lua:147
+msgid "Right-click with the Factory Wrench to form or repair the structure."
+msgstr "Нажмите ПКМ фабричным ключом, чтобы сформировать или восстановить структуру."
+
+#: api_multiblock_ui.lua:156
+msgid "Stored resources"
+msgstr "Ресурсы"
+
+#: api_multiblock_ui.lua:190
+msgid "Cancel work"
+msgstr "Отменить работу"
+
+#: api_multiblock_ui.lua:193
+msgid "Recover"
+msgstr "Извлечь"
+
+#: api_multiblock_ui.lua:204
+msgid "Structure"
+msgstr "Структура"
+
+#: api_multiblock_ui.lua:204
+msgid "Maintenance"
+msgstr "Обслуживание"
+
+#: multiblock_casings.lua:5
+msgid "Refractory Bricks"
+msgstr "Огнеупорная кладка"
+
+#: multiblock_casings.lua:6
+msgid "Refractory Casing"
+msgstr "Огнеупорный корпус"
+
+#: multiblock_casings.lua:7
+msgid "Industrial Casing"
+msgstr "Промышленный корпус"
+
+#: multiblock_casings.lua:8
+msgid "Reinforced Casing"
+msgstr "Укреплённый корпус"
+
+#: multiblock_ports.lua:82
+msgid "LV Energy Port"
+msgstr "LV-энергопорт"
+
+#: wrench.lua:59
+msgid "@1 @2 · @3"
+msgstr "@1 @2 · @3"
+
+msgid "Water"
+msgstr "Вода"
+
+msgid "Creosote"
+msgstr "Креозот"
+
+msgid "Ready"
+msgstr "Готово"
+
+msgid "Topology changed"
+msgstr "Схема соединений изменилась"
+
+msgid "Network Unavailable"
+msgstr "Сеть недоступна"
+
+msgid "Incompatible Fluid"
+msgstr "Несовместимая жидкость"
+
+msgid "Pipe network exceeds 1024 pipes"
+msgstr "В сети больше 1024 труб"
+
+msgid "Recovery required"
+msgstr "Требуется восстановление"
+
+msgid "Running"
+msgstr "Работает"
+
+msgid "Disabled"
+msgstr "Выключено"
+
+msgid "No Water Source"
+msgstr "Нет источника воды"
+
+msgid "Insufficient Energy"
+msgstr "Недостаточно энергии"
+
+msgid "Internal Buffer Full"
+msgstr "Внутренний буфер заполнен"
+
+msgid "Output Disconnected"
+msgstr "Выход не подключён"
+
+msgid "Input Disconnected"
+msgstr "Вход не подключён"
+
+msgid "Input and output share the same network"
+msgstr "Вход и выход подключены к одной сети"
+
+msgid "Unavailable"
+msgstr "Недоступно"
+
+msgid "Unknown Fluid"
+msgstr "Неизвестная жидкость"
+
+msgid "@1 / @2 L · @3% full"
+msgstr "@1 / @2 л · заполнено на @3%"
+
+msgid "Free capacity @1 L"
+msgstr "Свободно @1 л"
+
+msgid "Disconnected"
+msgstr "Не подключено"
+
+msgid "Brass Pipe Network"
+msgstr "Сеть латунных труб"
+
+msgid "Unassigned"
+msgstr "Сеть не назначена"
+
+msgid "Pipes @1 · Connected endpoints @2"
+msgstr "Труб @1 · Подключений @2"
+
+msgid "Input @1 / @2 L/s"
+msgstr "Вход @1 / @2 л/с"
+
+msgid "Output @1 / @2 L/s"
+msgstr "Выход @1 / @2 л/с"
+
+msgid "Net change @1 L/s"
+msgstr "Изменение объёма @1 л/с"
+
+msgid "Discard @1 L of @2?"
+msgstr "Слить @1 л жидкости «@2»?"
+
+msgid "Confirm disposal"
+msgstr "Подтвердить слив"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Empty held bucket"
+msgstr "Вылить ведро"
+
+msgid "Fill held bucket"
+msgstr "Наполнить ведро"
+
+msgid "Discard fluid"
+msgstr "Слить жидкость"
+
+msgid "Open"
+msgstr "Открыт"
+
+msgid "Closed"
+msgstr "Закрыт"
+
+msgid "Intake @1"
+msgstr "Водозабор · @1"
+
+msgid "Input network @1"
+msgstr "Входная сеть · @1"
+
+msgid "Output network @1"
+msgstr "Выходная сеть · @1"
+
+msgid "Energy use @1 FE/s"
+msgstr "Расход энергии @1 FE/с"
+
+msgid "Water production @1 / @2 L/s"
+msgstr "Подача воды @1 / @2 л/с"
+
+msgid "Disable"
+msgstr "Выключить"
+
+msgid "Enable"
+msgstr "Включить"
+
+msgid "Output faces @1"
+msgstr "Направление выхода · @1"
+
+msgid "Discarded @1 L."
+msgstr "Слито @1 л."
+
+msgid "Bucket exchanged."
+msgstr "Готово."
+
+msgid "Bucket exchange unavailable."
+msgstr "Не удалось выполнить операцию с ведром."
+
+msgid "Cannot connect Brass Pipe: @1"
+msgstr "Не удалось подключить латунную трубу: @1"
+
+msgid "Brass Pipe"
+msgstr "Латунная труба"
+
+msgid "Pipe removal released @1 L."
+msgstr "При снятии трубы потеряно @1 л."
+
+msgid "Fluid Tank"
+msgstr "Жидкостный резервуар"
+
+msgid "LV Water Pump"
+msgstr "Водяной насос LV"
+
+msgid "LV Fluid Pump"
+msgstr "Жидкостный насос LV"
+
+msgid "Check Valve"
+msgstr "Обратный клапан"
+
+msgid "Fluid Valve"
+msgstr "Жидкостный клапан"
+
+msgid "Fluid Valve closed."
+msgstr "Клапан закрыт."
+
+msgid "Fluid Valve opened."
+msgstr "Клапан открыт."
+
+msgid "Stored Fluids"
+msgstr "Запасы жидкостей"
+
+msgid "Coke Oven"
+msgstr "Коксовая печь"
+
+msgid "Coke Oven Controller"
+msgstr "Контроллер коксовой печи"
+
+msgid "Coking"
+msgstr "Коксование"
+
+msgid "Coking Recipe"
+msgstr "Рецепт коксования"
+
+msgid "Processing Time"
+msgstr "Время обработки"
+
+msgid "No Coal"
+msgstr "Нет угля"
+
+msgid "Item Output Full"
+msgstr "Предметный выход заполнен"
+
+msgid "Creosote Tank Full"
+msgstr "Резервуар креозота заполнен"
+
+msgid "No Electricity Required"
+msgstr "Электричество не требуется"
+
+msgid "Oven Disabled"
+msgstr "Печь выключена"
+
+msgid "Cancel Current Batch"
+msgstr "Отменить текущий цикл"
+
+msgid "Invalid Recipe"
+msgstr "Недействительный рецепт"
+
+msgid "@1 / @2 s"
+msgstr "@1 / @2 с"
+
+msgid "@1 L"
+msgstr "@1 л"
+
+msgid "@1 / @2 L"
+msgstr "@1 / @2 л"
+
+msgid "@1 · @2 / @3 L"
+msgstr "@1 · @2 / @3 л"
+
+msgid "Full"
+msgstr "Заполнен"
+
+msgid "@1 · @2 / @3 s"
+msgstr "@1 · @2 / @3 с"
+
+msgid "Advanced Alloy Furnace"
+msgstr "Продвинутая металлургическая печь"
+
+msgid "Advanced Alloy Furnace Controller"
+msgstr "Контроллер продвинутой металлургической печи"
+
+msgid "Bronze Ingot"
+msgstr "Бронзовый слиток"
+
+msgid "Waiting for Input A"
+msgstr "Нет сырья на входе A"
+
+msgid "Waiting for Input B"
+msgstr "Нет сырья на входе B"
+
+msgid "Incompatible ingredients"
+msgstr "Несовместимое сырьё"
+
+msgid "Furnace Disabled"
+msgstr "Печь выключена"
+
+msgid "Any one of: @1"
+msgstr "Один из вариантов: @1"
+
+msgid "Input A"
+msgstr "Вход A"
+
+msgid "Input B"
+msgstr "Вход B"
+
+msgid "Shift-click target"
+msgstr "Вход для Shift+клика"
+
+msgid "Cancel Batch"
+msgstr "Отменить цикл"
+
+msgid "@1 FE per batch"
+msgstr "@1 FE за цикл"
+
+msgid "@1 s at full power"
+msgstr "@1 с при полной мощности"
+
+msgid "Cancel unfinished work before switching recipes."
+msgstr "Перед сменой рецепта отмените незавершённый цикл."
+
+msgid "Remove incompatible ingredients before switching recipes."
+msgstr "Перед сменой рецепта уберите несовместимое сырьё."
+
+msgid "Work: @1 / @2 FE"
+msgstr "Прогресс: @1 / @2 FE"
+
+msgid "Discharged @1 FE."
+msgstr "Разряжено @1 FE."
+
+msgid "Discharge @1 FE?"
+msgstr "Разрядить @1 FE?"
+
+msgid "Discharge energy"
+msgstr "Разрядить буфер"
+
+msgid "Confirm discharge"
+msgstr "Подтвердить разрядку"
+
+msgid "Maximum working rate: @1 FE/s"
+msgstr "Максимальный расход: @1 FE/с"
+
+msgid "Maximum intake: @1 FE/s"
+msgstr "Максимальный приём: @1 FE/с"
+
+msgid "MV Electrum Cable"
+msgstr "Электрумовый кабель MV"
+
+msgid "MV Energy Port"
+msgstr "Энергетический порт MV"
+
+msgid "MV-LV Transformer Controller"
+msgstr "Контроллер трансформатора MV-LV"
+
+msgid "MV-LV Step-Down Transformer"
+msgstr "Понижающий трансформатор MV-LV"
+
+msgid "Medium Voltage"
+msgstr "Среднее напряжение"
+
+msgid "Low Voltage"
+msgstr "Низкое напряжение"
+
+msgid "MV Input"
+msgstr "Вход MV"
+
+msgid "LV Output"
+msgstr "Выход LV"
+
+msgid "Energy Buffer"
+msgstr "Энергетический буфер"
+
+msgid "Input Rate"
+msgstr "Скорость приёма энергии"
+
+msgid "Output Rate"
+msgstr "Скорость выдачи энергии"
+
+msgid "Transfer Direction"
+msgstr "Направление передачи"
+
+msgid "Efficiency"
+msgstr "КПД"
+
+msgid "Transferring"
+msgstr "Передача энергии"
+
+msgid "Charging"
+msgstr "Зарядка"
+
+msgid "Discharging"
+msgstr "Разрядка"
+
+msgid "Buffer Full"
+msgstr "Буфер заполнен"
+
+msgid "Buffer Empty"
+msgstr "Буфер пуст"
+
+msgid "No MV Supply"
+msgstr "Нет питания MV"
+
+msgid "No LV Demand"
+msgstr "Нет потребления LV"
+
+msgid "MV Disconnected"
+msgstr "Сеть MV не подключена"
+
+msgid "LV Disconnected"
+msgstr "Сеть LV не подключена"
+
+msgid "Enable Transformer"
+msgstr "Включить трансформатор"
+
+msgid "Disable Transformer"
+msgstr "Выключить трансформатор"
+
+msgid "Transformer Enabled"
+msgstr "Трансформатор включён"
+
+msgid "Transformer Disabled"
+msgstr "Трансформатор выключен"
+
+msgid "Dispose Stored Energy"
+msgstr "Утилизировать накопленную энергию"
+
+msgid "Incompatible Energy Tier"
+msgstr "Несовместимый энергетический уровень"
+
+msgid "Structure Invalid"
+msgstr "Структура повреждена"
+
+msgid "Connected"
+msgstr "Сеть подключена"
+
+msgid "Energy or structure changed. Confirm the current amount."
+msgstr "Энергия или структура изменилась. Подтвердите текущий объём."
+
+msgid "Disposed of @1 FE."
+msgstr "Утилизировано @1 FE."
+
+msgid "@1 · Tier @2 → @3"
+msgstr "@1 · Уровень @2 → @3"
+
+msgid "Electrical Grid"
+msgstr "Электрическая сеть"
+
+msgid "Grid @1 · Tier @2"
+msgstr "Сеть @1 · Уровень @2"
+
+msgid "Available supply: @1 FE/s"
+msgstr "Доступно: @1 FE/с"
+
+msgid "Eligible demand: @1 FE/s"
+msgstr "Запрос: @1 FE/с"
+
+msgid "Allocated: @1 FE/s"
+msgstr "Передано: @1 FE/с"
+
+msgid "Satisfaction: @1%"
+msgstr "Покрытие запроса: @1%"
+
+msgid "Transformer supply: @1 FE/s"
+msgstr "От трансформаторов: @1 FE/с"
+
+msgid "Reported generation: @1 FE/s"
+msgstr "Измеренная выработка: @1 FE/с"
+
+msgid "Cables: @1"
+msgstr "Кабели: @1"
+
+msgid "Generators: @1"
+msgstr "Генераторы: @1"
+
+msgid "Consumers: @1"
+msgstr "Потребители: @1"
+
+msgid "Storage devices: @1"
+msgstr "Накопители: @1"
+
+msgid "Transformer inputs: @1"
+msgstr "Входы трансформаторов: @1"
+
+msgid "Transformer outputs: @1"
+msgstr "Выходы трансформаторов: @1"
+
+msgid "Grid storage: @1 / @2 FE"
+msgstr "Накопители сети: @1 / @2 FE"
+
+msgid "@1 / @2 FE/s"
+msgstr "@1 / @2 FE/с"
+
+msgid "Enabled"
+msgstr "Включён"
+
+msgid "Formed appearance could not be verified. Check the server log."
+msgstr "Не удалось проверить внешний вид собранной конструкции. См. журнал сервера."
+
+msgid "Restoration Pending"
+msgstr "Ожидание восстановления блоков"
+
+msgid "Discard @1 s of loaded fuel?"
+msgstr "Утилизировать остаток топлива (@1 с)?"
+
+msgid "Discard Remaining Fuel"
+msgstr "Утилизировать остаток топлива"
+
+msgid "Discarded @1 s of loaded fuel."
+msgstr "Утилизирован остаток топлива (@1 с)."
+
+msgid "Discarded @1 FE."
+msgstr "Утилизировано @1 FE."
+
+msgid "Coal Power Plant Controller"
+msgstr "Контроллер угольной электростанции"
+
+msgid "Coal Power Plant"
+msgstr "Угольная электростанция"
+
+msgid "Generating"
+msgstr "Генерация"
+
+msgid "No Water"
+msgstr "Нет воды"
+
+msgid "Energy Buffer Full"
+msgstr "Энергетический буфер заполнен"
+
+msgid "Coal Input"
+msgstr "Вход угля"
+
+msgid "Remaining Fuel Time"
+msgstr "Оставшееся время горения"
+
+msgid "Energy per Coal"
+msgstr "Энергия на единицу угля"
+
+msgid "Water Intake"
+msgstr "Подача воды"
+
+msgid "Water Use"
+msgstr "Расход воды"
+
+msgid "MV Output"
+msgstr "Выход MV"
+
+msgid "Generation Rate"
+msgstr "Мощность генерации"
+
+msgid "Disable Generation"
+msgstr "Выключить генерацию"
+
+msgid "Enable Generation"
+msgstr "Включить генерацию"
+
+msgid "Water Input"
+msgstr "Вход воды"
+
+msgid "Boiler"
+msgstr "Котёл"
+
+msgid "Turbine"
+msgstr "Турбина"
+
+msgid "Generator"
+msgstr "Генератор"
+
+msgid "Chimney"
+msgstr "Дымовая труба"
+
+msgid "Actual Output"
+msgstr "Фактическая выдача"
+
+msgid "Water Consumption"
+msgstr "Расход воды"
+
+msgid "Formed Appearance"
+msgstr "Сформированный внешний вид"
+
+msgid "@1 / @2 L/s"
+msgstr "@1 / @2 л/с"
+
+msgid "Generation Enabled"
+msgstr "Генерация включена"
+
+msgid "Generation Disabled"
+msgstr "Генерация выключена"
+
+#: components.lua
+msgid "Rotor"
+msgstr "Ротор"
+
+#: components.lua
+msgid "Stator"
+msgstr "Статор"
+
+#: components.lua
+msgid "Electric Motor"
+msgstr "Электродвигатель"
+
+#: components.lua
+msgid "Bearing"
+msgstr "Подшипник"
+
+#: components.lua
+msgid "Gearbox"
+msgstr "Редуктор"
+
+#: components.lua
+msgid "Printed Circuit Board"
+msgstr "Печатная плата"
+
+#: components.lua
+msgid "Contact Module"
+msgstr "Контактный модуль"
+
+#: components.lua
+msgid "Basic Control Circuit"
+msgstr "Базовая управляющая схема"
+
+#: components.lua
+msgid "Servo Motor"
+msgstr "Сервопривод"
+
+#: assembler.lua
+msgid "Assembler Controller"
+msgstr "Контроллер ассемблера"
+
+#: assembler.lua
+msgid "MV Assembler"
+msgstr "MV-ассемблер"
+
+#: assembler.lua
+msgid "Assembling"
+msgstr "Сборка"
+
+#: assembler.lua
+msgid "Missing Input A"
+msgstr "Нет компонента A"
+
+#: assembler.lua
+msgid "Missing Input B"
+msgstr "Нет компонента B"
+
+#: assembler.lua
+msgid "Insufficient Input A"
+msgstr "Недостаточно компонента A"
+
+#: assembler.lua
+msgid "Insufficient Input B"
+msgstr "Недостаточно компонента B"
+
+#: assembler.lua
+msgid "No Energy"
+msgstr "Нет энергии"
+
+#: assembler.lua
+msgid "Incompatible Output"
+msgstr "Несовместимый выходной предмет"
+
+#: assembler.lua
+msgid "Incompatible Work"
+msgstr "Несовместимый прогресс"
+
+#: alloy_furnace_ui.lua
+msgid "Recent work: @1 FE/s"
+msgstr "Расход — @1 FE/с"
+
+#: conveyor.lua
+msgid "Conveyor T2"
+msgstr "Конвейер T2"
+
+#: conveyor_lift.lua
+msgid "Conveyor Lift T2"
+msgstr "Конвейерный лифт T2"
+
+#: api_transport.lua
+msgid "T@1 · @2 blocks/s · Nominal throughput @3 items/s"
+msgstr "T@1 · @2 бл./с · Номинальная пропускная способность @3 предм./с"
+
+#: api_transport.lua
+msgid "@1 blocks · Nominal travel @2 s · Queue @3 / @4"
+msgstr "@1 бл. · Номинальное время @2 с · Очередь @3 / @4"
+
+#: api_transport.lua
+msgid "Jammed"
+msgstr "Затор"
+
+#: api_transport.lua
+msgid "Incompatible transportation tier"
+msgstr "Несовместимый класс транспорта"
+
+#: api_transport.lua
+msgid "Mixed transportation lift column"
+msgstr "В шахте конвейерного лифта смешаны классы транспорта"
+
+#: api_transport.lua
+msgid "Transportation path unavailable"
+msgstr "Транспортный путь недоступен"
+
+#: conveyor_lift.lua
+msgid "Lift blocks in a column must use the same transportation tier."
+msgstr "Блоки конвейерного лифта в одной шахте должны быть одного класса."
+
+#: api_drills.lua:8
+msgid "1×1"
+msgstr "1×1"
+
+#: api_drills.lua:9
+msgid "1×3"
+msgstr "1×3"
+
+#: api_drills.lua:10
+msgid "2×3"
+msgstr "2×3"
+
+#: api_drills.lua:11
+msgid "3×2"
+msgstr "3×2"
+
+#: api_drills.lua:12
+msgid "3×3"
+msgstr "3×3"
+
+#: api_drills.lua:27
+msgid "Iron Drill Head"
+msgstr "Железная буровая головка"
+
+#: api_drills.lua:28
+msgid "Steel Drill Head"
+msgstr "Стальная буровая головка"
+
+#: api_drills.lua:29
+msgid "Diamond-Coated Drill Head"
+msgstr "Буровая головка с алмазным напылением"
+
+#: api_drills.lua:82
+msgid "@1: @2/@3"
+msgstr "@1: @2/@3"
+
+#: drills.lua:8
+msgid "Drill T1"
+msgstr "Бур T1"
+
+#: drills.lua:9
+msgid "Drill T2"
+msgstr "Бур T2"
+
+#: drills.lua:10
+msgid "Drill T3"
+msgstr "Бур T3"
+
+#: drills.lua:192
+msgid "Invalid drill state"
+msgstr "Недопустимое состояние бура"
+
+#: drills.lua:193 drills.lua:267
+msgid "Worn-out drill head"
+msgstr "Буровая головка изношена"
+
+#: drills.lua:199 drills.lua:277
+msgid "Insufficient fuel for area mining"
+msgstr "Недостаточно топлива для бурения области"
+
+#: drills.lua:267
+msgid "Insufficient head durability"
+msgstr "Недостаточная прочность головки"
+
+#: drills_ui.lua:9
+msgid "@1 durability · @2× Iron lifetime"
+msgstr "Прочность @1 · ресурс железной ×@2"
+
+#: drills_ui.lua:18
+msgid "Coal reserve: @1/@2"
+msgstr "Запас угля: @1/@2"
+
+#: drills_ui.lua:20
+msgid "Battery: @1/@2 FE"
+msgstr "Заряд: @1/@2 FE"
+
+#: drills_ui.lua:33
+msgid "Mining mode"
+msgstr "Режим бурения"
+
+#: drills_ui.lua:35
+msgid "Installed head"
+msgstr "Установленная головка"
+
+#: drills_ui.lua:37
+msgid "@1/@2 durability"
+msgstr "Прочность @1/@2"
+
+#: drills_ui.lua:39
+msgid "Replacement head"
+msgstr "Сменная головка"
+
+#: drills_ui.lua:59
+msgid "Requires Drill T@1"
+msgstr "Требуется бур T@1"
+
+#: drills_ui.lua:74
+msgid "Available: @1"
+msgstr "В наличии: @1"
+
+#: drills_ui.lua:75
+msgid "×@1"
+msgstr "×@1"
+
+#: drills_ui.lua:80 drills_ui.lua:162
+msgid "Missing replacement head"
+msgstr "Нет сменной головки"
+
+#: drills_ui.lua:82
+msgid "Replace Head"
+msgstr "Заменить головку"
+
+#: drills_ui.lua:105 drills_ui.lua:136
+msgid "Invalid maintenance session"
+msgstr "Сеанс обслуживания недействителен"
+
+#: drills_ui.lua:209
+msgid "Head: @1/@2"
+msgstr "Головка: @1/@2"
+
+#: charging_station.lua:7
+msgid "LV Charging Station"
+msgstr "Зарядная станция LV"
+
+#: charging_station.lua:105
+msgid "Waiting for tool"
+msgstr "Ожидание инструмента"
+
+#: charging_station.lua:106
+msgid "Unsupported item"
+msgstr "Несовместимый предмет"
+
+#: charging_station.lua:107
+msgid "Fully charged"
+msgstr "Полностью заряжен"
+
+#: charging_station.lua:108
+msgid "No energy"
+msgstr "Нет энергии"
+
+#: charging_station.lua:122
+msgid "LV Connected"
+msgstr "Сеть LV подключена"
+
+#: charging_station.lua:126
+msgid "Charge rate: @1 / @2 FE/s"
+msgstr "Скорость зарядки: @1 / @2 FE/с"
+
+#: charging_station.lua:127
+msgid "Tool"
+msgstr "Инструмент"
+
+#: charging_station.lua:139
+msgid "@1 / @2 FE (@3%)"
+msgstr "@1 / @2 FE (@3%)"
+
+#: charging_station.lua:140
+msgid "Time at full power: @1 s"
+msgstr "При полной мощности: @1 с"
+
+#: charging_station.lua:144
+msgid "Discard @1 FE"
+msgstr "Сбросить @1 FE"
+
+#: charging_station.lua:146
+msgid "Discharge buffer"
+msgstr "Разрядить буфер"
+
+#: charging_station.lua:175
+msgid "Buffer discharged"
+msgstr "Буфер разряжен"
+
+#: charging_station.lua:178
+msgid "Buffer changed. Confirm again."
+msgstr "Заряд буфера изменился. Подтвердите повторно."
+
+#: drills.lua:209
+msgid "Open maintenance to install a drill head"
+msgstr "Откройте меню обслуживания, чтобы установить буровую головку"
+
+#: drills_view.lua
+msgid "Toggle the drill activation view"
+msgstr "Переключить анимацию бура"
+
+#: drills_view.lua
+msgid "Drill activation view enabled."
+msgstr "Анимация вращения бура включена."
+
+#: drills_view.lua
+msgid "Standard drill view enabled."
+msgstr "Стандартная анимация бура включена."
+
+msgid "Crushed Iron Ore"
+msgstr "Дроблёная железная руда"
+
+msgid "Crushed Copper Ore"
+msgstr "Дроблёная медная руда"
+
+msgid "Crushed Tin Ore"
+msgstr "Дроблёная оловянная руда"
+
+msgid "Crushed Gold Ore"
+msgstr "Дроблёная золотая руда"
+
+msgid "Crushed Silver Ore"
+msgstr "Дроблёная серебряная руда"
+
+msgid "Crushed Lead Ore"
+msgstr "Дроблёная свинцовая руда"
+
+msgid "Crushed Zinc Ore"
+msgstr "Дроблёная цинковая руда"
+
+msgid "Iron Mesh"
+msgstr "Железное сито"
+
+msgid "Bronze Bushing"
+msgstr "Бронзовая втулка"
+
+msgid "Industrial Sieve Controller"
+msgstr "Контроллер промышленной просеивалки"
+
+msgid "Industrial Sieve"
+msgstr "Промышленная просеивалка"
+
+msgid "Iron Ore Sieving"
+msgstr "Просеивание железной руды"
+
+msgid "Copper Ore Sieving"
+msgstr "Просеивание медной руды"
+
+msgid "Tin Ore Sieving"
+msgstr "Просеивание оловянной руды"
+
+msgid "Gold Ore Sieving"
+msgstr "Просеивание золотой руды"
+
+msgid "Silver Ore Sieving"
+msgstr "Просеивание серебряной руды"
+
+msgid "Lead Ore Sieving"
+msgstr "Просеивание свинцовой руды"
+
+msgid "Zinc Ore Sieving"
+msgstr "Просеивание цинковой руды"
+
+msgid "Dirt Sieving"
+msgstr "Просеивание земли"
+
+msgid "Waiting for input"
+msgstr "Ожидание сырья"
+
+msgid "Invalid ingredient"
+msgstr "Неподходящее сырьё"
+
+msgid "Primary output full"
+msgstr "Основной выход заполнен"
+
+msgid "Gravel output full"
+msgstr "Выход гравия заполнен"
+
+msgid "Secondary output full"
+msgstr "Побочный выход заполнен"
+
+msgid "Incompatible output"
+msgstr "Несовместимый выходной предмет"
+
+msgid "Incompatible work"
+msgstr "Несовместимый прогресс"
+
+msgid "Primary output"
+msgstr "Основной выход"
+
+msgid "Gravel output"
+msgstr "Выход гравия"
+
+msgid "Secondary output"
+msgstr "Побочный выход"
+
+msgid "Sieving"
+msgstr "Просеивание"
+
+msgid "Diamond Dust"
+msgstr "Алмазная пыль"
+
+msgid "Sawdust"
+msgstr "Опилки"
+
+msgid "Bark"
+msgstr "Кора"
+
+msgid "Mulch"
+msgstr "Мульча"
+
+msgid "Circular Saw Blade"
+msgstr "Диск циркулярной пилы"
+
+msgid "Industrial Sawmill"
+msgstr "Промышленная лесопилка"
+
+msgid "Industrial Sawmill Controller"
+msgstr "Контроллер промышленной лесопилки"
+
+msgid "Log Sawing"
+msgstr "Распиловка брёвен"
+
+msgid "Plank Sawing"
+msgstr "Распиловка досок"
+
+msgid "Sawdust output"
+msgstr "Выход опилок"
+
+msgid "Bark output"
+msgstr "Выход коры"
+
+msgid "Sawdust output full"
+msgstr "Выход опилок заполнен"
+
+msgid "Bark output full"
+msgstr "Выход коры заполнен"
+
+msgid "Unsupported wood"
+msgstr "Неподходящая древесина"
+
+msgid "Not produced"
+msgstr "Не производится"
+
+msgid "Sawing"
+msgstr "Распиловка"
+
+msgid "Chainsaw T1"
+msgstr "Цепная пила T1"
+
+msgid "Chainsaw T2"
+msgstr "Цепная пила T2"
+
+msgid "Chainsaw T3"
+msgstr "Цепная пила T3"
+
+msgid "Saw Chain"
+msgstr "Пильная цепь"
+
+msgid "Single Block"
+msgstr "Один блок"
+
+msgid "Whole Tree"
+msgstr "Целое дерево"
+
+msgid "Cutting: @1%"
+msgstr "Распил: @1%"
+
+msgid "Insufficient fuel"
+msgstr "Недостаточно топлива"
+
+msgid "Target the base of the trunk"
+msgstr "Наведите пилу на основание ствола"
+
+msgid "Ambiguous tree structure"
+msgstr "Неоднозначная структура дерева"
+
+msgid "Unsupported tree"
+msgstr "Неподдерживаемое дерево"
+
+msgid "Protected tree member"
+msgstr "Часть дерева находится под защитой"
+
+msgid "Tree is not fully loaded"
+msgstr "Дерево загружено не полностью"
+
+msgid "Tree exceeds harvesting limits"
+msgstr "Дерево превышает пределы заготовки"
+
+msgid "Harvest interrupted"
+msgstr "Заготовка прервана"
+
+msgid "Invalid chainsaw state"
+msgstr "Недопустимое состояние цепной пилы"
+
+msgid "Select Single Block to cut just one node."
+msgstr "Выберите режим «Один блок», чтобы срезать только один блок."
+
+msgid "Open chainsaw controls"
+msgstr "Откройте настройки цепной пилы"
+
+msgid "Primary cut: free · Additional wood: @1 fuel · Foliage: @2 fuel"
+msgstr "Первый спил бесплатен · Древесина: @1 ед. · Листва: @2 ед."
+
+msgid "Additional wood: @1 blocks including @2 Coal Lumps"
+msgstr "Дополнительная древесина: @1 блоков с учётом угля (@2 шт.)"
+
+msgid "Primary and additional wood: @1 FE · Foliage: @2 FE"
+msgstr "Древесина: @1 FE · Листва: @2 FE"
+
+msgid "Remaining wood cuts: @1"
+msgstr "Осталось спилов древесины: @1"
+
+msgid "Cutting speed: @1×"
+msgstr "Скорость резания: @1×"
+
+msgid "Cutting mode"
+msgstr "Режим резания"
+
+msgid "Molybdenum Concentrate"
+msgstr "Молибденовый концентрат"
+
+msgid "Cobalt Concentrate"
+msgstr "Кобальтовый концентрат"
+
+msgid "Tungsten Concentrate"
+msgstr "Вольфрамовый концентрат"
+
+msgid "Molybdenum Ingot"
+msgstr "Молибденовый слиток"
+
+msgid "Cobalt Dust"
+msgstr "Кобальтовая пыль"
+
+msgid "Cobalt Ingot"
+msgstr "Кобальтовый слиток"
+
+msgid "Tungsten Dust"
+msgstr "Вольфрамовая пыль"
+
+msgid "Tungsten Ingot"
+msgstr "Вольфрамовый слиток"
+
+msgid "Tungsten Carbide Powder"
+msgstr "Порошок карбида вольфрама"
+
+msgid "Cemented Carbide"
+msgstr "Спечённый твёрдый сплав"
+
+msgid "Molybdenum Steel Plate"
+msgstr "Пластина из молибденовой стали"
+
+msgid "Molybdenum Steel Shaft"
+msgstr "Вал из молибденовой стали"
+
+msgid "Molybdenum Steel Gear"
+msgstr "Шестерня из молибденовой стали"
+
+msgid "Tungsten Rod"
+msgstr "Вольфрамовый стержень"
+
+msgid "Tungsten Wire"
+msgstr "Вольфрамовая проволока"
+
+msgid "Carbide Cutting Insert"
+msgstr "Твёрдосплавная режущая вставка"
+
+msgid "Heavy-Duty Bearing"
+msgstr "Усиленный подшипник"
+
+msgid "Tungsten Heating Element"
+msgstr "Вольфрамовый нагревательный элемент"
+
+msgid "Carbide Drill Head"
+msgstr "Твердосплавная буровая головка"
+
+msgid "Molybdenum Steel Ingot"
+msgstr "Слиток молибденовой стали"
+
+msgid "Molybdenite Ore"
+msgstr "Руда молибденита"
+
+msgid "Molybdenite Lump"
+msgstr "Кусок молибденита"
+
+msgid "Crushed Molybdenite"
+msgstr "Дроблёный молибденит"
+
+msgid "Cobaltite Ore"
+msgstr "Руда кобальтита"
+
+msgid "Cobaltite Lump"
+msgstr "Кусок кобальтита"
+
+msgid "Crushed Cobaltite"
+msgstr "Дроблёный кобальтит"
+
+msgid "Wolframite Ore"
+msgstr "Руда вольфрамита"
+
+msgid "Wolframite Lump"
+msgstr "Кусок вольфрамита"
+
+msgid "Crushed Wolframite"
+msgstr "Дроблёный вольфрамит"
+
+msgid "Refractory Furnace"
+msgstr "Высокотемпературная печь"
+
+msgid "Refractory Furnace Controller"
+msgstr "Контроллер высокотемпературной печи"
+
+msgid "Unused"
+msgstr "Не нужен"
+
+msgid "Molybdenum Reduction"
+msgstr "Восстановление молибдена"
+
+msgid "Cobalt Reduction"
+msgstr "Восстановление кобальта"
+
+msgid "Tungsten Reduction"
+msgstr "Восстановление вольфрама"
+
+msgid "Tungsten Sintering"
+msgstr "Спекание вольфрама"
+
+msgid "Tungsten Carbide"
+msgstr "Карбид вольфрама"
+
+msgid "Industrial Drill Bit"
+msgstr "Промышленная буровая головка"
+
+msgid "MV Gantry Quarry"
+msgstr "Портальный MV-карьер"
+
+msgid "MV Gantry Quarry Controller"
+msgstr "Контроллер портального MV-карьера"
+
+msgid "Quarry Marker"
+msgstr "Маркер карьера"
+
+msgid "Filter Splitter"
+msgstr "Фильтрующий разделитель"
+
+msgid "Forward (unmatched) @1"
+msgstr "Вперёд (прочие предметы) @1"
+
+msgid "Left filter"
+msgstr "Левый фильтр"
+
+msgid "Right filter"
+msgstr "Правый фильтр"
+
+msgid "Exact registered item name"
+msgstr "Точное имя предмета"
+
+msgid "Use held item"
+msgstr "Текущий предмет"
+
+msgid "Set filter"
+msgstr "Задать фильтр"
+
+msgid "Select a filter position, then enter an item name or use the held item."
+msgstr "Выберите ячейку фильтра и укажите имя или текущий предмет."
+
+msgid "Clear list"
+msgstr "Очистить список"
+
+msgid "Clear entry"
+msgstr "Очистить ячейку"
+
+msgid "Unknown or duplicate filter item."
+msgstr "Неизвестный или уже выбранный предмет."
+
+msgid "Link four markers to configure an area"
+msgstr "Привяжите четыре маркера для настройки участка"
+
+msgid "Mining"
+msgstr "Добыча"
+
+msgid "Scanning"
+msgstr "Обход участка"
+
+msgid "Paused"
+msgstr "Приостановлен"
+
+msgid "Pass completed"
+msgstr "Обход завершён"
+
+msgid "Waiting for mapblocks"
+msgstr "Ожидание блоков карты"
+
+msgid "Waiting for activation"
+msgstr "Ожидание активации"
+
+msgid "Generated terrain unavailable"
+msgstr "Сгенерированный участок недоступен"
+
+msgid "Waiting for existing map data"
+msgstr "Ожидание данных карты"
+
+msgid "Mapblock limit reached"
+msgstr "Достигнут лимит блоков карты"
+
+msgid "Engine refused mapblock activation"
+msgstr "Движок отклонил активацию блока карты"
+
+msgid "Invalid or changed marker"
+msgstr "Маркер недействителен или заменён"
+
+msgid "Markers do not form the required rectangle"
+msgstr "Маркеры не образуют нужный прямоугольник"
+
+msgid "Enter a depth from 1 to 32"
+msgstr "Укажите глубину от 1 до 32"
+
+msgid "Structure changed or damaged"
+msgstr "Структура изменена или повреждена"
+
+msgid "Region overlaps an existing reservation or structure"
+msgstr "Участок пересекает зарезервированную область или структуру"
+
+msgid "Player-placed geology"
+msgstr "Блок установлен игроком"
+
+msgid "Claimed target"
+msgstr "Цель занята структурой"
+
+msgid "Unsupported node"
+msgstr "Неподдерживаемый блок"
+
+msgid "Protection cannot authorize autonomous work"
+msgstr "Защита не разрешает автономную работу"
+
+msgid "Protected position"
+msgstr "Защищённая позиция"
+
+msgid "Quarry owner authorization required"
+msgstr "Требуются права владельца карьера"
+
+msgid "Unsafe excavation callback or metadata"
+msgstr "Небезопасный обработчик добычи или метаданные"
+
+msgid "Unsupported mining products"
+msgstr "Неподдерживаемые продукты добычи"
+
+msgid "Adjacent attachment or pane"
+msgstr "Рядом прикреплённый блок или панель"
+
+msgid "Unsafe falling-node path"
+msgstr "Небезопасное падение блока"
+
+msgid "Output blocked"
+msgstr "Выход заблокирован"
+
+msgid "Pause before changing the region"
+msgstr "Остановите карьер перед изменением участка"
+
+msgid "Interrupted excavation needs inspection"
+msgstr "Проверьте прерванную добычу"
+
+msgid "Interrupted pass abandoned"
+msgstr "Прерванный обход сброшен"
+
+msgid "Too many configured Quarry regions"
+msgstr "Слишком много участков карьеров"
+
+msgid "Target changed"
+msgstr "Цель изменилась"
+
+msgid "Node removal failed"
+msgstr "Не удалось удалить блок"
+
+msgid "No interrupted excavation"
+msgstr "Нет прерванной добычи"
+
+msgid "Quarry @1 × @2 × @3. Y @4 to @5."
+msgstr "Карьер @1 × @2 × @3. Y от @4 до @5."
+
+msgid "Owner: @1"
+msgstr "Владелец: @1"
+
+msgid "Request: @1"
+msgstr "Режим: @1"
+
+msgid "Run"
+msgstr "Работа"
+
+msgid "Markers selected: @1/4"
+msgstr "Выбрано маркеров: @1/4"
+
+msgid "Area: @1 × @2 × @3"
+msgstr "Участок: @1 × @2 × @3"
+
+msgid "No configured area"
+msgstr "Участок не настроен"
+
+msgid "Layer: @1 · Processed: @2/@3"
+msgstr "Слой: @1 · Обработано: @2/@3"
+
+msgid "Mined: @1 · Skipped: @2"
+msgstr "Добыто: @1 · Пропущено: @2"
+
+msgid "Target: @1"
+msgstr "Цель: @1"
+
+msgid "Active leases: @1/9"
+msgstr "Активные блоки: @1/9"
+
+msgid "Mapblocks: @1"
+msgstr "Блоки карты: @1"
+
+msgid "Right-click each physical marker with the Factory Wrench."
+msgstr "Нажмите ПКМ заводским ключом на каждый маркер."
+
+msgid "Depth"
+msgstr "Глубина"
+
+msgid "Link Markers"
+msgstr "Привязать маркеры"
+
+msgid "Configure Depth"
+msgstr "Задать глубину"
+
+msgid "Show Boundaries"
+msgstr "Показать границы"
+
+msgid "Start"
+msgstr "Запустить"
+
+msgid "Pause"
+msgstr "Пауза"
+
+msgid "Rescan Area"
+msgstr "Повторить обход"
+
+msgid "Release Area"
+msgstr "Освободить участок"
+
+msgid "Confirm"
+msgstr "Подтвердить"
+
+msgid "Abandon Pass"
+msgstr "Сбросить обход"
+
+msgid "Confirm the @1 × @2 × @3 excavation area."
+msgstr "Подтвердите участок добычи @1 × @2 × @3."
+
+msgid "Confirm to apply the selected change."
+msgstr "Подтвердите выбранное изменение."
+
+msgid "Excavated nodes: @1"
+msgstr "Добыто блоков: @1"
+
+msgid "Place the four markers at controller height, one node outside the excavation corners."
+msgstr "Установите четыре маркера на высоте контроллера, на один блок за углами котлована."
+
+msgid "The nearest markers are one row in front. Center the 3–9 node wide pit on the controller."
+msgstr "Ближайшие маркеры ставятся на ряд впереди. Центр котлована шириной 3–9 блоков совместите с контроллером."
+
+msgid "Organic Fertilizer"
+msgstr "Органическое удобрение"
+
+msgid "Enriched Fertilizer"
+msgstr "Обогащённое удобрение"
+
+msgid "Apply 2 to restore 32 fertility."
+msgstr "Внесите 2 ед., чтобы восстановить 32 ед. плодородия."
+
+msgid "Apply 4 to restore 64 fertility."
+msgstr "Внесите 4 ед., чтобы восстановить 64 ед. плодородия."
+
+msgid "Apply 4 to restore 16 fertility."
+msgstr "Внесите 4 ед., чтобы восстановить 16 ед. плодородия."
+
+msgid "Mulched Dirt"
+msgstr "Мульчированная земля"
+
+msgid "Mulched Soil"
+msgstr "Мульчированная грядка"
+
+msgid "Wet Mulched Soil"
+msgstr "Влажная мульчированная грядка"
+
+msgid "Fertilized Dirt"
+msgstr "Удобренная земля"
+
+msgid "Fertilized Soil"
+msgstr "Удобренная грядка"
+
+msgid "Wet Fertilized Soil"
+msgstr "Влажная удобренная грядка"
+
+msgid "Enriched Dirt"
+msgstr "Обогащённая земля"
+
+msgid "Enriched Soil"
+msgstr "Обогащённая грядка"
+
+msgid "Wet Enriched Soil"
+msgstr "Влажная обогащённая грядка"
+
+msgid "Fertility: @1 / @2"
+msgstr "Плодородие: @1 / @2"
+
+msgid "Growth multiplier: @1x"
+msgstr "Множитель скорости роста: ×@1"
+
+msgid "You need more fertilizer of this type."
+msgstr "Нужно больше удобрения этого вида."
+
+msgid "This fertilizer is weaker than the soil's current level."
+msgstr "Это удобрение слабее того, что уже внесено в почву."
+
+msgid "This soil is already fully fertile."
+msgstr "Плодородие этой почвы уже полностью восстановлено."
+
+msgid "This soil is protected."
+msgstr "Эта почва находится под защитой."
+
+msgid "This block cannot be fertilized."
+msgstr "Этот блок нельзя удобрить."
+
+msgid "This soil is unavailable."
+msgstr "Эта почва недоступна."
+
+msgid "Fertilization is unavailable with this Farming provider."
+msgstr "Внесение удобрений недоступно с этой версией Farming."
+
+msgid "Growth multiplier when wet: @1x"
+msgstr "Множитель скорости роста во влажной почве: ×@1"
+
+msgid "@1 items + @2 L Water → @3 L Ethanol"
+msgstr "@1 ед. + @2 л воды → @3 л этанола"
+
+msgid "@1 · @2 FE"
+msgstr "@1 · @2 FE"
+
+msgid "A full canister needs 5 L of free space"
+msgstr "Для полной канистры нужно 5 л свободного места"
+
+msgid "Apple Fermentation"
+msgstr "Ферментация яблок"
+
+msgid "Auto-refuel off"
+msgstr "Автозаправка выкл."
+
+msgid "Auto-refuel on"
+msgstr "Автозаправка вкл."
+
+msgid "Barley Fermentation"
+msgstr "Ферментация ячменя"
+
+msgid "Beetroot Fermentation"
+msgstr "Ферментация свёклы"
+
+msgid "Bioethanol powered"
+msgstr "Работает на биоэтаноле"
+
+msgid "Buffer @1 / @2 FE"
+msgstr "Буфер @1 / @2 FE"
+
+msgid "Cancel Progress"
+msgstr "Сбросить прогресс"
+
+msgid "Container exchange unavailable."
+msgstr "Обмен ёмкости недоступен."
+
+msgid "Container exchanged."
+msgstr "Ёмкость обменена."
+
+msgid "Corn Fermentation"
+msgstr "Ферментация кукурузы"
+
+msgid "Draining @1 L"
+msgstr "Слив @1 л"
+
+msgid "Empty Fuel Canister"
+msgstr "Пустая топливная канистра"
+
+msgid "Empty held container"
+msgstr "Слить из ёмкости в руке"
+
+msgid "Ethanol"
+msgstr "Этанол"
+
+msgid "Ethanol Bucket"
+msgstr "Ведро этанола"
+
+msgid "Ethanol Canister"
+msgstr "Канистра с этанолом"
+
+msgid "Ethanol Canisters: @1"
+msgstr "Канистр с этанолом: @1"
+
+msgid "Ethanol Tank Full"
+msgstr "Бак этанола заполнен"
+
+msgid "Ethanol: @1 / 10 L (@2%)"
+msgstr "Этанол: @1 / 10 л (@2%)"
+
+msgid "Fermenter"
+msgstr "Ферментер"
+
+msgid "Fermenter Controller"
+msgstr "Контроллер ферментера"
+
+msgid "Fill held container"
+msgstr "Наполнить ёмкость в руке"
+
+msgid "Filling @1 L"
+msgstr "Заполнение @1 л"
+
+msgid "Fluid Filler"
+msgstr "Наполнитель ёмкостей"
+
+msgid "Fluid buffer blocked"
+msgstr "Буфер жидкости заблокирован"
+
+msgid "Fluid maintenance"
+msgstr "Обслуживание баков"
+
+msgid "Grape Fermentation"
+msgstr "Ферментация винограда"
+
+msgid "Incompatible input"
+msgstr "Несовместимый материал"
+
+msgid "Insufficient Ethanol"
+msgstr "Недостаточно этанола"
+
+msgid "No Ethanol Canister available"
+msgstr "Нет канистры с этанолом"
+
+msgid "No room for the empty canister"
+msgstr "Нет места для пустой канистры"
+
+msgid "Not enough Water"
+msgstr "Недостаточно воды"
+
+msgid "Oat Fermentation"
+msgstr "Ферментация овса"
+
+msgid "Potato Fermentation"
+msgstr "Ферментация картофеля"
+
+msgid "Rate @1 / @2 FE/s"
+msgstr "Мощность @1 / @2 FE/с"
+
+msgid "Refuel"
+msgstr "Заправить"
+
+msgid "Rice Fermentation"
+msgstr "Ферментация риса"
+
+msgid "Rye Fermentation"
+msgstr "Ферментация ржи"
+
+msgid "Sugar Fermentation"
+msgstr "Ферментация сахара"
+
+msgid "Switch to Draining"
+msgstr "Перейти к сливу"
+
+msgid "Switch to Filling"
+msgstr "Перейти к заполнению"
+
+msgid "The held tool changed"
+msgstr "Инструмент в руке изменился"
+
+msgid "Waiting for compatible fluid"
+msgstr "Ожидание подходящей жидкости"
+
+msgid "Wheat Fermentation"
+msgstr "Ферментация пшеницы"
+
+msgid "Wood: @1 units · Foliage: @2 unit"
+msgstr "Древесина: @1 ед. · Листва: @2 ед."
+
+msgid "Filling mode"
+msgstr "Режим наполнения"
+
+msgid "Draining mode"
+msgstr "Режим слива"
+
+msgid "Fluid Fill"
+msgstr "Наполнение"
+
+msgid "Fluid Drain"
+msgstr "Слив ёмкости"
+
+msgid "+@1 L @2"
+msgstr "+@1 л @2"
+
+msgid "−@1 L @2"
+msgstr "−@1 л @2"
+
+msgid "@1L H₂O → @2L EtOH"
+msgstr "@1л H₂O → @2л EtOH"

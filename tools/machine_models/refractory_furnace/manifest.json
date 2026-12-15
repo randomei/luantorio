@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "id": "refractory_furnace",
+  "namespace": "luantorio",
+  "structure_version": 1,
+  "controller": {
+    "node": "luantorio:refractory_furnace_controller",
+    "formed_node": "luantorio:refractory_furnace_controller_formed",
+    "active_node": "luantorio:refractory_furnace_controller_active"
+  },
+  "layers": [
+    [
+      "RRR",
+      "RRR",
+      "RRR"
+    ],
+    [
+      "ICO",
+      "JBB",
+      "BBE"
+    ],
+    [
+      "BBB",
+      "BBB",
+      "BBB"
+    ]
+  ],
+  "symbols": {
+    "R": {
+      "node": "luantorio:reinforced_casing",
+      "role": "casing"
+    },
+    "I": {
+      "node": "luantorio:item_input_port",
+      "role": "item_input",
+      "port_id": "input_a",
+      "inventory": "src_a",
+      "face": "left"
+    },
+    "J": {
+      "node": "luantorio:item_input_port",
+      "role": "item_input",
+      "port_id": "input_b",
+      "inventory": "src_b",
+      "face": "left"
+    },
+    "O": {
+      "node": "luantorio:item_output_port",
+      "role": "item_output",
+      "port_id": "output",
+      "inventory": "dst",
+      "face": "right"
+    },
+    "E": {
+      "node": "luantorio:energy_port_mv",
+      "role": "energy_input",
+      "port_id": "power",
+      "tier": 2,
+      "face": "back"
+    },
+    "B": {
+      "node": "luantorio:refractory_casing",
+      "role": "casing"
+    }
+  },
+  "texture": {
+    "atlas_size": 64,
+    "tile_size": 16,
+    "padding": 1,
+    "active_variant": true,
+    "front_material": "panel",
+    "front_size": 32
+  },
+  "export": {
+    "format": "obj",
+    "asset_prefix": "luantorio_refractory_furnace",
+    "lua_file": "refractory_furnace_geometry.lua"
+  },
+  "connector_anchors": {
+    "input_a": [
+      -1.5,
+      -0.365,
+      0
+    ],
+    "input_b": [
+      -1.5,
+      -0.365,
+      1
+    ],
+    "output": [
+      1.5,
+      -0.365,
+      0
+    ],
+    "power": [
+      1,
+      0,
+      2.5
+    ]
+  },
+  "materials": {
+    "feed_blue": {
+      "color": "#416e7a",
+      "accent": "#8fc7c8",
+      "details": [
+        "edges"
+      ]
+    },
+    "feed_ochre": {
+      "color": "#8c6736",
+      "accent": "#d9b075",
+      "details": [
+        "edges"
+      ]
+    },
+    "coil_copper": {
+      "color": "#ab5a39",
+      "accent": "#e9ab78",
+      "details": [
+        "bands"
+      ]
+    },
+    "firebrick": {
+      "color": "#80563e",
+      "accent": "#bb8b62",
+      "details": [
+        "brick"
+      ]
+    }
+  }
+}

@@ -27,21 +27,13 @@ msgstr "No Power"
 msgid "Output Full"
 msgstr "Output Full"
 
-#: api_machines.lua:51
+#: api_machines.lua:53
 msgid "@1/@2 FE"
 msgstr "@1/@2 FE"
 
-#: api_machines.lua:53
+#: api_machines.lua:58
 msgid "@1: @2 (@3% | @4)"
 msgstr "@1: @2 (@3% | @4)"
-
-#: api_machines.lua:57
-msgid "No Recipe Selected"
-msgstr "No Recipe Selected"
-
-#: api_machines.lua:67
-msgid "@1: No Recipe Selected"
-msgstr "@1: No Recipe Selected"
 
 #: api_recipes.lua:51
 msgid "Iron Dust"
@@ -87,39 +79,43 @@ msgstr "Grid @1 | Supply: @2 FE/s | Demand: @3 FE/s | Satisfaction: @4% | Stored
 msgid "Cache"
 msgstr "Cache"
 
-#: components.lua:10
+#: components.lua:12
 msgid "Iron Plate"
 msgstr "Iron Plate"
 
-#: components.lua:12
+#: components.lua:14
 msgid "Iron Rod"
 msgstr "Iron Rod"
 
-#: components.lua:14
+#: components.lua:16
 msgid "Iron Screw"
 msgstr "Iron Screw"
 
-#: components.lua:16
+#: components.lua:18
+msgid "Iron Gear"
+msgstr "Iron Gear"
+
+#: components.lua:20
 msgid "Copper Wire"
 msgstr "Copper Wire"
 
-#: components.lua:18
+#: components.lua:22
 msgid "Tin Plate"
 msgstr "Tin Plate"
 
-#: components.lua:20
+#: components.lua:24
 msgid "Tin Gear"
 msgstr "Tin Gear"
 
-#: components.lua:22
+#: components.lua:26
 msgid "Lead Plate"
 msgstr "Lead Plate"
 
-#: components.lua:24
+#: components.lua:28
 msgid "Silver Wire"
 msgstr "Silver Wire"
 
-#: components.lua:42
+#: components.lua:73
 msgid "@1 (@2 @3 -> @4)"
 msgstr "@1 (@2 @3 -> @4)"
 
@@ -203,7 +199,55 @@ msgstr "Silver Ingot"
 msgid "Silver Dust"
 msgstr "Silver Dust"
 
-#: solid_generator.lua:58
+#: ores.lua:18
+msgid "Zinc Ore"
+msgstr "Zinc Ore"
+
+#: ores.lua:18
+msgid "Zinc Lump"
+msgstr "Zinc Lump"
+
+#: ores.lua:19
+msgid "Zinc Ingot"
+msgstr "Zinc Ingot"
+
+#: ores.lua:19
+msgid "Zinc Dust"
+msgstr "Zinc Dust"
+
+#: ores.lua:23
+msgid "Saltpeter Ore"
+msgstr "Saltpeter Ore"
+
+#: ores.lua:23
+msgid "Saltpeter Lump"
+msgstr "Saltpeter Lump"
+
+#: ores.lua:24
+msgid "Saltpeter Dust"
+msgstr "Saltpeter Dust"
+
+#: ores.lua:28
+msgid "Sulfur Ore"
+msgstr "Sulfur Ore"
+
+#: ores.lua:28
+msgid "Sulfur Lump"
+msgstr "Sulfur Lump"
+
+#: ores.lua:29
+msgid "Sulfur Dust"
+msgstr "Sulfur Dust"
+
+#: ores.lua:84
+msgid "Brass Blend"
+msgstr "Brass Blend"
+
+#: ores.lua:85
+msgid "Brass Ingot"
+msgstr "Brass Ingot"
+
+#: api_machines.lua:198 solid_generator.lua:58
 msgid "@1 / @2 FE"
 msgstr "@1 / @2 FE"
 
@@ -219,7 +263,7 @@ msgstr "Solid-Fuel Generator: Idle (@1 / @2 FE)"
 msgid "Solid-Fuel Generator"
 msgstr "Solid-Fuel Generator"
 
-#: solid_generator.lua:65
+#: forge.lua:86 solid_generator.lua:65
 msgid "Fuel"
 msgstr "Fuel"
 
@@ -250,3 +294,2116 @@ msgstr "Conveyor Lift direction: Down"
 #: wrench.lua:32
 msgid "Conveyor line direction reversed."
 msgstr "Conveyor line direction reversed."
+
+#: api_machine_ui.lua:70
+msgid "Selected recipe"
+msgstr "Selected recipe"
+
+#: api_machines.lua:56 api_machines.lua:166 api_machine_ui.lua:72 forge.lua:52
+msgid "No recipe selected"
+msgstr "No recipe selected"
+
+#: api_machine_ui.lua:99
+msgid "Recipes"
+msgstr "Recipes"
+
+#: api_machine_ui.lua:100
+msgid "Input"
+msgstr "Input"
+
+#: api_machine_ui.lua:101
+msgid "Progress"
+msgstr "Progress"
+
+#: api_machine_ui.lua:102
+msgid "Output"
+msgstr "Output"
+
+#: api_machine_ui.lua:106
+msgid "Player inventory"
+msgstr "Player inventory"
+
+#: forge.lua:4
+msgid "Forge"
+msgstr "Forge"
+
+#: forge.lua:7
+msgid "Waiting for fuel"
+msgstr "Waiting for fuel"
+
+#: forge.lua:43
+msgid "Make room in the fuel slot for its replacement."
+msgstr "Make room in the fuel slot for its replacement."
+
+#: api_machines.lua:170 forge.lua:55
+msgid "Waiting for ingredients"
+msgstr "Waiting for ingredients"
+
+#: api_machines.lua:174 forge.lua:59
+msgid "Output full"
+msgstr "Output full"
+
+#: forge.lua:80 forge.lua:88
+msgid "@1 s"
+msgstr "@1 s"
+
+#: forge.lua:87
+msgid "Remaining burn time"
+msgstr "Remaining burn time"
+
+#: api_machines.lua:176 forge.lua:8
+msgid "Processing"
+msgstr "Processing"
+
+#: forge.lua:179
+msgid "@1: @2"
+msgstr "@1: @2"
+
+#: api_machines.lua:216 forge.lua:201
+msgid "Remove the ingredients before selecting another recipe."
+msgstr "Remove the ingredients before selecting another recipe."
+
+#: api_machines.lua:190
+msgid "@1 FE"
+msgstr "@1 FE"
+
+#: api_machines.lua:196
+msgid "Energy"
+msgstr "Energy"
+
+#: api_machines.lua:197
+msgid "Energy buffer"
+msgstr "Energy buffer"
+
+#: api_machines.lua:175
+msgid "Insufficient energy"
+msgstr "Insufficient energy"
+
+#: api_machines.lua:219
+msgid "Finish the current batch or remove its ingredients before selecting another recipe."
+msgstr "Finish the current batch or remove its ingredients before selecting another recipe."
+
+#: vanilla_overrides.lua:10
+msgid "Iron Axe"
+msgstr "Iron Axe"
+
+#: vanilla_overrides.lua:11
+msgid "Iron Ladder"
+msgstr "Iron Ladder"
+
+#: vanilla_overrides.lua:12
+msgid "Iron Pickaxe"
+msgstr "Iron Pickaxe"
+
+#: vanilla_overrides.lua:13
+msgid "Iron Shovel"
+msgstr "Iron Shovel"
+
+#: vanilla_overrides.lua:14
+msgid "Iron Sign"
+msgstr "Iron Sign"
+
+#: vanilla_overrides.lua:15
+msgid "Iron Ingot"
+msgstr "Iron Ingot"
+
+#: vanilla_overrides.lua:16
+msgid "Iron Block"
+msgstr "Iron Block"
+
+#: vanilla_overrides.lua:17
+msgid "Iron Sword"
+msgstr "Iron Sword"
+
+#: vanilla_overrides.lua:3
+msgid "Iron Door"
+msgstr "Iron Door"
+
+#: vanilla_overrides.lua:4
+msgid "Iron Trapdoor"
+msgstr "Iron Trapdoor"
+
+#: vanilla_overrides.lua:25
+msgid "Iron Hoe"
+msgstr "Iron Hoe"
+
+#: vanilla_overrides.lua:26
+msgid "Flint and Iron"
+msgstr "Flint and Iron"
+
+#: vanilla_overrides.lua:27
+msgid "Iron Block Slab"
+msgstr "Iron Block Slab"
+
+#: vanilla_overrides.lua:28
+msgid "Inner Iron Block Stair"
+msgstr "Inner Iron Block Stair"
+
+#: vanilla_overrides.lua:29
+msgid "Outer Iron Block Stair"
+msgstr "Outer Iron Block Stair"
+
+#: vanilla_overrides.lua:30
+msgid "Iron Block Stair"
+msgstr "Iron Block Stair"
+
+#: vanilla_overrides.lua:31
+msgid "Empty Heavy Iron Bottle"
+msgstr "Empty Heavy Iron Bottle"
+
+#: vanilla_overrides.lua:5
+msgid "Iron Bars"
+msgstr "Iron Bars"
+
+#: vanilla_overrides.lua:6
+msgid "Iron Bar Door"
+msgstr "Iron Bar Door"
+
+#: vanilla_overrides.lua:7
+msgid "Iron Bar Trapdoor"
+msgstr "Iron Bar Trapdoor"
+
+#: ores.lua:93
+msgid "Steel Ingot"
+msgstr "Steel Ingot"
+
+#: ores.lua:94
+msgid "Electrum Ingot"
+msgstr "Electrum Ingot"
+
+#: ores.lua:95
+msgid "Solder Ingot"
+msgstr "Solder Ingot"
+
+#: ores.lua:96
+msgid "Coal Coke"
+msgstr "Coal Coke"
+
+#: ores.lua:97
+msgid "Refractory Mix"
+msgstr "Refractory Mix"
+
+#: ores.lua:98
+msgid "Refractory Brick"
+msgstr "Refractory Brick"
+
+#: components.lua:30
+msgid "Stamped Refractory Casing"
+msgstr "Stamped Refractory Casing"
+
+#: components.lua:32
+msgid "Induction Coil"
+msgstr "Induction Coil"
+
+#: components.lua:34
+msgid "Reinforced Plate"
+msgstr "Reinforced Plate"
+
+#: components.lua:36
+msgid "Steel Shaft"
+msgstr "Steel Shaft"
+
+#: components.lua:38
+msgid "Steel Gear"
+msgstr "Steel Gear"
+
+#: components.lua:40
+msgid "Brass Bushing"
+msgstr "Brass Bushing"
+
+#: components.lua:42
+msgid "Brass Tube"
+msgstr "Brass Tube"
+
+#: components.lua:44
+msgid "Electrum Wire"
+msgstr "Electrum Wire"
+
+#: components.lua:46
+msgid "Solder Wire"
+msgstr "Solder Wire"
+
+#: components.lua:48
+msgid "Insulating Substrate"
+msgstr "Insulating Substrate"
+
+#: components.lua:50
+msgid "Steel Impeller"
+msgstr "Steel Impeller"
+
+#: api_multiblock_ui.lua:8
+msgid "Unformed"
+msgstr "Unformed"
+
+#: api_multiblock_ui.lua:8
+msgid "Structure Formed"
+msgstr "Structure Formed"
+
+#: api_multiblock_ui.lua:8
+msgid "Invalid Structure"
+msgstr "Invalid Structure"
+
+#: api_multiblock_ui.lua:9
+msgid "Suspended"
+msgstr "Suspended"
+
+#: api_multiblock_ui.lua:9
+msgid "Structure is formed and valid."
+msgstr "Structure is formed and valid."
+
+#: api_multiblock_ui.lua:10
+msgid "Missing Block"
+msgstr "Missing Block"
+
+#: api_multiblock_ui.lua:10
+msgid "Incorrect Block"
+msgstr "Incorrect Block"
+
+#: api_multiblock_ui.lua:11
+msgid "Incorrect Orientation"
+msgstr "Incorrect Orientation"
+
+#: api_multiblock_ui.lua:11
+msgid "Required air is blocked."
+msgstr "Required air is blocked."
+
+#: api_multiblock_ui.lua:12
+msgid "Position is reserved by a multiblock."
+msgstr "Position is reserved by a multiblock."
+
+#: api_multiblock_ui.lua:13
+msgid "Position is protected."
+msgstr "Position is protected."
+
+#: api_multiblock_ui.lua:13
+msgid "Position Unavailable"
+msgstr "Position Unavailable"
+
+#: api_multiblock_ui.lua:14
+msgid "Controller is missing or invalid."
+msgstr "Controller is missing or invalid."
+
+#: api_multiblock_ui.lua:15
+msgid "Structure definition has changed. Unform before rebuilding."
+msgstr "Structure definition has changed. Unform before rebuilding."
+
+#: api_multiblock_ui.lua:16
+msgid "Member binding does not match the controller."
+msgstr "Member binding does not match the controller."
+
+#: api_multiblock_ui.lua:17
+msgid "Structure definition is unavailable."
+msgstr "Structure definition is unavailable."
+
+#: api_multiblock_ui.lua:18
+msgid "Machine callback failed. Check the server log."
+msgstr "Machine callback failed. Check the server log."
+
+#: api_multiblock_ui.lua:18
+msgid "Machine is busy."
+msgstr "Machine is busy."
+
+#: api_multiblock_ui.lua:19
+msgid "Controller"
+msgstr "Controller"
+
+#: api_multiblock_ui.lua:19
+msgid "Casing"
+msgstr "Casing"
+
+#: api_multiblock_ui.lua:20 multiblock_ports.lua:80
+msgid "Item Input Port"
+msgstr "Item Input Port"
+
+#: api_multiblock_ui.lua:20 multiblock_ports.lua:81
+msgid "Item Output Port"
+msgstr "Item Output Port"
+
+#: api_multiblock_ui.lua:21
+msgid "Energy input"
+msgstr "Energy input"
+
+#: api_multiblock_ui.lua:21
+msgid "Energy output"
+msgstr "Energy output"
+
+#: api_multiblock_ui.lua:22
+msgid "Fluid Input Port"
+msgstr "Fluid Input Port"
+
+#: api_multiblock_ui.lua:22
+msgid "Fluid Output Port"
+msgstr "Fluid Output Port"
+
+#: api_multiblock_ui.lua:38
+msgid "East"
+msgstr "East"
+
+#: api_multiblock_ui.lua:39
+msgid "West"
+msgstr "West"
+
+#: api_multiblock_ui.lua:40
+msgid "North"
+msgstr "North"
+
+#: api_multiblock_ui.lua:41
+msgid "South"
+msgstr "South"
+
+#: api_multiblock_ui.lua:76
+msgid "Required air"
+msgstr "Required air"
+
+#: api_multiblock_ui.lua:77
+msgid "Correct"
+msgstr "Correct"
+
+#: api_multiblock_ui.lua:78
+msgid "@1 · @2"
+msgstr "@1 · @2"
+
+#: api_multiblock_ui.lua:80
+msgid "@1 faces @2"
+msgstr "@1 faces @2"
+
+#: api_multiblock_ui.lua:111
+msgid "@1 or @2"
+msgstr "@1 or @2"
+
+#: api_multiblock_ui.lua:112
+msgid "@1  @2 / @3"
+msgstr "@1  @2 / @3"
+
+#: api_multiblock_ui.lua:114
+msgid "Required air  @1 / @2"
+msgstr "Required air  @1 / @2"
+
+#: api_multiblock_ui.lua:121
+msgid "Layer @1"
+msgstr "Layer @1"
+
+#: api_multiblock_ui.lua:124
+msgid "Refresh"
+msgstr "Refresh"
+
+#: api_multiblock_ui.lua:126
+msgid "Rotate controller"
+msgstr "Rotate controller"
+
+#: api_multiblock_ui.lua:129
+msgid "✓ Correct    × Invalid    ! Orientation    ? Unavailable    · Required air"
+msgstr "✓ Correct    × Invalid    ! Orientation    ? Unavailable    · Required air"
+
+#: api_multiblock_ui.lua:130
+msgid "Required Blocks"
+msgstr "Required Blocks"
+
+#: api_multiblock_ui.lua:131
+msgid "Installed @1 / @2"
+msgstr "Installed @1 / @2"
+
+#: api_multiblock_ui.lua:136
+msgid "@1 at @2"
+msgstr "@1 at @2"
+
+#: api_multiblock_ui.lua:139
+msgid "Size @1 × @2 × @3"
+msgstr "Size @1 × @2 × @3"
+
+#: api_multiblock_ui.lua:140
+msgid "@1 · Energy tier @2"
+msgstr "@1 · Energy tier @2"
+
+#: api_multiblock_ui.lua:142
+msgid "Controller @1"
+msgstr "Controller @1"
+
+#: api_multiblock_ui.lua:144
+msgid "Controller front @1"
+msgstr "Controller front @1"
+
+#: api_multiblock_ui.lua:147
+msgid "Right-click with the Factory Wrench to form or repair the structure."
+msgstr "Right-click with the Factory Wrench to form or repair the structure."
+
+#: api_multiblock_ui.lua:156
+msgid "Stored resources"
+msgstr "Stored resources"
+
+#: api_multiblock_ui.lua:190
+msgid "Cancel work"
+msgstr "Cancel work"
+
+#: api_multiblock_ui.lua:193
+msgid "Recover"
+msgstr "Recover"
+
+#: api_multiblock_ui.lua:204
+msgid "Structure"
+msgstr "Structure"
+
+#: api_multiblock_ui.lua:204
+msgid "Maintenance"
+msgstr "Maintenance"
+
+#: multiblock_casings.lua:5
+msgid "Refractory Bricks"
+msgstr "Refractory Bricks"
+
+#: multiblock_casings.lua:6
+msgid "Refractory Casing"
+msgstr "Refractory Casing"
+
+#: multiblock_casings.lua:7
+msgid "Industrial Casing"
+msgstr "Industrial Casing"
+
+#: multiblock_casings.lua:8
+msgid "Reinforced Casing"
+msgstr "Reinforced Casing"
+
+#: multiblock_ports.lua:82
+msgid "LV Energy Port"
+msgstr "LV Energy Port"
+
+#: wrench.lua:59
+msgid "@1 @2 · @3"
+msgstr "@1 @2 · @3"
+
+msgid "Water"
+msgstr "Water"
+
+msgid "Creosote"
+msgstr "Creosote"
+
+msgid "Ready"
+msgstr "Ready"
+
+msgid "Topology changed"
+msgstr "Topology changed"
+
+msgid "Network Unavailable"
+msgstr "Network Unavailable"
+
+msgid "Incompatible Fluid"
+msgstr "Incompatible Fluid"
+
+msgid "Pipe network exceeds 1024 pipes"
+msgstr "Pipe network exceeds 1024 pipes"
+
+msgid "Recovery required"
+msgstr "Recovery required"
+
+msgid "Running"
+msgstr "Running"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "No Water Source"
+msgstr "No Water Source"
+
+msgid "Insufficient Energy"
+msgstr "Insufficient Energy"
+
+msgid "Internal Buffer Full"
+msgstr "Internal Buffer Full"
+
+msgid "Output Disconnected"
+msgstr "Output Disconnected"
+
+msgid "Input Disconnected"
+msgstr "Input Disconnected"
+
+msgid "Input and output share the same network"
+msgstr "Input and output share the same network"
+
+msgid "Unavailable"
+msgstr "Unavailable"
+
+msgid "Unknown Fluid"
+msgstr "Unknown Fluid"
+
+msgid "@1 / @2 L · @3% full"
+msgstr "@1 / @2 L · @3% full"
+
+msgid "Free capacity @1 L"
+msgstr "Free capacity @1 L"
+
+msgid "Disconnected"
+msgstr "Disconnected"
+
+msgid "Brass Pipe Network"
+msgstr "Brass Pipe Network"
+
+msgid "Unassigned"
+msgstr "Unassigned"
+
+msgid "Pipes @1 · Connected endpoints @2"
+msgstr "Pipes @1 · Connected endpoints @2"
+
+msgid "Input @1 / @2 L/s"
+msgstr "Input @1 / @2 L/s"
+
+msgid "Output @1 / @2 L/s"
+msgstr "Output @1 / @2 L/s"
+
+msgid "Net change @1 L/s"
+msgstr "Net change @1 L/s"
+
+msgid "Discard @1 L of @2?"
+msgstr "Discard @1 L of @2?"
+
+msgid "Confirm disposal"
+msgstr "Confirm disposal"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Empty held bucket"
+msgstr "Empty held bucket"
+
+msgid "Fill held bucket"
+msgstr "Fill held bucket"
+
+msgid "Discard fluid"
+msgstr "Discard fluid"
+
+msgid "Open"
+msgstr "Open"
+
+msgid "Closed"
+msgstr "Closed"
+
+msgid "Intake @1"
+msgstr "Intake @1"
+
+msgid "Input network @1"
+msgstr "Input network @1"
+
+msgid "Output network @1"
+msgstr "Output network @1"
+
+msgid "Energy use @1 FE/s"
+msgstr "Energy use @1 FE/s"
+
+msgid "Water production @1 / @2 L/s"
+msgstr "Water production @1 / @2 L/s"
+
+msgid "Disable"
+msgstr "Disable"
+
+msgid "Enable"
+msgstr "Enable"
+
+msgid "Output faces @1"
+msgstr "Output faces @1"
+
+msgid "Discarded @1 L."
+msgstr "Discarded @1 L."
+
+msgid "Bucket exchanged."
+msgstr "Bucket exchanged."
+
+msgid "Bucket exchange unavailable."
+msgstr "Bucket exchange unavailable."
+
+msgid "Cannot connect Brass Pipe: @1"
+msgstr "Cannot connect Brass Pipe: @1"
+
+msgid "Brass Pipe"
+msgstr "Brass Pipe"
+
+msgid "Pipe removal released @1 L."
+msgstr "Pipe removal released @1 L."
+
+msgid "Fluid Tank"
+msgstr "Fluid Tank"
+
+msgid "LV Water Pump"
+msgstr "LV Water Pump"
+
+msgid "LV Fluid Pump"
+msgstr "LV Fluid Pump"
+
+msgid "Check Valve"
+msgstr "Check Valve"
+
+msgid "Fluid Valve"
+msgstr "Fluid Valve"
+
+msgid "Fluid Valve closed."
+msgstr "Fluid Valve closed."
+
+msgid "Fluid Valve opened."
+msgstr "Fluid Valve opened."
+
+msgid "Stored Fluids"
+msgstr "Stored Fluids"
+
+msgid "Coke Oven"
+msgstr "Coke Oven"
+
+msgid "Coke Oven Controller"
+msgstr "Coke Oven Controller"
+
+msgid "Coking"
+msgstr "Coking"
+
+msgid "Coking Recipe"
+msgstr "Coking Recipe"
+
+msgid "Processing Time"
+msgstr "Processing Time"
+
+msgid "No Coal"
+msgstr "No Coal"
+
+msgid "Item Output Full"
+msgstr "Item Output Full"
+
+msgid "Creosote Tank Full"
+msgstr "Creosote Tank Full"
+
+msgid "No Electricity Required"
+msgstr "No Electricity Required"
+
+msgid "Oven Disabled"
+msgstr "Oven Disabled"
+
+msgid "Cancel Current Batch"
+msgstr "Cancel Current Batch"
+
+msgid "Invalid Recipe"
+msgstr "Invalid Recipe"
+
+msgid "@1 / @2 s"
+msgstr "@1 / @2 s"
+
+msgid "@1 L"
+msgstr "@1 L"
+
+msgid "@1 / @2 L"
+msgstr "@1 / @2 L"
+
+msgid "@1 · @2 / @3 L"
+msgstr "@1 · @2 / @3 L"
+
+msgid "Full"
+msgstr "Full"
+
+msgid "@1 · @2 / @3 s"
+msgstr "@1 · @2 / @3 s"
+
+msgid "Advanced Alloy Furnace"
+msgstr "Advanced Alloy Furnace"
+
+msgid "Advanced Alloy Furnace Controller"
+msgstr "Advanced Alloy Furnace Controller"
+
+msgid "Bronze Ingot"
+msgstr "Bronze Ingot"
+
+msgid "Waiting for Input A"
+msgstr "Waiting for Input A"
+
+msgid "Waiting for Input B"
+msgstr "Waiting for Input B"
+
+msgid "Incompatible ingredients"
+msgstr "Incompatible ingredients"
+
+msgid "Furnace Disabled"
+msgstr "Furnace Disabled"
+
+msgid "Any one of: @1"
+msgstr "Any one of: @1"
+
+msgid "Input A"
+msgstr "Input A"
+
+msgid "Input B"
+msgstr "Input B"
+
+msgid "Shift-click target"
+msgstr "Shift-click target"
+
+msgid "Cancel Batch"
+msgstr "Cancel Batch"
+
+msgid "@1 FE per batch"
+msgstr "@1 FE per batch"
+
+msgid "@1 s at full power"
+msgstr "@1 s at full power"
+
+msgid "Cancel unfinished work before switching recipes."
+msgstr "Cancel unfinished work before switching recipes."
+
+msgid "Remove incompatible ingredients before switching recipes."
+msgstr "Remove incompatible ingredients before switching recipes."
+
+msgid "Work: @1 / @2 FE"
+msgstr "Work: @1 / @2 FE"
+
+msgid "Discharged @1 FE."
+msgstr "Discharged @1 FE."
+
+msgid "Discharge @1 FE?"
+msgstr "Discharge @1 FE?"
+
+msgid "Discharge energy"
+msgstr "Discharge energy"
+
+msgid "Confirm discharge"
+msgstr "Confirm discharge"
+
+msgid "Maximum working rate: @1 FE/s"
+msgstr "Maximum working rate: @1 FE/s"
+
+msgid "Maximum intake: @1 FE/s"
+msgstr "Maximum intake: @1 FE/s"
+
+msgid "MV Electrum Cable"
+msgstr "MV Electrum Cable"
+
+msgid "MV Energy Port"
+msgstr "MV Energy Port"
+
+msgid "MV-LV Transformer Controller"
+msgstr "MV-LV Transformer Controller"
+
+msgid "MV-LV Step-Down Transformer"
+msgstr "MV-LV Step-Down Transformer"
+
+msgid "Medium Voltage"
+msgstr "Medium Voltage"
+
+msgid "Low Voltage"
+msgstr "Low Voltage"
+
+msgid "MV Input"
+msgstr "MV Input"
+
+msgid "LV Output"
+msgstr "LV Output"
+
+msgid "Energy Buffer"
+msgstr "Energy Buffer"
+
+msgid "Input Rate"
+msgstr "Input Rate"
+
+msgid "Output Rate"
+msgstr "Output Rate"
+
+msgid "Transfer Direction"
+msgstr "Transfer Direction"
+
+msgid "Efficiency"
+msgstr "Efficiency"
+
+msgid "Transferring"
+msgstr "Transferring"
+
+msgid "Charging"
+msgstr "Charging"
+
+msgid "Discharging"
+msgstr "Discharging"
+
+msgid "Buffer Full"
+msgstr "Buffer Full"
+
+msgid "Buffer Empty"
+msgstr "Buffer Empty"
+
+msgid "No MV Supply"
+msgstr "No MV Supply"
+
+msgid "No LV Demand"
+msgstr "No LV Demand"
+
+msgid "MV Disconnected"
+msgstr "MV Disconnected"
+
+msgid "LV Disconnected"
+msgstr "LV Disconnected"
+
+msgid "Enable Transformer"
+msgstr "Enable Transformer"
+
+msgid "Disable Transformer"
+msgstr "Disable Transformer"
+
+msgid "Transformer Enabled"
+msgstr "Transformer Enabled"
+
+msgid "Transformer Disabled"
+msgstr "Transformer Disabled"
+
+msgid "Dispose Stored Energy"
+msgstr "Dispose Stored Energy"
+
+msgid "Incompatible Energy Tier"
+msgstr "Incompatible Energy Tier"
+
+msgid "Structure Invalid"
+msgstr "Structure Invalid"
+
+msgid "Connected"
+msgstr "Connected"
+
+msgid "Energy or structure changed. Confirm the current amount."
+msgstr "Energy or structure changed. Confirm the current amount."
+
+msgid "Disposed of @1 FE."
+msgstr "Disposed of @1 FE."
+
+msgid "@1 · Tier @2 → @3"
+msgstr "@1 · Tier @2 → @3"
+
+msgid "Electrical Grid"
+msgstr "Electrical Grid"
+
+msgid "Grid @1 · Tier @2"
+msgstr "Grid @1 · Tier @2"
+
+msgid "Available supply: @1 FE/s"
+msgstr "Available supply: @1 FE/s"
+
+msgid "Eligible demand: @1 FE/s"
+msgstr "Eligible demand: @1 FE/s"
+
+msgid "Allocated: @1 FE/s"
+msgstr "Allocated: @1 FE/s"
+
+msgid "Satisfaction: @1%"
+msgstr "Satisfaction: @1%"
+
+msgid "Transformer supply: @1 FE/s"
+msgstr "Transformer supply: @1 FE/s"
+
+msgid "Reported generation: @1 FE/s"
+msgstr "Reported generation: @1 FE/s"
+
+msgid "Cables: @1"
+msgstr "Cables: @1"
+
+msgid "Generators: @1"
+msgstr "Generators: @1"
+
+msgid "Consumers: @1"
+msgstr "Consumers: @1"
+
+msgid "Storage devices: @1"
+msgstr "Storage devices: @1"
+
+msgid "Transformer inputs: @1"
+msgstr "Transformer inputs: @1"
+
+msgid "Transformer outputs: @1"
+msgstr "Transformer outputs: @1"
+
+msgid "Grid storage: @1 / @2 FE"
+msgstr "Grid storage: @1 / @2 FE"
+
+msgid "@1 / @2 FE/s"
+msgstr "@1 / @2 FE/s"
+
+msgid "Enabled"
+msgstr "Enabled"
+
+msgid "Formed appearance could not be verified. Check the server log."
+msgstr "Formed appearance could not be verified. Check the server log."
+
+msgid "Restoration Pending"
+msgstr "Restoration Pending"
+
+msgid "Discard @1 s of loaded fuel?"
+msgstr "Discard @1 s of loaded fuel?"
+
+msgid "Discard Remaining Fuel"
+msgstr "Discard Remaining Fuel"
+
+msgid "Discarded @1 s of loaded fuel."
+msgstr "Discarded @1 s of loaded fuel."
+
+msgid "Discarded @1 FE."
+msgstr "Discarded @1 FE."
+
+msgid "Coal Power Plant Controller"
+msgstr "Coal Power Plant Controller"
+
+msgid "Coal Power Plant"
+msgstr "Coal Power Plant"
+
+msgid "Generating"
+msgstr "Generating"
+
+msgid "No Water"
+msgstr "No Water"
+
+msgid "Energy Buffer Full"
+msgstr "Energy Buffer Full"
+
+msgid "Coal Input"
+msgstr "Coal Input"
+
+msgid "Remaining Fuel Time"
+msgstr "Remaining Fuel Time"
+
+msgid "Energy per Coal"
+msgstr "Energy per Coal"
+
+msgid "Water Intake"
+msgstr "Water Intake"
+
+msgid "Water Use"
+msgstr "Water Use"
+
+msgid "MV Output"
+msgstr "MV Output"
+
+msgid "Generation Rate"
+msgstr "Generation Rate"
+
+msgid "Disable Generation"
+msgstr "Disable Generation"
+
+msgid "Enable Generation"
+msgstr "Enable Generation"
+
+msgid "Water Input"
+msgstr "Water Input"
+
+msgid "Boiler"
+msgstr "Boiler"
+
+msgid "Turbine"
+msgstr "Turbine"
+
+msgid "Generator"
+msgstr "Generator"
+
+msgid "Chimney"
+msgstr "Chimney"
+
+msgid "Actual Output"
+msgstr "Actual Output"
+
+msgid "Water Consumption"
+msgstr "Water Consumption"
+
+msgid "Formed Appearance"
+msgstr "Formed Appearance"
+
+msgid "@1 / @2 L/s"
+msgstr "@1 / @2 L/s"
+
+msgid "Generation Enabled"
+msgstr "Generation Enabled"
+
+msgid "Generation Disabled"
+msgstr "Generation Disabled"
+
+#: components.lua
+msgid "Rotor"
+msgstr "Rotor"
+
+#: components.lua
+msgid "Stator"
+msgstr "Stator"
+
+#: components.lua
+msgid "Electric Motor"
+msgstr "Electric Motor"
+
+#: components.lua
+msgid "Bearing"
+msgstr "Bearing"
+
+#: components.lua
+msgid "Gearbox"
+msgstr "Gearbox"
+
+#: components.lua
+msgid "Printed Circuit Board"
+msgstr "Printed Circuit Board"
+
+#: components.lua
+msgid "Contact Module"
+msgstr "Contact Module"
+
+#: components.lua
+msgid "Basic Control Circuit"
+msgstr "Basic Control Circuit"
+
+#: components.lua
+msgid "Servo Motor"
+msgstr "Servo Motor"
+
+#: assembler.lua
+msgid "Assembler Controller"
+msgstr "Assembler Controller"
+
+#: assembler.lua
+msgid "MV Assembler"
+msgstr "MV Assembler"
+
+#: assembler.lua
+msgid "Assembling"
+msgstr "Assembling"
+
+#: assembler.lua
+msgid "Missing Input A"
+msgstr "Missing Input A"
+
+#: assembler.lua
+msgid "Missing Input B"
+msgstr "Missing Input B"
+
+#: assembler.lua
+msgid "Insufficient Input A"
+msgstr "Insufficient Input A"
+
+#: assembler.lua
+msgid "Insufficient Input B"
+msgstr "Insufficient Input B"
+
+#: assembler.lua
+msgid "No Energy"
+msgstr "No Energy"
+
+#: assembler.lua
+msgid "Incompatible Output"
+msgstr "Incompatible Output"
+
+#: assembler.lua
+msgid "Incompatible Work"
+msgstr "Incompatible Work"
+
+#: alloy_furnace_ui.lua
+msgid "Recent work: @1 FE/s"
+msgstr "Recent work: @1 FE/s"
+
+#: conveyor.lua
+msgid "Conveyor T2"
+msgstr "Conveyor T2"
+
+#: conveyor_lift.lua
+msgid "Conveyor Lift T2"
+msgstr "Conveyor Lift T2"
+
+#: api_transport.lua
+msgid "T@1 · @2 blocks/s · Nominal throughput @3 items/s"
+msgstr "T@1 · @2 blocks/s · Nominal throughput @3 items/s"
+
+#: api_transport.lua
+msgid "@1 blocks · Nominal travel @2 s · Queue @3 / @4"
+msgstr "@1 blocks · Nominal travel @2 s · Queue @3 / @4"
+
+#: api_transport.lua
+msgid "Jammed"
+msgstr "Jammed"
+
+#: api_transport.lua
+msgid "Incompatible transportation tier"
+msgstr "Incompatible transportation tier"
+
+#: api_transport.lua
+msgid "Mixed transportation lift column"
+msgstr "Mixed transportation lift column"
+
+#: api_transport.lua
+msgid "Transportation path unavailable"
+msgstr "Transportation path unavailable"
+
+#: conveyor_lift.lua
+msgid "Lift blocks in a column must use the same transportation tier."
+msgstr "Lift blocks in a column must use the same transportation tier."
+
+#: api_drills.lua:8
+msgid "1×1"
+msgstr "1×1"
+
+#: api_drills.lua:9
+msgid "1×3"
+msgstr "1×3"
+
+#: api_drills.lua:10
+msgid "2×3"
+msgstr "2×3"
+
+#: api_drills.lua:11
+msgid "3×2"
+msgstr "3×2"
+
+#: api_drills.lua:12
+msgid "3×3"
+msgstr "3×3"
+
+#: api_drills.lua:27
+msgid "Iron Drill Head"
+msgstr "Iron Drill Head"
+
+#: api_drills.lua:28
+msgid "Steel Drill Head"
+msgstr "Steel Drill Head"
+
+#: api_drills.lua:29
+msgid "Diamond-Coated Drill Head"
+msgstr "Diamond-Coated Drill Head"
+
+#: api_drills.lua:82
+msgid "@1: @2/@3"
+msgstr "@1: @2/@3"
+
+#: drills.lua:8
+msgid "Drill T1"
+msgstr "Drill T1"
+
+#: drills.lua:9
+msgid "Drill T2"
+msgstr "Drill T2"
+
+#: drills.lua:10
+msgid "Drill T3"
+msgstr "Drill T3"
+
+#: drills.lua:192
+msgid "Invalid drill state"
+msgstr "Invalid drill state"
+
+#: drills.lua:193 drills.lua:267
+msgid "Worn-out drill head"
+msgstr "Worn-out drill head"
+
+#: drills.lua:199 drills.lua:277
+msgid "Insufficient fuel for area mining"
+msgstr "Insufficient fuel for area mining"
+
+#: drills.lua:267
+msgid "Insufficient head durability"
+msgstr "Insufficient head durability"
+
+#: drills_ui.lua:9
+msgid "@1 durability · @2× Iron lifetime"
+msgstr "@1 durability · @2× Iron lifetime"
+
+#: drills_ui.lua:18
+msgid "Coal reserve: @1/@2"
+msgstr "Coal reserve: @1/@2"
+
+#: drills_ui.lua:20
+msgid "Battery: @1/@2 FE"
+msgstr "Battery: @1/@2 FE"
+
+#: drills_ui.lua:33
+msgid "Mining mode"
+msgstr "Mining mode"
+
+#: drills_ui.lua:35
+msgid "Installed head"
+msgstr "Installed head"
+
+#: drills_ui.lua:37
+msgid "@1/@2 durability"
+msgstr "@1/@2 durability"
+
+#: drills_ui.lua:39
+msgid "Replacement head"
+msgstr "Replacement head"
+
+#: drills_ui.lua:59
+msgid "Requires Drill T@1"
+msgstr "Requires Drill T@1"
+
+#: drills_ui.lua:74
+msgid "Available: @1"
+msgstr "Available: @1"
+
+#: drills_ui.lua:75
+msgid "×@1"
+msgstr "×@1"
+
+#: drills_ui.lua:80 drills_ui.lua:162
+msgid "Missing replacement head"
+msgstr "Missing replacement head"
+
+#: drills_ui.lua:82
+msgid "Replace Head"
+msgstr "Replace Head"
+
+#: drills_ui.lua:105 drills_ui.lua:136
+msgid "Invalid maintenance session"
+msgstr "Invalid maintenance session"
+
+#: drills_ui.lua:209
+msgid "Head: @1/@2"
+msgstr "Head: @1/@2"
+
+#: charging_station.lua:7
+msgid "LV Charging Station"
+msgstr "LV Charging Station"
+
+#: charging_station.lua:105
+msgid "Waiting for tool"
+msgstr "Waiting for tool"
+
+#: charging_station.lua:106
+msgid "Unsupported item"
+msgstr "Unsupported item"
+
+#: charging_station.lua:107
+msgid "Fully charged"
+msgstr "Fully charged"
+
+#: charging_station.lua:108
+msgid "No energy"
+msgstr "No energy"
+
+#: charging_station.lua:122
+msgid "LV Connected"
+msgstr "LV Connected"
+
+#: charging_station.lua:126
+msgid "Charge rate: @1 / @2 FE/s"
+msgstr "Charge rate: @1 / @2 FE/s"
+
+#: charging_station.lua:127
+msgid "Tool"
+msgstr "Tool"
+
+#: charging_station.lua:139
+msgid "@1 / @2 FE (@3%)"
+msgstr "@1 / @2 FE (@3%)"
+
+#: charging_station.lua:140
+msgid "Time at full power: @1 s"
+msgstr "Time at full power: @1 s"
+
+#: charging_station.lua:144
+msgid "Discard @1 FE"
+msgstr "Discard @1 FE"
+
+#: charging_station.lua:146
+msgid "Discharge buffer"
+msgstr "Discharge buffer"
+
+#: charging_station.lua:175
+msgid "Buffer discharged"
+msgstr "Buffer discharged"
+
+#: charging_station.lua:178
+msgid "Buffer changed. Confirm again."
+msgstr "Buffer changed. Confirm again."
+
+#: drills.lua:209
+msgid "Open maintenance to install a drill head"
+msgstr "Open maintenance to install a drill head"
+
+#: drills_view.lua
+msgid "Toggle the drill activation view"
+msgstr "Toggle the drill activation view"
+
+#: drills_view.lua
+msgid "Drill activation view enabled."
+msgstr "Drill activation view enabled."
+
+#: drills_view.lua
+msgid "Standard drill view enabled."
+msgstr "Standard drill view enabled."
+
+msgid "Crushed Iron Ore"
+msgstr "Crushed Iron Ore"
+
+msgid "Crushed Copper Ore"
+msgstr "Crushed Copper Ore"
+
+msgid "Crushed Tin Ore"
+msgstr "Crushed Tin Ore"
+
+msgid "Crushed Gold Ore"
+msgstr "Crushed Gold Ore"
+
+msgid "Crushed Silver Ore"
+msgstr "Crushed Silver Ore"
+
+msgid "Crushed Lead Ore"
+msgstr "Crushed Lead Ore"
+
+msgid "Crushed Zinc Ore"
+msgstr "Crushed Zinc Ore"
+
+msgid "Iron Mesh"
+msgstr "Iron Mesh"
+
+msgid "Bronze Bushing"
+msgstr "Bronze Bushing"
+
+msgid "Industrial Sieve Controller"
+msgstr "Industrial Sieve Controller"
+
+msgid "Industrial Sieve"
+msgstr "Industrial Sieve"
+
+msgid "Iron Ore Sieving"
+msgstr "Iron Ore Sieving"
+
+msgid "Copper Ore Sieving"
+msgstr "Copper Ore Sieving"
+
+msgid "Tin Ore Sieving"
+msgstr "Tin Ore Sieving"
+
+msgid "Gold Ore Sieving"
+msgstr "Gold Ore Sieving"
+
+msgid "Silver Ore Sieving"
+msgstr "Silver Ore Sieving"
+
+msgid "Lead Ore Sieving"
+msgstr "Lead Ore Sieving"
+
+msgid "Zinc Ore Sieving"
+msgstr "Zinc Ore Sieving"
+
+msgid "Dirt Sieving"
+msgstr "Dirt Sieving"
+
+msgid "Waiting for input"
+msgstr "Waiting for input"
+
+msgid "Invalid ingredient"
+msgstr "Invalid ingredient"
+
+msgid "Primary output full"
+msgstr "Primary output full"
+
+msgid "Gravel output full"
+msgstr "Gravel output full"
+
+msgid "Secondary output full"
+msgstr "Secondary output full"
+
+msgid "Incompatible output"
+msgstr "Incompatible output"
+
+msgid "Incompatible work"
+msgstr "Incompatible work"
+
+msgid "Primary output"
+msgstr "Primary output"
+
+msgid "Gravel output"
+msgstr "Gravel output"
+
+msgid "Secondary output"
+msgstr "Secondary output"
+
+msgid "Sieving"
+msgstr "Sieving"
+
+msgid "Diamond Dust"
+msgstr "Diamond Dust"
+
+msgid "Sawdust"
+msgstr "Sawdust"
+
+msgid "Bark"
+msgstr "Bark"
+
+msgid "Mulch"
+msgstr "Mulch"
+
+msgid "Circular Saw Blade"
+msgstr "Circular Saw Blade"
+
+msgid "Industrial Sawmill"
+msgstr "Industrial Sawmill"
+
+msgid "Industrial Sawmill Controller"
+msgstr "Industrial Sawmill Controller"
+
+msgid "Log Sawing"
+msgstr "Log Sawing"
+
+msgid "Plank Sawing"
+msgstr "Plank Sawing"
+
+msgid "Sawdust output"
+msgstr "Sawdust output"
+
+msgid "Bark output"
+msgstr "Bark output"
+
+msgid "Sawdust output full"
+msgstr "Sawdust output full"
+
+msgid "Bark output full"
+msgstr "Bark output full"
+
+msgid "Unsupported wood"
+msgstr "Unsupported wood"
+
+msgid "Not produced"
+msgstr "Not produced"
+
+msgid "Sawing"
+msgstr "Sawing"
+
+msgid "Chainsaw T1"
+msgstr "Chainsaw T1"
+
+msgid "Chainsaw T2"
+msgstr "Chainsaw T2"
+
+msgid "Chainsaw T3"
+msgstr "Chainsaw T3"
+
+msgid "Saw Chain"
+msgstr "Saw Chain"
+
+msgid "Single Block"
+msgstr "Single Block"
+
+msgid "Whole Tree"
+msgstr "Whole Tree"
+
+msgid "Cutting: @1%"
+msgstr "Cutting: @1%"
+
+msgid "Insufficient fuel"
+msgstr "Insufficient fuel"
+
+msgid "Target the base of the trunk"
+msgstr "Target the base of the trunk"
+
+msgid "Ambiguous tree structure"
+msgstr "Ambiguous tree structure"
+
+msgid "Unsupported tree"
+msgstr "Unsupported tree"
+
+msgid "Protected tree member"
+msgstr "Protected tree member"
+
+msgid "Tree is not fully loaded"
+msgstr "Tree is not fully loaded"
+
+msgid "Tree exceeds harvesting limits"
+msgstr "Tree exceeds harvesting limits"
+
+msgid "Harvest interrupted"
+msgstr "Harvest interrupted"
+
+msgid "Invalid chainsaw state"
+msgstr "Invalid chainsaw state"
+
+msgid "Select Single Block to cut just one node."
+msgstr "Select Single Block to cut just one node."
+
+msgid "Open chainsaw controls"
+msgstr "Open chainsaw controls"
+
+msgid "Primary cut: free · Additional wood: @1 fuel · Foliage: @2 fuel"
+msgstr "Primary cut: free · Additional wood: @1 fuel · Foliage: @2 fuel"
+
+msgid "Additional wood: @1 blocks including @2 Coal Lumps"
+msgstr "Additional wood: @1 blocks including @2 Coal Lumps"
+
+msgid "Primary and additional wood: @1 FE · Foliage: @2 FE"
+msgstr "Primary and additional wood: @1 FE · Foliage: @2 FE"
+
+msgid "Remaining wood cuts: @1"
+msgstr "Remaining wood cuts: @1"
+
+msgid "Cutting speed: @1×"
+msgstr "Cutting speed: @1×"
+
+msgid "Cutting mode"
+msgstr "Cutting mode"
+
+msgid "Molybdenum Concentrate"
+msgstr "Molybdenum Concentrate"
+
+msgid "Cobalt Concentrate"
+msgstr "Cobalt Concentrate"
+
+msgid "Tungsten Concentrate"
+msgstr "Tungsten Concentrate"
+
+msgid "Molybdenum Ingot"
+msgstr "Molybdenum Ingot"
+
+msgid "Cobalt Dust"
+msgstr "Cobalt Dust"
+
+msgid "Cobalt Ingot"
+msgstr "Cobalt Ingot"
+
+msgid "Tungsten Dust"
+msgstr "Tungsten Dust"
+
+msgid "Tungsten Ingot"
+msgstr "Tungsten Ingot"
+
+msgid "Tungsten Carbide Powder"
+msgstr "Tungsten Carbide Powder"
+
+msgid "Cemented Carbide"
+msgstr "Cemented Carbide"
+
+msgid "Molybdenum Steel Plate"
+msgstr "Molybdenum Steel Plate"
+
+msgid "Molybdenum Steel Shaft"
+msgstr "Molybdenum Steel Shaft"
+
+msgid "Molybdenum Steel Gear"
+msgstr "Molybdenum Steel Gear"
+
+msgid "Tungsten Rod"
+msgstr "Tungsten Rod"
+
+msgid "Tungsten Wire"
+msgstr "Tungsten Wire"
+
+msgid "Carbide Cutting Insert"
+msgstr "Carbide Cutting Insert"
+
+msgid "Heavy-Duty Bearing"
+msgstr "Heavy-Duty Bearing"
+
+msgid "Tungsten Heating Element"
+msgstr "Tungsten Heating Element"
+
+msgid "Carbide Drill Head"
+msgstr "Carbide Drill Head"
+
+msgid "Molybdenum Steel Ingot"
+msgstr "Molybdenum Steel Ingot"
+
+msgid "Molybdenite Ore"
+msgstr "Molybdenite Ore"
+
+msgid "Molybdenite Lump"
+msgstr "Molybdenite Lump"
+
+msgid "Crushed Molybdenite"
+msgstr "Crushed Molybdenite"
+
+msgid "Cobaltite Ore"
+msgstr "Cobaltite Ore"
+
+msgid "Cobaltite Lump"
+msgstr "Cobaltite Lump"
+
+msgid "Crushed Cobaltite"
+msgstr "Crushed Cobaltite"
+
+msgid "Wolframite Ore"
+msgstr "Wolframite Ore"
+
+msgid "Wolframite Lump"
+msgstr "Wolframite Lump"
+
+msgid "Crushed Wolframite"
+msgstr "Crushed Wolframite"
+
+msgid "Refractory Furnace"
+msgstr "Refractory Furnace"
+
+msgid "Refractory Furnace Controller"
+msgstr "Refractory Furnace Controller"
+
+msgid "Unused"
+msgstr "Unused"
+
+msgid "Molybdenum Reduction"
+msgstr "Molybdenum Reduction"
+
+msgid "Cobalt Reduction"
+msgstr "Cobalt Reduction"
+
+msgid "Tungsten Reduction"
+msgstr "Tungsten Reduction"
+
+msgid "Tungsten Sintering"
+msgstr "Tungsten Sintering"
+
+msgid "Tungsten Carbide"
+msgstr "Tungsten Carbide"
+
+msgid "Industrial Drill Bit"
+msgstr "Industrial Drill Bit"
+
+msgid "MV Gantry Quarry"
+msgstr "MV Gantry Quarry"
+
+msgid "MV Gantry Quarry Controller"
+msgstr "MV Gantry Quarry Controller"
+
+msgid "Quarry Marker"
+msgstr "Quarry Marker"
+
+msgid "Filter Splitter"
+msgstr "Filter Splitter"
+
+msgid "Forward (unmatched) @1"
+msgstr "Forward (unmatched) @1"
+
+msgid "Left filter"
+msgstr "Left filter"
+
+msgid "Right filter"
+msgstr "Right filter"
+
+msgid "Exact registered item name"
+msgstr "Exact registered item name"
+
+msgid "Use held item"
+msgstr "Use held item"
+
+msgid "Set filter"
+msgstr "Set filter"
+
+msgid "Select a filter position, then enter an item name or use the held item."
+msgstr "Select a filter position, then enter an item name or use the held item."
+
+msgid "Clear list"
+msgstr "Clear list"
+
+msgid "Clear entry"
+msgstr "Clear entry"
+
+msgid "Unknown or duplicate filter item."
+msgstr "Unknown or duplicate filter item."
+
+msgid "Link four markers to configure an area"
+msgstr "Link four markers to configure an area"
+
+msgid "Mining"
+msgstr "Mining"
+
+msgid "Scanning"
+msgstr "Scanning"
+
+msgid "Paused"
+msgstr "Paused"
+
+msgid "Pass completed"
+msgstr "Pass completed"
+
+msgid "Waiting for mapblocks"
+msgstr "Waiting for mapblocks"
+
+msgid "Waiting for activation"
+msgstr "Waiting for activation"
+
+msgid "Generated terrain unavailable"
+msgstr "Generated terrain unavailable"
+
+msgid "Waiting for existing map data"
+msgstr "Waiting for existing map data"
+
+msgid "Mapblock limit reached"
+msgstr "Mapblock limit reached"
+
+msgid "Engine refused mapblock activation"
+msgstr "Engine refused mapblock activation"
+
+msgid "Invalid or changed marker"
+msgstr "Invalid or changed marker"
+
+msgid "Markers do not form the required rectangle"
+msgstr "Markers do not form the required rectangle"
+
+msgid "Enter a depth from 1 to 32"
+msgstr "Enter a depth from 1 to 32"
+
+msgid "Structure changed or damaged"
+msgstr "Structure changed or damaged"
+
+msgid "Region overlaps an existing reservation or structure"
+msgstr "Region overlaps an existing reservation or structure"
+
+msgid "Player-placed geology"
+msgstr "Player-placed geology"
+
+msgid "Claimed target"
+msgstr "Claimed target"
+
+msgid "Unsupported node"
+msgstr "Unsupported node"
+
+msgid "Protection cannot authorize autonomous work"
+msgstr "Protection cannot authorize autonomous work"
+
+msgid "Protected position"
+msgstr "Protected position"
+
+msgid "Quarry owner authorization required"
+msgstr "Quarry owner authorization required"
+
+msgid "Unsafe excavation callback or metadata"
+msgstr "Unsafe excavation callback or metadata"
+
+msgid "Unsupported mining products"
+msgstr "Unsupported mining products"
+
+msgid "Adjacent attachment or pane"
+msgstr "Adjacent attachment or pane"
+
+msgid "Unsafe falling-node path"
+msgstr "Unsafe falling-node path"
+
+msgid "Output blocked"
+msgstr "Output blocked"
+
+msgid "Pause before changing the region"
+msgstr "Pause before changing the region"
+
+msgid "Interrupted excavation needs inspection"
+msgstr "Interrupted excavation needs inspection"
+
+msgid "Interrupted pass abandoned"
+msgstr "Interrupted pass abandoned"
+
+msgid "Too many configured Quarry regions"
+msgstr "Too many configured Quarry regions"
+
+msgid "Target changed"
+msgstr "Target changed"
+
+msgid "Node removal failed"
+msgstr "Node removal failed"
+
+msgid "No interrupted excavation"
+msgstr "No interrupted excavation"
+
+msgid "Quarry @1 × @2 × @3. Y @4 to @5."
+msgstr "Quarry @1 × @2 × @3. Y @4 to @5."
+
+msgid "Owner: @1"
+msgstr "Owner: @1"
+
+msgid "Request: @1"
+msgstr "Request: @1"
+
+msgid "Run"
+msgstr "Run"
+
+msgid "Markers selected: @1/4"
+msgstr "Markers selected: @1/4"
+
+msgid "Area: @1 × @2 × @3"
+msgstr "Area: @1 × @2 × @3"
+
+msgid "No configured area"
+msgstr "No configured area"
+
+msgid "Layer: @1 · Processed: @2/@3"
+msgstr "Layer: @1 · Processed: @2/@3"
+
+msgid "Mined: @1 · Skipped: @2"
+msgstr "Mined: @1 · Skipped: @2"
+
+msgid "Target: @1"
+msgstr "Target: @1"
+
+msgid "Active leases: @1/9"
+msgstr "Active leases: @1/9"
+
+msgid "Mapblocks: @1"
+msgstr "Mapblocks: @1"
+
+msgid "Right-click each physical marker with the Factory Wrench."
+msgstr "Right-click each physical marker with the Factory Wrench."
+
+msgid "Depth"
+msgstr "Depth"
+
+msgid "Link Markers"
+msgstr "Link Markers"
+
+msgid "Configure Depth"
+msgstr "Configure Depth"
+
+msgid "Show Boundaries"
+msgstr "Show Boundaries"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Rescan Area"
+msgstr "Rescan Area"
+
+msgid "Release Area"
+msgstr "Release Area"
+
+msgid "Confirm"
+msgstr "Confirm"
+
+msgid "Abandon Pass"
+msgstr "Abandon Pass"
+
+msgid "Confirm the @1 × @2 × @3 excavation area."
+msgstr "Confirm the @1 × @2 × @3 excavation area."
+
+msgid "Confirm to apply the selected change."
+msgstr "Confirm to apply the selected change."
+
+msgid "Excavated nodes: @1"
+msgstr "Excavated nodes: @1"
+
+msgid "Place the four markers at controller height, one node outside the excavation corners."
+msgstr "Place the four markers at controller height, one node outside the excavation corners."
+
+msgid "The nearest markers are one row in front. Center the 3–9 node wide pit on the controller."
+msgstr "The nearest markers are one row in front. Center the 3–9 node wide pit on the controller."
+
+msgid "Organic Fertilizer"
+msgstr "Organic Fertilizer"
+
+msgid "Enriched Fertilizer"
+msgstr "Enriched Fertilizer"
+
+msgid "Apply 2 to restore 32 fertility."
+msgstr "Apply 2 to restore 32 fertility."
+
+msgid "Apply 4 to restore 64 fertility."
+msgstr "Apply 4 to restore 64 fertility."
+
+msgid "Apply 4 to restore 16 fertility."
+msgstr "Apply 4 to restore 16 fertility."
+
+msgid "Mulched Dirt"
+msgstr "Mulched Dirt"
+
+msgid "Mulched Soil"
+msgstr "Mulched Soil"
+
+msgid "Wet Mulched Soil"
+msgstr "Wet Mulched Soil"
+
+msgid "Fertilized Dirt"
+msgstr "Fertilized Dirt"
+
+msgid "Fertilized Soil"
+msgstr "Fertilized Soil"
+
+msgid "Wet Fertilized Soil"
+msgstr "Wet Fertilized Soil"
+
+msgid "Enriched Dirt"
+msgstr "Enriched Dirt"
+
+msgid "Enriched Soil"
+msgstr "Enriched Soil"
+
+msgid "Wet Enriched Soil"
+msgstr "Wet Enriched Soil"
+
+msgid "Fertility: @1 / @2"
+msgstr "Fertility: @1 / @2"
+
+msgid "Growth multiplier: @1x"
+msgstr "Growth multiplier: @1x"
+
+msgid "You need more fertilizer of this type."
+msgstr "You need more fertilizer of this type."
+
+msgid "This fertilizer is weaker than the soil's current level."
+msgstr "This fertilizer is weaker than the soil's current level."
+
+msgid "This soil is already fully fertile."
+msgstr "This soil is already fully fertile."
+
+msgid "This soil is protected."
+msgstr "This soil is protected."
+
+msgid "This block cannot be fertilized."
+msgstr "This block cannot be fertilized."
+
+msgid "This soil is unavailable."
+msgstr "This soil is unavailable."
+
+msgid "Fertilization is unavailable with this Farming provider."
+msgstr "Fertilization is unavailable with this Farming provider."
+
+msgid "Growth multiplier when wet: @1x"
+msgstr "Growth multiplier when wet: @1x"
+
+msgid "@1 items + @2 L Water → @3 L Ethanol"
+msgstr "@1 items + @2 L Water → @3 L Ethanol"
+
+msgid "@1 · @2 FE"
+msgstr "@1 · @2 FE"
+
+msgid "A full canister needs 5 L of free space"
+msgstr "A full canister needs 5 L of free space"
+
+msgid "Apple Fermentation"
+msgstr "Apple Fermentation"
+
+msgid "Auto-refuel off"
+msgstr "Auto-refuel off"
+
+msgid "Auto-refuel on"
+msgstr "Auto-refuel on"
+
+msgid "Barley Fermentation"
+msgstr "Barley Fermentation"
+
+msgid "Beetroot Fermentation"
+msgstr "Beetroot Fermentation"
+
+msgid "Bioethanol powered"
+msgstr "Bioethanol powered"
+
+msgid "Buffer @1 / @2 FE"
+msgstr "Buffer @1 / @2 FE"
+
+msgid "Cancel Progress"
+msgstr "Cancel Progress"
+
+msgid "Container exchange unavailable."
+msgstr "Container exchange unavailable."
+
+msgid "Container exchanged."
+msgstr "Container exchanged."
+
+msgid "Corn Fermentation"
+msgstr "Corn Fermentation"
+
+msgid "Draining @1 L"
+msgstr "Draining @1 L"
+
+msgid "Empty Fuel Canister"
+msgstr "Empty Fuel Canister"
+
+msgid "Empty held container"
+msgstr "Empty held container"
+
+msgid "Ethanol"
+msgstr "Ethanol"
+
+msgid "Ethanol Bucket"
+msgstr "Ethanol Bucket"
+
+msgid "Ethanol Canister"
+msgstr "Ethanol Canister"
+
+msgid "Ethanol Canisters: @1"
+msgstr "Ethanol Canisters: @1"
+
+msgid "Ethanol Tank Full"
+msgstr "Ethanol Tank Full"
+
+msgid "Ethanol: @1 / 10 L (@2%)"
+msgstr "Ethanol: @1 / 10 L (@2%)"
+
+msgid "Fermenter"
+msgstr "Fermenter"
+
+msgid "Fermenter Controller"
+msgstr "Fermenter Controller"
+
+msgid "Fill held container"
+msgstr "Fill held container"
+
+msgid "Filling @1 L"
+msgstr "Filling @1 L"
+
+msgid "Fluid Filler"
+msgstr "Fluid Filler"
+
+msgid "Fluid buffer blocked"
+msgstr "Fluid buffer blocked"
+
+msgid "Fluid maintenance"
+msgstr "Fluid maintenance"
+
+msgid "Grape Fermentation"
+msgstr "Grape Fermentation"
+
+msgid "Incompatible input"
+msgstr "Incompatible input"
+
+msgid "Insufficient Ethanol"
+msgstr "Insufficient Ethanol"
+
+msgid "No Ethanol Canister available"
+msgstr "No Ethanol Canister available"
+
+msgid "No room for the empty canister"
+msgstr "No room for the empty canister"
+
+msgid "Not enough Water"
+msgstr "Not enough Water"
+
+msgid "Oat Fermentation"
+msgstr "Oat Fermentation"
+
+msgid "Potato Fermentation"
+msgstr "Potato Fermentation"
+
+msgid "Rate @1 / @2 FE/s"
+msgstr "Rate @1 / @2 FE/s"
+
+msgid "Refuel"
+msgstr "Refuel"
+
+msgid "Rice Fermentation"
+msgstr "Rice Fermentation"
+
+msgid "Rye Fermentation"
+msgstr "Rye Fermentation"
+
+msgid "Sugar Fermentation"
+msgstr "Sugar Fermentation"
+
+msgid "Switch to Draining"
+msgstr "Switch to Draining"
+
+msgid "Switch to Filling"
+msgstr "Switch to Filling"
+
+msgid "The held tool changed"
+msgstr "The held tool changed"
+
+msgid "Waiting for compatible fluid"
+msgstr "Waiting for compatible fluid"
+
+msgid "Wheat Fermentation"
+msgstr "Wheat Fermentation"
+
+msgid "Wood: @1 units · Foliage: @2 unit"
+msgstr "Wood: @1 units · Foliage: @2 unit"
+
+msgid "Filling mode"
+msgstr "Filling mode"
+
+msgid "Draining mode"
+msgstr "Draining mode"
+
+msgid "Fluid Fill"
+msgstr "Fluid Fill"
+
+msgid "Fluid Drain"
+msgstr "Fluid Drain"
+
+msgid "+@1 L @2"
+msgstr "+@1 L @2"
+
+msgid "−@1 L @2"
+msgstr "−@1 L @2"
+
+msgid "@1L H₂O → @2L EtOH"
+msgstr "@1L H₂O → @2L EtOH"

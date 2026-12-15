@@ -1,13 +1,10 @@
-local conveyor = {lines = {}, node_to_line = {}, machine_ports = {}, dirty = false}
-luantorio.conveyor = conveyor
+local conveyor = luantorio.conveyor
+conveyor.lines, conveyor.node_to_line, conveyor.machine_ports = {}, {}, {}
+conveyor.dirty = false
 
 local storage = core.get_mod_storage()
-local TICK_US = 250000
 local SAVE_INTERVAL = 5
 local save_elapsed = 0
-local STRAIGHT = "luantorio:conveyor"
-local LEFT = "luantorio:conveyor_turn_left"
-local RIGHT = "luantorio:conveyor_turn_right"
 local hash = core.hash_node_position
 local NEIGHBORS = {
     vector.new(1, 0, 0), vector.new(-1, 0, 0),
@@ -23,15 +20,14 @@ local facedir_up = {
 }
 
 function conveyor.is_conveyor(name)
-    return name == STRAIGHT or name == LEFT or name == RIGHT
-        or core.get_item_group(name, "luantorio_conveyor") > 0
+    return conveyor.get_node_kind(name) == "belt"
 end
 
 local function get_flow_dir(node)
     return vector.multiply(core.facedir_to_dir(node.param2), -1)
 end
 
-local function get_topology_node(pos)
+function conveyor.get_topology_node(pos)
     local node = core.get_node(pos)
     if node.name == "ignore" then
         core.load_area(pos)
@@ -39,6 +35,8 @@ local function get_topology_node(pos)
     end
     return node
 end
+
+local get_topology_node = conveyor.get_topology_node
 
 function conveyor.register_machine_ports(name, def)
     conveyor.machine_ports[name] = {
@@ -74,7 +72,9 @@ function conveyor.get_machine_face_dir(node, face)
     return machine_faces(node)[face]
 end
 
-local function neighbor_role(neighbor, pos, node)
+local function neighbor_role(neighbor, pos, node, tier)
+    if tier and conveyor.get_node_kind(node.name)
+            and not conveyor.are_compatible(tier, conveyor.get_node_tier(node.name)) then return "solid" end
     local offset = vector.subtract(pos, neighbor)
     if conveyor.is_conveyor(node.name) then
         local flow = get_flow_dir(node)
@@ -85,6 +85,16 @@ local function neighbor_role(neighbor, pos, node)
 
     if luantorio.lifts and luantorio.lifts.is_lift(node.name) then
         return luantorio.lifts.get_neighbor_role(neighbor, pos)
+    end
+
+    local multiblock = luantorio.multiblock
+    if multiblock and multiblock.node_kind(node.name) == "port" then
+        local port = multiblock.get_port(neighbor)
+        if port and vector.equals(offset, port.direction) then
+            if port.role == "item_input" then return "machine_input" end
+            if port.role == "item_output" then return "machine_output" end
+        end
+        return "solid"
     end
 
     local ports = conveyor.machine_ports[node.name]
@@ -102,8 +112,9 @@ local function neighbor_role(neighbor, pos, node)
     return "none"
 end
 
-function conveyor.get_neighbor_role(neighbor, pos)
-    return neighbor_role(neighbor, pos, get_topology_node(neighbor))
+function conveyor.get_neighbor_role(neighbor, pos, tier)
+    tier = tier or conveyor.get_node_tier(core.get_node(pos).name)
+    return neighbor_role(neighbor, pos, get_topology_node(neighbor), tier)
 end
 
 local function has_connected_head(pos, flow)
@@ -119,7 +130,7 @@ local function has_connected_tail(pos, flow)
     return conveyor.get_neighbor_role(vector.subtract(pos, flow), pos) == "storage"
 end
 
-local function collect_ports(pos, pointed, player_name)
+local function collect_ports(pos, pointed, player_name, tier)
     local sources, targets = {}, {}
     local function add(list, kind, neighbor, dir, priority, aligned)
         local score = vector.equals(neighbor, pointed) and 1 or 0
@@ -132,8 +143,8 @@ local function collect_ports(pos, pointed, player_name)
     for _, dir in ipairs(horizontal) do
         local neighbor = vector.add(pos, dir)
         local node = get_topology_node(neighbor)
-        local role = neighbor_role(neighbor, pos, node)
-        if conveyor.is_conveyor(node.name) then
+        local role = neighbor_role(neighbor, pos, node, tier)
+        if conveyor.is_conveyor(node.name) and role ~= "solid" then
             local flow = get_flow_dir(node)
             if not has_connected_head(neighbor, flow)
                     and (role == "conveyor_in" or not core.is_protected(neighbor, player_name)) then
@@ -202,7 +213,7 @@ function conveyor.place(stack, placer, pointed)
     local flow = get_flow_dir({param2 = core.dir_to_facedir(placer:get_look_dir())})
     local bend_pos
     if not placer:get_player_control().sneak then
-        local sources, targets = collect_ports(pos, pointed.under, name)
+        local sources, targets = collect_ports(pos, pointed.under, name, conveyor.get_node_tier(stack:get_name()))
         flow, bend_pos = choose_placement_flow(sources, targets, flow)
     end
 
@@ -212,7 +223,10 @@ function conveyor.place(stack, placer, pointed)
         if bend_pos and vector.equals(placed, pos) then
             local node = get_topology_node(bend_pos)
             local direction = vector.subtract(placed, bend_pos)
-            if conveyor.is_conveyor(node.name) and not vector.equals(get_flow_dir(node), direction)
+            if conveyor.is_conveyor(node.name)
+                    and conveyor.are_compatible(conveyor.get_node_tier(node.name),
+                        conveyor.get_node_tier(core.get_node(placed).name))
+                    and not vector.equals(get_flow_dir(node), direction)
                     and not core.is_protected(bend_pos, name)
                     and not has_connected_head(bend_pos, get_flow_dir(node)) then
                 node.param2 = flow_dir_to_param2(direction)
@@ -250,13 +264,7 @@ if saved ~= "" then
             if #line.nodes > 0 then
                 line.length = #line.nodes
                 line.flow_dir = nil
-                line.last_pull_time = 0
-                line.jammed = line.jammed or false
-                for i, item in ipairs(line.queue) do
-                    item.ready_time = now + i * TICK_US
-                    item.spawn_time = now
-                    item.start_index = item.start_index or 1
-                end
+                conveyor.restore_timing(line, now)
                 conveyor.lines[id] = line
                 for i, pos in ipairs(line.nodes) do index_node(hash(pos), id, i) end
             end
@@ -265,7 +273,7 @@ if saved ~= "" then
 end
 
 function conveyor.save()
-    storage:set_string("conveyor_lines", core.write_json(conveyor.lines))
+    conveyor.write_lines(storage, "conveyor_lines", conveyor.lines)
     conveyor.dirty = false
     save_elapsed = 0
 end
@@ -278,40 +286,45 @@ core.register_on_shutdown(function()
     if conveyor.dirty then conveyor.save() end
 end)
 
-function conveyor.spawn_path_visual(lines, id, item_name, path, spawn_time_us)
-    local object = core.add_entity(path[1], "luantorio:visual_item", core.write_json({item = item_name}))
+function conveyor.spawn_path_visual(lines, id, item, path, spawn_time_us)
+    local line = lines[id]
+    local interval = line and conveyor.interval(line.tier)
+    if not interval then return end
+    local object = core.add_entity(path[1], "luantorio:visual_item", core.write_json({item = item.name}))
     if not object then return end
     local entity = object:get_luaentity()
     entity.lines = lines
-    entity.line = lines[id]
+    entity.line = line
     entity.line_id = id
     entity.waypoints = path
     entity.wp_index = 1
-    entity.speed = 1000000 / TICK_US
+    entity.speed = 1000000 / interval
     entity.distance = 0
     entity.last_step = spawn_time_us
     object:set_velocity(vector.multiply(vector.normalize(vector.subtract(path[2], path[1])), entity.speed))
+    conveyor.track_visual(item, object)
 end
 
-function conveyor.spawn_visual_item(line, item_name, start_index, spawn_time_us, source_pos)
+local function spawn_visual_item(line, item, start_index, spawn_time_us, source_pos)
     local center = line.nodes[start_index]
     local previous = line.nodes[start_index - 1] or line.source_pos
     if source_pos and vector.distance(center, source_pos) == 1 then previous = source_pos end
     local direction = vector.subtract(center, previous)
     local height = vector.new(0, -0.25, 0)
-    local path = {vector.add(vector.subtract(center, vector.multiply(direction, 0.35)), height)}
+    local inset = line.tier == 1 and 0.35 or 0.5
+    local path = {vector.add(vector.subtract(center, vector.multiply(direction, inset)), height)}
     for i = start_index, line.length do
         path[#path + 1] = vector.add(line.nodes[i], height)
     end
     path[#path + 1] = vector.add(vector.multiply(vector.add(line.head_pos, line.target_pos), 0.5), height)
-    conveyor.spawn_path_visual(conveyor.lines, id_at(line.tail_pos), item_name, path, spawn_time_us)
+    conveyor.spawn_path_visual(conveyor.lines, id_at(line.tail_pos), item, path, spawn_time_us)
 end
 
 local function enqueue(line, name, start_index, now, source_pos)
     local item = {
         name = name,
         count = 1,
-        ready_time = now + (line.length - start_index + 1) * TICK_US,
+        ready_time = now + (line.length - start_index + 1) * conveyor.interval(line.tier),
         start_index = start_index,
         spawn_time = now,
     }
@@ -319,8 +332,35 @@ local function enqueue(line, name, start_index, now, source_pos)
     local index = #line.queue + 1
     while index > 1 and line.queue[index - 1].ready_time > item.ready_time do index = index - 1 end
     table.insert(line.queue, index, item)
-    conveyor.spawn_visual_item(line, name, start_index, now, source_pos)
+    spawn_visual_item(line, item, start_index, now, source_pos)
     conveyor.mark_dirty()
+end
+
+-- Check a known path before mutating its queue. Cached validation lasts
+-- only for one scheduler pass. Unknown members retain their old ownership.
+local checked = setmetatable({}, {__mode = "k"})
+local function verify(id, line)
+    local now = conveyor.now()
+    local previous = checked[line]
+    if previous and previous.now == now then return previous.valid end
+    local result = {now = now, valid = false}
+    checked[line] = result
+    if line.invalid then return false end
+    for i, pos in ipairs(line.nodes) do
+        local node = get_topology_node(pos)
+        if node.name == "ignore" then return false end
+        local target = line.nodes[i + 1] or line.target_pos
+        if not conveyor.is_conveyor(node.name)
+                or not conveyor.are_compatible(line.tier, conveyor.get_node_tier(node.name))
+                or conveyor.node_to_line[hash(pos)] ~= id
+                or not vector.equals(vector.add(pos, get_flow_dir(node)), target)
+                or (i == 1 and not vector.equals(vector.subtract(pos, get_flow_dir(node)), line.source_pos)) then
+            conveyor.defer_rebuild(conveyor.reconcile, pos)
+            return false
+        end
+    end
+    result.valid = true
+    return true
 end
 
 function conveyor.insert_at(pos, name, count, source_pos)
@@ -328,12 +368,38 @@ function conveyor.insert_at(pos, name, count, source_pos)
     local key = hash(pos)
     local id = conveyor.node_to_line[key]
     local line = conveyor.lines[id]
-    if not line or line.jammed or #line.queue >= line.length then return count end
+    local now = conveyor.now()
+    local logical = line and conveyor.admission_time(line, now)
+    if not logical then return count end
 
-    enqueue(line, name, node_indices[key], core.get_us_time(), source_pos)
+    local node = core.get_node(pos)
+    if not conveyor.is_conveyor(node.name)
+            or not conveyor.are_compatible(line.tier, conveyor.get_node_tier(node.name)) then
+        conveyor.defer_rebuild(conveyor.reconcile, pos)
+        return count
+    end
+    if source_pos then
+        local source = core.get_node(source_pos)
+        local entry = vector.subtract(pos, source_pos)
+        local flow = get_flow_dir(node)
+        if conveyor.connection_problem(source.name, node.name) or vector.distance(pos, source_pos) ~= 1
+                or vector.equals(entry, vector.multiply(flow, -1))
+                or ((entry.y ~= 0 or flow.y ~= 0) and not vector.equals(entry, flow))
+                or (conveyor.is_conveyor(source.name) and not vector.equals(get_flow_dir(source), entry))
+                or (conveyor.get_node_kind(source.name) == "lift"
+                    and luantorio.lifts.get_neighbor_role(source_pos, pos) ~= "machine_output") then
+            return count
+        end
+        if conveyor.node_to_line[hash(source_pos)] == id then return count end
+    end
+    if not verify(id, line) then return count end
+
+    conveyor.record_admission(line, logical)
+    enqueue(line, name, node_indices[key], logical, source_pos)
     conveyor.sync_ui(id)
     return count - 1
 end
+
 function conveyor.sync_queue_inventory(inv_name, line)
     local inv = core.get_inventory({type = "detached", name = inv_name})
     if not inv or not line then return end
@@ -375,7 +441,8 @@ end
 -- An edge into a horizontal turn is valid only when both belts are horizontal.
 -- Preserve existing straight vertical lines and keep facing pairs separate.
 local function feeds(from, to)
-    return vector.equals(from.target, to.pos) and not vector.equals(to.target, from.pos)
+    return conveyor.are_compatible(from.tier, to.tier)
+        and vector.equals(from.target, to.pos) and not vector.equals(to.target, from.pos)
         and (vector.equals(from.flow, to.flow) or (from.flow.y == 0 and to.flow.y == 0))
 end
 
@@ -391,6 +458,7 @@ end
 -- and a split can reclaim items without rebuilding either half twice.
 local function collect(seeds, removed_id)
     local entries, queue, old_lines = {}, {}, {}
+    local unavailable
     local function add(entry)
         if entry and not entry.queued then
             entry.queued = true
@@ -404,7 +472,8 @@ local function collect(seeds, removed_id)
             entries[key] = false
             if conveyor.is_conveyor(node.name) then
                 local flow = get_flow_dir(node)
-                entries[key] = {pos = pos, key = key, node = node, flow = flow, target = vector.add(pos, flow)}
+                entries[key] = {pos = pos, key = key, node = node, flow = flow, target = vector.add(pos, flow),
+                    tier = conveyor.get_node_tier(node.name)}
             end
         end
         return entries[key]
@@ -413,12 +482,22 @@ local function collect(seeds, removed_id)
         local line = conveyor.lines[id]
         if line and not old_lines[id] then
             old_lines[id] = line
-            for _, pos in ipairs(line.nodes) do add(get(pos)) end
+            for _, pos in ipairs(line.nodes) do
+                local entry = get(pos)
+                if entry then
+                    add(entry)
+                elseif get_topology_node(pos).name == "ignore" then
+                    unavailable = true
+                end
+            end
         end
     end
 
     include_old(removed_id)
-    for _, pos in ipairs(seeds) do add(get(pos)) end
+    for _, pos in ipairs(seeds) do
+        include_old(conveyor.node_to_line[hash(pos)])
+        add(get(pos))
+    end
     local index = 1
     while index <= #queue do
         local entry = queue[index]
@@ -436,20 +515,27 @@ local function collect(seeds, removed_id)
             end
         end
     end
-    return queue, old_lines
+    return queue, old_lines, unavailable
 end
 
 local function visual_variant(entry, previous)
+    local style = "straight"
     if previous then
         local incoming, outgoing = previous.flow, entry.flow
         local cross = incoming.x * outgoing.z - incoming.z * outgoing.x
-        if cross ~= 0 and not entry.next and get_topology_node(entry.target).name == "air" then
-            return STRAIGHT
+        if cross ~= 0 then
+            local target = get_topology_node(entry.target).name
+            local connected_lift = conveyor.get_node_kind(target) == "lift"
+            if connected_lift then
+                connected_lift = neighbor_role(entry.target, entry.pos, {name = target}, entry.tier) == "machine_input"
+            end
+            if entry.next or (target ~= "air" and not conveyor.connection_problem(entry.node.name, target)
+                    and (conveyor.get_node_kind(target) ~= "lift" or connected_lift)) then
+                style = cross > 0 and "left" or "right"
+            end
         end
-        if cross > 0 then return LEFT end
-        if cross < 0 then return RIGHT end
     end
-    return STRAIGHT
+    return conveyor.transport_variant("belt", entry.tier, style)
 end
 
 local function trace(entries)
@@ -460,7 +546,7 @@ local function trace(entries)
     table.sort(entries, function(a, b) return a.key < b.key end)
 
     local function trace_from(tail)
-        local path = {entries = {}, nodes = {}, queue = {}, last_pull_time = 0, jammed = false}
+        local path = {entries = {}, nodes = {}, queue = {}, last_pull_time = 0, jammed = false, tier = tail.tier}
         local entry = tail
         while entry and not at[entry.key] do
             at[entry.key] = path
@@ -489,7 +575,7 @@ local function trace(entries)
 end
 
 local function same_path(old, path)
-    if not old or old.length ~= path.length
+    if not old or not conveyor.are_compatible(old.tier, path.tier) or old.length ~= path.length
             or not vector.equals(old.source_pos, path.source_pos)
             or not vector.equals(old.target_pos, path.target_pos) then
         return false
@@ -507,7 +593,7 @@ local function reclaim(old_lines, at, drop_pos)
         local seen = {}
         for _, pos in ipairs(line.nodes) do
             local path = at[hash(pos)]
-            if path and not seen[path] then
+            if path and conveyor.are_compatible(line.tier, path.tier) and not seen[path] then
                 seen[path] = true
                 pool.destinations[#pool.destinations + 1] = path
             end
@@ -524,6 +610,7 @@ local function reclaim(old_lines, at, drop_pos)
     for _, pool in ipairs(pools) do
         local destination = 1
         for _, item in ipairs(pool.line.queue) do
+            conveyor.retire_visual(item)
             local path = pool.destinations[destination]
             while path and #path.queue >= path.length do
                 destination = destination + 1
@@ -532,7 +619,7 @@ local function reclaim(old_lines, at, drop_pos)
             if path then
                 item.start_index = 1
                 item.spawn_time = now
-                item.ready_time = now + (path.length + #path.queue) * TICK_US
+                item.ready_time = now + (path.length + #path.queue) * conveyor.interval(path.tier)
                 path.queue[#path.queue + 1] = item
                 path.received_salvage = true
             else
@@ -543,7 +630,12 @@ local function reclaim(old_lines, at, drop_pos)
 end
 
 local function rebuild(seeds, changed_pos, removed_id)
-    local entries, old_lines = collect(seeds, removed_id)
+    if conveyor.transferring() then
+        conveyor.defer_rebuild(conveyor.reconcile, changed_pos)
+        return
+    end
+    local entries, old_lines, unavailable = collect(seeds, removed_id)
+    if unavailable then return end
     local paths, at = trace(entries)
     local changed = false
     for _, path in ipairs(paths) do
@@ -551,6 +643,7 @@ local function rebuild(seeds, changed_pos, removed_id)
         if same_path(old_lines[id], path) then
             path.unchanged = true
             path.queue = old_lines[id].queue
+            checked[old_lines[id]] = nil
             changed = changed or legacy_lines[id] == true
             old_lines[id] = nil
         else
@@ -602,6 +695,28 @@ function conveyor.rebuild_line_at(pos)
     if conveyor.is_conveyor(get_topology_node(pos).name) then rebuild({pos}, pos) end
 end
 
+function conveyor.reconcile(pos)
+    if conveyor.is_conveyor(get_topology_node(pos).name) then
+        conveyor.rebuild_line_at(pos)
+    else
+        conveyor.update_adjacent(pos, conveyor.node_to_line[hash(pos)])
+    end
+end
+
+function conveyor.member_changed(pos)
+    local key = hash(pos)
+    local line = conveyor.lines[conveyor.node_to_line[key]]
+    local index = node_indices[key]
+    local node = core.get_node(pos)
+    if line and index and conveyor.is_conveyor(node.name)
+            and conveyor.are_compatible(line.tier, conveyor.get_node_tier(node.name)) then
+        local flow = get_flow_dir(node)
+        if vector.equals(vector.add(pos, flow), line.nodes[index + 1] or line.target_pos)
+                and (index ~= 1 or vector.equals(vector.subtract(pos, flow), line.source_pos)) then return end
+    end
+    conveyor.reconcile(pos)
+end
+
 function conveyor.update_adjacent(pos, removed_id)
     local seeds = {}
     for _, dir in ipairs(NEIGHBORS) do
@@ -621,7 +736,6 @@ function conveyor.remove_at(pos, oldmetadata)
     local key = hash(pos)
     local fields = oldmetadata and oldmetadata.fields
     local id = conveyor.node_to_line[key] or (fields and fields.line_id)
-    index_node(key, nil, nil)
     conveyor.update_adjacent(pos, id)
 end
 
@@ -630,7 +744,10 @@ function conveyor.notify_side_feeders(pos)
     for _, dir in ipairs(NEIGHBORS) do
         local neighbor = vector.add(pos, dir)
         local node = get_topology_node(neighbor)
-        if conveyor.is_conveyor(node.name) and vector.equals(vector.add(neighbor, get_flow_dir(node)), pos) then
+        if conveyor.is_conveyor(node.name)
+                and conveyor.are_compatible(conveyor.get_node_tier(node.name),
+                    conveyor.get_node_tier(core.get_node(pos).name))
+                and vector.equals(vector.add(neighbor, get_flow_dir(node)), pos) then
             local feeder_id = conveyor.node_to_line[hash(neighbor)]
             local feeder = conveyor.lines[feeder_id]
             if feeder_id ~= id and (not feeder or not vector.equals(feeder.target_pos, pos)) then
@@ -646,8 +763,9 @@ function conveyor.on_placed(pos)
 end
 
 function conveyor.reverse_line_at(pos, player_name)
+    if conveyor.transferring() then return false end
     local line = conveyor.lines[conveyor.node_to_line[hash(pos)]]
-    if not line then return false end
+    if not line or not verify(conveyor.node_to_line[hash(pos)], line) then return false end
     player_name = player_name or ""
 
     local nodes = {}
@@ -657,7 +775,8 @@ function conveyor.reverse_line_at(pos, player_name)
             return false
         end
         local node = get_topology_node(member)
-        if not conveyor.is_conveyor(node.name) then return false end
+        if not conveyor.is_conveyor(node.name)
+                or not conveyor.are_compatible(line.tier, conveyor.get_node_tier(node.name)) then return false end
         nodes[i] = node
     end
 
@@ -676,7 +795,7 @@ function conveyor.restore(pos)
     local key = hash(pos)
     local id = conveyor.node_to_line[key]
     local line = conveyor.lines[id]
-    if legacy_lines[id] or not line then
+    if legacy_lines[id] or not line or line.invalid or not verify(id, line) then
         conveyor.rebuild_line_at(pos)
         return
     end
@@ -687,48 +806,26 @@ function conveyor.restore(pos)
 end
 
 local function push(line, id, item)
-    local target = core.get_node(line.target_pos)
+    local source, target = core.get_node(line.head_pos), core.get_node(line.target_pos)
+    local reason = conveyor.connection_problem(source.name, target.name)
+    if reason then return false, reason end
     if conveyor.is_conveyor(target.name) then
         local target_id = conveyor.node_to_line[hash(line.target_pos)]
         if target_id == id or vector.equals(vector.add(line.target_pos, get_flow_dir(target)), line.head_pos) then
             return false
         end
     end
-    if luantorio.storage.insert(line.target_pos, item.name, 1, line.head_pos) ~= 0 then return false end
-    item.count = item.count - 1
-    if item.count == 0 then table.remove(line.queue, 1) end
-    return true
+    return luantorio.storage.insert(line.target_pos, item.name, 1, line.head_pos) == 0
 end
 
-local step_timer = 0
-core.register_globalstep(function(dtime)
-    save_elapsed = save_elapsed + dtime
-    step_timer = step_timer + dtime
-    if step_timer < 0.05 then return end
-    step_timer = 0
+local function pull_into_line(line, _, name, logical)
+    enqueue(line, name, 1, logical)
+end
 
-    local now = core.get_us_time()
+conveyor.register_transport_step(function(now, elapsed)
+    save_elapsed = save_elapsed + elapsed
     for id, line in pairs(conveyor.lines) do
-        local item = line.queue[1]
-        local jammed = line.jammed
-        local changed = false
-        if not item then
-            line.jammed = false
-        elseif now >= item.ready_time then
-            changed = push(line, id, item)
-            line.jammed = not changed
-        end
-
-        if #line.queue < line.length and not line.jammed and now >= line.last_pull_time + TICK_US then
-            local name, count = luantorio.storage.extract_any(line.source_pos, 1, line.tail_pos)
-            if name and count == 1 then
-                line.last_pull_time = now
-                enqueue(line, name, 1, now)
-                changed = true
-            end
-        end
-        if changed then conveyor.sync_ui(id) end
-        if changed or jammed ~= line.jammed then conveyor.mark_dirty() end
+        conveyor.simulate_queue(id, line, now, verify, push, pull_into_line, conveyor.sync_ui, conveyor.mark_dirty)
     end
     if save_elapsed >= SAVE_INTERVAL then
         save_elapsed = 0

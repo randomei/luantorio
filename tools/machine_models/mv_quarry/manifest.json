@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "id": "mv_quarry",
+  "namespace": "luantorio",
+  "structure_version": 1,
+  "controller": {
+    "node": "luantorio:quarry_controller",
+    "formed_node": "luantorio:quarry_controller_formed",
+    "active_node": "luantorio:quarry_controller_active"
+  },
+  "layers": [
+    [
+      "SSSSS",
+      "SSSSS",
+      "SSSSS"
+    ],
+    [
+      "RRCRO",
+      "R...R",
+      "RRERR"
+    ],
+    [
+      "R...R",
+      "R...R",
+      "RRRRR"
+    ]
+  ],
+  "symbols": {
+    "R": {
+      "node": "luantorio:reinforced_casing",
+      "role": "casing"
+    },
+    "O": {
+      "node": "luantorio:item_output_port",
+      "role": "item_output",
+      "port_id": "output",
+      "inventory": "dst",
+      "face": "right"
+    },
+    "E": {
+      "node": "luantorio:energy_port_mv",
+      "role": "energy_input",
+      "port_id": "power",
+      "tier": 2,
+      "face": "back"
+    },
+    "S": {
+      "node": "luantorio:industrial_casing",
+      "role": "casing"
+    }
+  },
+  "texture": {
+    "atlas_size": 64,
+    "tile_size": 16,
+    "padding": 1,
+    "active_variant": true,
+    "front_material": "panel",
+    "front_size": 32
+  },
+  "export": {
+    "format": "obj",
+    "asset_prefix": "luantorio_mv_quarry",
+    "lua_file": "mv_quarry_geometry.lua"
+  },
+  "connector_anchors": {
+    "output": [
+      2.5,
+      -0.365,
+      0
+    ],
+    "power": [
+      0,
+      0,
+      2.5
+    ]
+  },
+  "materials": {
+    "quarry_gold": {
+      "color": "#9d6924",
+      "accent": "#e2af48",
+      "details": [
+        "edges"
+      ]
+    },
+    "drive_blue": {
+      "color": "#3e6775",
+      "accent": "#70a4a8",
+      "details": [
+        "bands"
+      ]
+    }
+  }
+}

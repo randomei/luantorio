@@ -79,6 +79,7 @@ local function advance(pos, seconds, offline)
     local amount = meta:get_int("energy")
     local burn = meta:get_int("burn_time")
     local total = meta:get_int("burn_total")
+    local initial = amount
 
     local function consume_time()
         local used = math.min(seconds, burn)
@@ -103,6 +104,7 @@ local function advance(pos, seconds, offline)
     meta:set_int("energy", amount)
     meta:set_int("burn_time", burn)
     meta:set_int("burn_total", total)
+    if not offline then energy.report_generation(pos, amount - initial) end
     refresh(pos, meta)
     return burn > 0
 end

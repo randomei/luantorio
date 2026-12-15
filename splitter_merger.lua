@@ -11,7 +11,7 @@ local input_faces = {"left", "back", "right"}
 local output_faces = {"left", "front", "right"}
 local active_splitters = {}
 local dirty = false
-local step_elapsed, save_elapsed = 0, 0
+local save_elapsed = 0
 
 local function next_slot(index)
     return index % 3 + 1
@@ -71,29 +71,32 @@ function logistics.can_dig(pos, player)
     return caps and caps.groupcaps and caps.groupcaps.cracky ~= nil or false
 end
 
+local route_depth = 0
+function logistics.route_junction(key, count, route)
+    if active_splitters[key] or route_depth >= 32 then return count end
+    active_splitters[key], route_depth = true, route_depth + 1
+    local ok, leftover = pcall(route)
+    active_splitters[key], route_depth = nil, route_depth - 1
+    if not ok then error(leftover) end
+    return leftover
+end
+
 logistics.inserters[SPLITTER] = function(pos, node, item_name, count, from_pos)
     if from_pos and not vector.equals(from_pos, port_pos(pos, node, "back")) then return count end
-    local key = core.hash_node_position(pos)
-    if active_splitters[key] then return count end
-
-    local meta = core.get_meta(pos)
-    local index = meta:get_int("rr_index")
-    if index < 1 or index > 3 then index = 1 end
-
-    -- Directly connected splitters may form a cycle.
-    active_splitters[key] = true
-    local leftover = count
-    for _ = 1, 3 do
-        local target = port_pos(pos, node, output_faces[index])
-        if luantorio.storage.insert(target, item_name, 1, pos) == 0 then
-            meta:set_int("rr_index", next_slot(index))
-            leftover = count - 1
-            break
+    return logistics.route_junction(core.hash_node_position(pos), count, function()
+        local meta = core.get_meta(pos)
+        local index = meta:get_int("rr_index")
+        if index < 1 or index > 3 then index = 1 end
+        for _ = 1, 3 do
+            local target = port_pos(pos, node, output_faces[index])
+            if luantorio.storage.insert(target, item_name, 1, pos) == 0 then
+                meta:set_int("rr_index", next_slot(index))
+                return count - 1
+            end
+            index = next_slot(index)
         end
-        index = next_slot(index)
-    end
-    active_splitters[key] = nil
-    return leftover
+        return count
+    end)
 end
 
 logistics.inserters[MERGER] = function(pos, node, item_name, count, from_pos)
@@ -175,13 +178,8 @@ conveyor.register_machine_ports(MERGER, {
     inputs = {left = true, back = true, right = true}, outputs = {front = true}, reverse_sides = true,
 })
 
-core.register_globalstep(function(dtime)
-    step_elapsed = step_elapsed + dtime
-    save_elapsed = save_elapsed + dtime
-    if step_elapsed < 0.05 then return end
-    step_elapsed = 0
-
-    local now = core.get_us_time()
+conveyor.register_transport_step(function(now, elapsed)
+    save_elapsed = save_elapsed + elapsed
     local ready = {}
     for _, state in pairs(logistics.mergers) do
         if now >= state.last_push_time + TICK_US and next(state.latch) then

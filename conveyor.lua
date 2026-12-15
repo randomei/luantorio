@@ -58,11 +58,17 @@ core.register_entity("luantorio:visual_item", {
     end,
 })
 
+local recovery_sessions = {}
+core.register_on_leaveplayer(function(player)
+    recovery_sessions[player:get_player_name()] = nil
+end)
+
 function conveyor.show_jammed_inventory(prefix, id, lines, player, title, mark_dirty)
     local line = lines[id]
     if not line or not can_access(line.entry_pos or line.tail_pos, player) then return end
 
     local inv_name = prefix .. id
+    local formname = "luantorio:recover_" .. inv_name
     local inv = core.get_inventory({type = "detached", name = inv_name})
     if not inv then
         inv = core.create_detached_inventory(inv_name, {
@@ -70,48 +76,56 @@ function conveyor.show_jammed_inventory(prefix, id, lines, player, title, mark_d
             allow_put = function() return 0 end,
             allow_take = function(_, _, _, stack, clicker)
                 local current = lines[id]
-                if not current or not clicker or not can_access(current.entry_pos or current.tail_pos, clicker) then
-                    return 0
+                local session = clicker and recovery_sessions[clicker:get_player_name()]
+                if not current or not current.jammed or not session or session.line ~= current
+                        or session.formname ~= formname
+                        or not can_access(current.entry_pos or current.tail_pos, clicker) then return 0 end
+                local count = 0
+                for _, item in ipairs(current.queue) do
+                    if item.name == stack:get_name() then count = count + item.count end
                 end
-                return stack:get_count()
+                return math.min(count, stack:get_count())
             end,
-            on_take = function(detached)
+            on_take = function(_, _, _, stack)
                 local current = lines[id]
                 if not current then return end
-
-                local counts = {}
-                for _, stack in ipairs(detached:get_list("main")) do
-                    if not stack:is_empty() then
-                        local name = stack:get_name()
-                        counts[name] = (counts[name] or 0) + stack:get_count()
-                    end
-                end
+                local left = stack:get_count()
                 local queue = {}
                 for _, item in ipairs(current.queue) do
-                    local keep = math.min(item.count, counts[item.name] or 0)
-                    if keep > 0 then
-                        counts[item.name] = counts[item.name] - keep
-                        item.count = keep
-                        queue[#queue + 1] = item
+                    if left > 0 and item.name == stack:get_name() then
+                        local removed = math.min(left, item.count)
+                        left, item.count = left - removed, item.count - removed
+                        conveyor.retire_visual(item)
                     end
+                    if item.count > 0 then queue[#queue + 1] = item end
                 end
                 current.queue = queue
-                if #queue == 0 then current.jammed = false end
+                if #queue == 0 and not current.invalid then current.jammed = false end
+                conveyor.sync_queue_inventory(inv_name, current)
                 mark_dirty()
             end,
         })
     end
 
+    local name = player:get_player_name()
+    recovery_sessions[name] = {line = line, formname = formname}
     conveyor.sync_queue_inventory(inv_name, line)
     local rows = math.max(1, math.ceil(inv:get_size("main") / 8))
-    local formspec = "size[8," .. (rows + 5.5) .. "]" ..
+    local formspec = "size[8," .. (rows + 6.7) .. "]" ..
         "label[0,0;" .. core.formspec_escape(title) .. "]" ..
-        "list[detached:" .. inv_name .. ";main;0,0.5;8," .. rows .. ";]" ..
-        "list[current_player;main;0," .. (rows + 1) .. ";8,4;]" ..
+        "textarea[0.26,0.42;8,1.42;;;" .. core.formspec_escape(conveyor.describe_line(line)) .. "]" ..
+        "list[detached:" .. inv_name .. ";main;0,1.65;8," .. rows .. ";]" ..
+        "list[current_player;main;0," .. (rows + 2.2) .. ";8,4;]" ..
         "listring[detached:" .. inv_name .. ";main]" ..
         "listring[current_player;main]"
-    core.show_formspec(player:get_player_name(), "luantorio:conveyor_inv", formspec)
+    core.show_formspec(name, formname, formspec)
 end
+
+core.register_on_player_receive_fields(function(player, formname, fields)
+    local name = player:get_player_name()
+    local session = recovery_sessions[name]
+    if session and session.formname == formname and fields.quit then recovery_sessions[name] = nil end
+end)
 
 local definition = {
     description = S("Conveyor Belt"),
@@ -142,6 +156,8 @@ local definition = {
     },
 
     on_place = conveyor.place,
+    on_construct = function(pos) conveyor.defer_rebuild(conveyor.member_changed, pos) end,
+    on_destruct = function(pos) conveyor.defer_rebuild(conveyor.member_changed, pos) end,
 
     after_place_node = conveyor.on_placed,
 
@@ -169,29 +185,46 @@ local definition = {
 
         if not line then return itemstack end
 
+        local info = conveyor.describe_line(line)
+        core.chat_send_player(player_name, info)
         if line.jammed then
             conveyor.show_jammed_inventory("luantorio_line_", line_id, conveyor.lines, clicker,
                 S("Conveyor Line (Jammed)"), conveyor.mark_dirty)
-        else
-            core.chat_send_player(player_name, S("Conveyor is running smoothly. Total Length: @1", line.length))
         end
         return itemstack
     end,
 }
-core.register_node("luantorio:conveyor", table.copy(definition))
+local function register_belt(tier, ids)
+    local straight = table.copy(definition)
+    if tier == 2 then
+        straight.description = S("Conveyor T2")
+        straight.tiles[1].name = "luantorio_conveyor_t2_top_animated.png"
+        straight.tiles[1].animation.length = 0.25
+        straight.tiles[2] = "luantorio_conveyor_t2_bottom.png"
+        for i = 3, 6 do straight.tiles[i] = "luantorio_conveyor_t2_side.png" end
+    end
+    core.register_node(ids.straight, straight)
 
-for _, turn in ipairs({"left", "right"}) do
-    local corner = table.copy(definition)
-    corner.groups.not_in_creative_inventory = 1
-    corner.drop = "luantorio:conveyor"
-    corner.drawtype = "mesh"
-    corner.mesh = "luantorio_conveyor_turn_" .. turn .. ".obj"
-    -- Both ports use the full width of the same animated strip as straight belts.
-    corner.tiles = {corner.tiles[1], corner.tiles[2], corner.tiles[3]}
-    corner.collision_box = corner.node_box
-    corner.selection_box = corner.node_box
-    core.register_node("luantorio:conveyor_turn_" .. turn, corner)
+    for _, turn in ipairs({"left", "right"}) do
+        local corner = table.copy(straight)
+        corner.groups.not_in_creative_inventory = 1
+        corner.drop = ids.straight
+        corner.drawtype = "mesh"
+        corner.mesh = "luantorio_conveyor_turn_" .. turn .. ".obj"
+        corner.tiles = {corner.tiles[1], corner.tiles[2], corner.tiles[3]}
+        corner.collision_box = corner.node_box
+        corner.selection_box = corner.node_box
+        core.register_node(ids[turn], corner)
+    end
+    conveyor.register_transport_nodes("belt", tier, ids)
 end
+
+register_belt(1, {
+    straight = "luantorio:conveyor", left = "luantorio:conveyor_turn_left", right = "luantorio:conveyor_turn_right",
+})
+register_belt(2, {
+    straight = "luantorio:conveyor_t2", left = "luantorio:conveyor_t2_turn_left", right = "luantorio:conveyor_t2_turn_right",
+})
 
 core.register_lbm({
     name = "luantorio:restore_conveyor_polyline",

@@ -1,0 +1,1794 @@
+{
+  "asset_prefix": "luantorio_industrial_sieve",
+  "atlas_regions": {
+    "copper": [
+      1,
+      1,
+      14,
+      14
+    ],
+    "dark_steel": [
+      17,
+      1,
+      14,
+      14
+    ],
+    "gravel_ochre": [
+      33,
+      1,
+      14,
+      14
+    ],
+    "hazard": [
+      49,
+      1,
+      14,
+      14
+    ],
+    "indicator_on": [
+      1,
+      17,
+      14,
+      14
+    ],
+    "insulation": [
+      17,
+      17,
+      14,
+      14
+    ],
+    "iron": [
+      33,
+      17,
+      14,
+      14
+    ],
+    "panel": [
+      49,
+      17,
+      14,
+      14
+    ],
+    "product_teal": [
+      1,
+      33,
+      14,
+      14
+    ],
+    "steel": [
+      17,
+      33,
+      14,
+      14
+    ],
+    "woven_screen": [
+      33,
+      33,
+      14,
+      14
+    ]
+  },
+  "files": {
+    "industrial_sieve_geometry.lua": "2300a2d676b18ec70f018b2a6d9d175265aa0869d1190bfde2e292ab00c65ccd",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_0_0_1.obj": "4af5b086e1b39667501f5c5b21560fb3a6138f67a59f37fd61807271d5b06aa8",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_0_m1_0.obj": "6452df08e0b606438a95f21a52568e73f270bf5f7ab4c64091ed23755b1f2664",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_0_m1_1.obj": "c0d6cb12c57f2e50181ee1405c3a8577165827944229e88b9c0c7c57ee63f588",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_1_0_0.obj": "a60977b93d10db1b73b88d1ecde9a0b28973e7d0266a37d3b00093455fac7d5d",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_1_0_1.obj": "1bbe368dbb82555b9180129e3253fd1e16d3aa1b8be8918296acfd8137f7f6f7",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_1_m1_0.obj": "1e0042677bfdc7419fe2dff1dbc4636aa74d09700dd3ec89b958d80877c0bdef",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_1_m1_1.obj": "517d8e47f3764e994cdfeb81625da80d47a4dacdc1d2df8452d23f320547497a",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_0_0.obj": "6582215ae17148faa756e94518279d729580ff0f17a0a955853bf7a92bafdc4e",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_0_1.obj": "6437d59e839438b7715e9ea3635cba09bbe159f5c49fa951732c0fad80f51dd4",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_m1_0.obj": "6d6d532ca57f5deb6e3c13b951a0532b82a4bd89db5c39510f6ffbdb9c132cfd",
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_m1_1.obj": "66a0ce149ec8ffcc29c0bd4c6975c4f67e63fd98e245fd83988091d84356cc97",
+    "models/luantorio_industrial_sieve_sieve_controller_formed.obj": "8c32b7120667d59102f4fb0808db2ade8a7ee8b9d1343bd662cf05bca6bf6f3b",
+    "textures/luantorio_industrial_sieve_atlas.png": "e76b5f9cbd6d981cc7d6e38634f49e27eab5c04b37e1d03d95dd7beca1477a0f",
+    "textures/luantorio_industrial_sieve_atlas_active.png": "c0141c6172ef489b60db55ab36823c5e5c96ab2cd8f2aeb895d55a31c301a88b",
+    "textures/luantorio_industrial_sieve_front.png": "97e22da7d511fea423c8e02ea90970a0df26e8367824f128984e02a2544fc6a2"
+  },
+  "format": 1,
+  "machine": "industrial_sieve",
+  "meshes": {
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_0_0_1.obj": {
+      "material_runs": [
+        [
+          "steel",
+          140
+        ],
+        [
+          "dark_steel",
+          26
+        ],
+        [
+          "woven_screen",
+          6
+        ],
+        [
+          "steel",
+          16
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ]
+      ],
+      "triangles": 272
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_0_m1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "steel",
+          6
+        ],
+        [
+          "hazard",
+          12
+        ]
+      ],
+      "triangles": 24
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_0_m1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "steel",
+          6
+        ]
+      ],
+      "triangles": 12
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_1_0_0.obj": {
+      "material_runs": [
+        [
+          "steel",
+          126
+        ],
+        [
+          "dark_steel",
+          32
+        ],
+        [
+          "woven_screen",
+          8
+        ],
+        [
+          "product_teal",
+          10
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "product_teal",
+          24
+        ],
+        [
+          "steel",
+          24
+        ]
+      ],
+      "triangles": 256
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_1_0_1.obj": {
+      "material_runs": [
+        [
+          "steel",
+          126
+        ],
+        [
+          "dark_steel",
+          32
+        ],
+        [
+          "woven_screen",
+          8
+        ],
+        [
+          "product_teal",
+          10
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "gravel_ochre",
+          24
+        ],
+        [
+          "steel",
+          24
+        ]
+      ],
+      "triangles": 256
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_1_m1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "steel",
+          8
+        ],
+        [
+          "iron",
+          12
+        ]
+      ],
+      "triangles": 32
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_1_m1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "steel",
+          8
+        ],
+        [
+          "iron",
+          12
+        ]
+      ],
+      "triangles": 32
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_0_0.obj": {
+      "material_runs": [
+        [
+          "steel",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "iron",
+          12
+        ],
+        [
+          "steel",
+          24
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "gravel_ochre",
+          10
+        ],
+        [
+          "steel",
+          33
+        ],
+        [
+          "dark_steel",
+          28
+        ],
+        [
+          "woven_screen",
+          8
+        ],
+        [
+          "product_teal",
+          10
+        ],
+        [
+          "steel",
+          20
+        ]
+      ],
+      "triangles": 183
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_0_1.obj": {
+      "material_runs": [
+        [
+          "steel",
+          33
+        ],
+        [
+          "dark_steel",
+          28
+        ],
+        [
+          "woven_screen",
+          8
+        ],
+        [
+          "product_teal",
+          10
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "iron",
+          12
+        ],
+        [
+          "steel",
+          48
+        ],
+        [
+          "dark_steel",
+          72
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ],
+        [
+          "gravel_ochre",
+          2
+        ],
+        [
+          "iron",
+          2
+        ]
+      ],
+      "triangles": 295
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_m1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "steel",
+          8
+        ],
+        [
+          "iron",
+          12
+        ]
+      ],
+      "triangles": 32
+    },
+    "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_m1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "steel",
+          8
+        ],
+        [
+          "iron",
+          12
+        ]
+      ],
+      "triangles": 32
+    },
+    "models/luantorio_industrial_sieve_sieve_controller_formed.obj": {
+      "material_runs": [
+        [
+          "gravel_ochre",
+          10
+        ],
+        [
+          "steel",
+          140
+        ],
+        [
+          "dark_steel",
+          26
+        ],
+        [
+          "woven_screen",
+          6
+        ],
+        [
+          "steel",
+          16
+        ],
+        [
+          "iron",
+          28
+        ],
+        [
+          "panel",
+          2
+        ],
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "indicator_on",
+          12
+        ]
+      ],
+      "triangles": 250
+    }
+  },
+  "parts": [
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.45,
+          -0.32,
+          -0.36,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.355,
+          -0.32,
+          -0.455,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.42,
+          0.345,
+          -0.418,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.35,
+          -0.47,
+          -0.41,
+          0.01,
+          -0.3,
+          -0.07
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_m1_m1_0",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_m1_0.obj",
+      "offset": [
+        -1,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.45,
+          -0.32,
+          -0.455,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.42,
+          0.345,
+          -0.418,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.35,
+          -0.47,
+          -0.41,
+          0.01,
+          -0.3,
+          -0.07
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.32,
+          -0.36,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.32,
+          -0.455,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.345,
+          -0.418,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_0_m1_0",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_0_m1_0.obj",
+      "offset": [
+        0,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.32,
+          -0.455,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.345,
+          -0.418,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.44,
+          0.02,
+          -0.475,
+          0.44,
+          0.19,
+          -0.42
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.32,
+          -0.36,
+          0.45,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.32,
+          -0.455,
+          0.355,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.345,
+          -0.418,
+          0.42,
+          0.5,
+          0.5
+        ],
+        [
+          -0.01,
+          -0.47,
+          -0.41,
+          0.35,
+          -0.3,
+          -0.07
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_1_m1_0",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_1_m1_0.obj",
+      "offset": [
+        1,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.32,
+          -0.455,
+          0.45,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.345,
+          -0.418,
+          0.42,
+          0.5,
+          0.5
+        ],
+        [
+          -0.01,
+          -0.47,
+          -0.41,
+          0.35,
+          -0.3,
+          -0.07
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.45,
+          -0.32,
+          -0.5,
+          0.5,
+          0.39,
+          0.36
+        ],
+        [
+          -0.355,
+          -0.32,
+          -0.5,
+          0.5,
+          0.39,
+          0.455
+        ],
+        [
+          -0.42,
+          0.345,
+          -0.5,
+          0.5,
+          0.5,
+          0.418
+        ],
+        [
+          -0.35,
+          -0.47,
+          0.07,
+          0.01,
+          -0.3,
+          0.41
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_m1_m1_1",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_m1_1.obj",
+      "offset": [
+        -1,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.45,
+          -0.32,
+          -0.5,
+          0.5,
+          0.39,
+          0.455
+        ],
+        [
+          -0.42,
+          0.345,
+          -0.5,
+          0.5,
+          0.5,
+          0.418
+        ],
+        [
+          -0.35,
+          -0.47,
+          0.07,
+          0.01,
+          -0.3,
+          0.41
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.5,
+          0.39,
+          0.36
+        ],
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.5,
+          0.39,
+          0.455
+        ],
+        [
+          -0.5,
+          0.345,
+          -0.5,
+          0.5,
+          0.5,
+          0.418
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_0_m1_1",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_0_m1_1.obj",
+      "offset": [
+        0,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.5,
+          0.39,
+          0.455
+        ],
+        [
+          -0.5,
+          0.345,
+          -0.5,
+          0.5,
+          0.5,
+          0.418
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.45,
+          0.39,
+          0.36
+        ],
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.355,
+          0.39,
+          0.455
+        ],
+        [
+          -0.5,
+          0.345,
+          -0.5,
+          0.42,
+          0.5,
+          0.418
+        ],
+        [
+          -0.01,
+          -0.47,
+          0.07,
+          0.35,
+          -0.3,
+          0.41
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_1_m1_1",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_1_m1_1.obj",
+      "offset": [
+        1,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.45,
+          0.39,
+          0.455
+        ],
+        [
+          -0.5,
+          0.345,
+          -0.5,
+          0.42,
+          0.5,
+          0.418
+        ],
+        [
+          -0.01,
+          -0.47,
+          0.07,
+          0.35,
+          -0.3,
+          0.41
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:item_input_port",
+      "collision": [
+        [
+          0.01,
+          -0.23,
+          -0.15,
+          0.36,
+          -0.09,
+          0.22
+        ],
+        [
+          -0.5,
+          -0.413,
+          -0.24,
+          -0.05,
+          -0.176,
+          0.24
+        ],
+        [
+          -0.15,
+          -0.499,
+          -0.237,
+          0.3,
+          -0.21,
+          0.26
+        ],
+        [
+          0.28,
+          -0.168,
+          -0.151,
+          0.5,
+          -0.093,
+          0.25
+        ],
+        [
+          0.455,
+          -0.499,
+          0.01,
+          0.5,
+          -0.355,
+          0.23
+        ],
+        [
+          0.475,
+          -0.355,
+          0.025,
+          0.5,
+          -0.324,
+          0.215
+        ],
+        [
+          0.475,
+          -0.133,
+          0.025,
+          0.5,
+          -0.102,
+          0.215
+        ],
+        [
+          0.44,
+          -0.135,
+          0.001,
+          0.5,
+          -0.092,
+          0.5
+        ],
+        [
+          0.41,
+          0.0611218515,
+          -0.0330519279,
+          0.5,
+          0.355,
+          0.5
+        ],
+        [
+          0.39,
+          0.049291265,
+          -0.0495544657,
+          0.46,
+          0.438341584,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_m1_0_0",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_0_0.obj",
+      "offset": [
+        -1,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.499,
+          -0.31,
+          0.5,
+          0.46,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "active_node": "luantorio:sieve_controller_active",
+      "active_texture": "textures/luantorio_industrial_sieve_atlas_active.png",
+      "base_node": "luantorio:sieve_controller",
+      "collision": [
+        [
+          -0.5,
+          -0.168,
+          -0.151,
+          -0.395,
+          -0.093,
+          0.25
+        ],
+        [
+          -0.5,
+          -0.499,
+          0.01,
+          -0.315,
+          -0.355,
+          0.23
+        ],
+        [
+          -0.5,
+          -0.355,
+          0.025,
+          -0.335,
+          -0.324,
+          0.215
+        ],
+        [
+          -0.5,
+          -0.133,
+          0.025,
+          -0.335,
+          -0.102,
+          0.215
+        ],
+        [
+          -0.5,
+          -0.135,
+          0.001,
+          0.5,
+          -0.092,
+          0.5
+        ],
+        [
+          -0.5,
+          0.0611218515,
+          -0.0330519279,
+          0.5,
+          0.355,
+          0.5
+        ],
+        [
+          -0.361,
+          -0.498,
+          -0.427,
+          0.367,
+          -0.167,
+          -0.158
+        ],
+        [
+          -0.322,
+          -0.498,
+          -0.466,
+          0.328,
+          -0.167,
+          -0.119
+        ],
+        [
+          -0.289,
+          -0.427,
+          -0.494,
+          0.275,
+          -0.206,
+          -0.454
+        ]
+      ],
+      "formed_node": "luantorio:sieve_controller_formed",
+      "mesh": "models/luantorio_industrial_sieve_sieve_controller_formed.obj",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.499,
+          -0.5,
+          0.5,
+          0.378435111,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:item_output_port",
+      "collision": [
+        [
+          -0.475,
+          -0.499,
+          0.01,
+          -0.245,
+          -0.355,
+          0.23
+        ],
+        [
+          -0.455,
+          -0.355,
+          0.025,
+          -0.265,
+          -0.324,
+          0.215
+        ],
+        [
+          -0.455,
+          -0.133,
+          0.025,
+          -0.265,
+          -0.102,
+          0.215
+        ],
+        [
+          -0.5,
+          -0.135,
+          0.001,
+          -0.19,
+          -0.092,
+          0.5
+        ],
+        [
+          -0.5,
+          0.0611218515,
+          -0.0330519279,
+          -0.2,
+          0.355,
+          0.5
+        ],
+        [
+          -0.23,
+          0.049291265,
+          -0.0495544657,
+          -0.16,
+          0.438341584,
+          0.5
+        ],
+        [
+          -0.32,
+          -0.499,
+          -0.265,
+          0.18,
+          -0.25,
+          0.263
+        ],
+        [
+          -0.31,
+          -0.24,
+          -0.25,
+          -0.082,
+          -0.105,
+          0.241
+        ],
+        [
+          -0.14,
+          -0.413,
+          -0.29,
+          0.5,
+          -0.181,
+          0.29
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_1_0_0",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_1_0_0.obj",
+      "offset": [
+        1,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.499,
+          -0.31,
+          0.5,
+          0.438341584,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          0.455,
+          -0.499,
+          -0.11,
+          0.5,
+          -0.355,
+          0.11
+        ],
+        [
+          0.475,
+          -0.355,
+          -0.095,
+          0.5,
+          -0.324,
+          0.095
+        ],
+        [
+          0.475,
+          -0.133,
+          -0.095,
+          0.5,
+          -0.102,
+          0.095
+        ],
+        [
+          0.44,
+          -0.135,
+          -0.5,
+          0.5,
+          -0.092,
+          0.24
+        ],
+        [
+          0.41,
+          0.0611218515,
+          -0.5,
+          0.5,
+          0.355,
+          0.148
+        ],
+        [
+          0.39,
+          0.049291265,
+          -0.5,
+          0.46,
+          0.438341584,
+          0.17917146
+        ],
+        [
+          -0.348,
+          -0.499,
+          -0.28,
+          0.275,
+          -0.275,
+          0.412
+        ],
+        [
+          -0.211,
+          -0.252,
+          -0.39,
+          0.131,
+          0.09,
+          0.35
+        ],
+        [
+          -0.027,
+          -0.141,
+          -0.212,
+          0.5,
+          -0.017,
+          -0.088
+        ],
+        [
+          0.22,
+          -0.3,
+          -0.314,
+          0.414,
+          0.028,
+          0.014
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_m1_0_1",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_m1_0_1.obj",
+      "offset": [
+        -1,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.348,
+          -0.499,
+          -0.5,
+          0.5,
+          0.331630482,
+          0.412
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:energy_port_lv",
+      "collision": [
+        [
+          -0.5,
+          -0.499,
+          -0.11,
+          -0.315,
+          -0.355,
+          0.11
+        ],
+        [
+          -0.5,
+          -0.355,
+          -0.095,
+          -0.335,
+          -0.324,
+          0.095
+        ],
+        [
+          -0.5,
+          -0.133,
+          -0.095,
+          -0.335,
+          -0.102,
+          0.095
+        ],
+        [
+          -0.5,
+          -0.135,
+          -0.5,
+          0.5,
+          -0.092,
+          0.24
+        ],
+        [
+          -0.5,
+          0.0611218515,
+          -0.5,
+          0.5,
+          0.355,
+          0.148
+        ],
+        [
+          -0.5,
+          -0.141,
+          -0.212,
+          -0.43,
+          -0.017,
+          -0.088
+        ],
+        [
+          -0.24,
+          -0.499,
+          0.095,
+          0.24,
+          0.219,
+          0.424
+        ],
+        [
+          -0.158,
+          -0.158,
+          0.336,
+          0.158,
+          0.158,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_0_0_1",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_0_0_1.obj",
+      "offset": [
+        0,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.499,
+          -0.5,
+          0.5,
+          0.247923077,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    },
+    {
+      "base_node": "luantorio:item_output_port",
+      "collision": [
+        [
+          -0.475,
+          -0.499,
+          -0.11,
+          -0.245,
+          -0.355,
+          0.11
+        ],
+        [
+          -0.455,
+          -0.355,
+          -0.095,
+          -0.265,
+          -0.324,
+          0.095
+        ],
+        [
+          -0.455,
+          -0.133,
+          -0.095,
+          -0.265,
+          -0.102,
+          0.095
+        ],
+        [
+          -0.5,
+          -0.135,
+          -0.5,
+          -0.19,
+          -0.092,
+          0.24
+        ],
+        [
+          -0.5,
+          0.0611218515,
+          -0.5,
+          -0.2,
+          0.355,
+          0.148
+        ],
+        [
+          -0.23,
+          0.049291265,
+          -0.5,
+          -0.16,
+          0.438341584,
+          0.17917146
+        ],
+        [
+          -0.313,
+          -0.499,
+          -0.29,
+          0.221,
+          -0.278,
+          0.29
+        ],
+        [
+          -0.385,
+          -0.165,
+          -0.174,
+          -0.054,
+          0.115,
+          0.228
+        ],
+        [
+          -0.12,
+          -0.413,
+          -0.305,
+          0.5,
+          -0.051,
+          0.305
+        ]
+      ],
+      "formed_node": "luantorio:industrial_sieve_formed_1_0_1",
+      "mesh": "models/luantorio_industrial_sieve_industrial_sieve_formed_1_0_1.obj",
+      "offset": [
+        1,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.499,
+          -0.5,
+          0.5,
+          0.331630482,
+          0.325
+        ]
+      ],
+      "texture": "textures/luantorio_industrial_sieve_atlas.png"
+    }
+  ],
+  "statistics": {
+    "active_controller_variants": 1,
+    "atlas_size": [
+      64,
+      64
+    ],
+    "avg_triangles_per_cell": 139.66666666666666,
+    "checked_cells": 12,
+    "collision_boxes": 77,
+    "construction_materials": {
+      "luantorio:energy_port_lv": 1,
+      "luantorio:industrial_casing": 7,
+      "luantorio:item_input_port": 1,
+      "luantorio:item_output_port": 2,
+      "luantorio:sieve_controller": 1
+    },
+    "errors": [],
+    "formed_mappings": 12,
+    "ignored_cells": 0,
+    "machine": "industrial_sieve",
+    "materials": 11,
+    "max_triangles_per_cell": 295,
+    "mesh_files": 12,
+    "physical_cells": 12,
+    "required_air_cells": 0,
+    "selection_boxes": 23,
+    "texture_file_bytes": 5586,
+    "textures": 3,
+    "triangles": 1676,
+    "valid": true,
+    "validation": "static",
+    "warnings": []
+  }
+}

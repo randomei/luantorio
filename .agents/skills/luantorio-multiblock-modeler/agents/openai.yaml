@@ -1,0 +1,7 @@
+interface:
+  display_name: "Luantorio Multiblock Modeler"
+  short_description: "Design and validate industrial multiblock models"
+  default_prompt: "Use $luantorio-multiblock-modeler to design and validate a formed industrial machine model."
+
+policy:
+  allow_implicit_invocation: true

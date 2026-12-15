@@ -1,0 +1,6 @@
+__pycache__/
+.modeler/.install.lock
+.modeler/previews/
+/screenshots/
+/tests/modeler_skill/previews/
+/tests/**/model-previews.jpg

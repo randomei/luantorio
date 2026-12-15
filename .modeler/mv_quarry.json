@@ -1,0 +1,3700 @@
+{
+  "asset_prefix": "luantorio_mv_quarry",
+  "atlas_regions": {
+    "combustion": [
+      1,
+      1,
+      14,
+      14
+    ],
+    "copper": [
+      17,
+      1,
+      14,
+      14
+    ],
+    "dark_steel": [
+      33,
+      1,
+      14,
+      14
+    ],
+    "drive_blue": [
+      49,
+      1,
+      14,
+      14
+    ],
+    "electrum": [
+      1,
+      17,
+      14,
+      14
+    ],
+    "hazard": [
+      17,
+      17,
+      14,
+      14
+    ],
+    "indicator_on": [
+      33,
+      17,
+      14,
+      14
+    ],
+    "insulation": [
+      49,
+      17,
+      14,
+      14
+    ],
+    "panel": [
+      1,
+      33,
+      14,
+      14
+    ],
+    "quarry_gold": [
+      17,
+      33,
+      14,
+      14
+    ],
+    "steel": [
+      33,
+      33,
+      14,
+      14
+    ]
+  },
+  "files": {
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_0_2.obj": "9ebb54b4112f78d674e889fc0ff7c7ac56fd35ebbdd3814220b8710eb84afa9d",
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_1_2.obj": "3d4bbcedb0136f34ce70af77dbefcdff0b83997ef85c5ac7290804ef7daee906",
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_m1_0.obj": "6640f605e4c03118e714b0f74a2795bf7b7744f8fd217cec6bbc7fca3ca86760",
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_m1_1.obj": "4f2c83db86573693fb6715e2bcfedf317bc6da8987ba172f5cc75bf694bca0c9",
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_m1_2.obj": "af65888c240999830a3d9d32e538f6830c5f297af7619aecf4bee49e5692684d",
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_0_0.obj": "db7feee6ae9640437bc1ba8b1ccbb07398fc82e6f8599bd0b8cdca8a5c5fa413",
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_1_2.obj": "30422fb09e3dac7ddf483bce68efcbe381fb4184b1fd97a93c0368fc70fe4742",
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_m1_0.obj": "f988292bc42e3799f04f3ed797df29a40a0cbe043b99819f9ccc8744731cbf4f",
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_m1_1.obj": "88200d36e5fb99f54aadcc0d876099cd800054b70e2dfe9f368a9c846e525042",
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_m1_2.obj": "5c114372a1f9eb965072fc5cbb1297d838f134f44859000ac8c11ab5574b4a14",
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_0_0.obj": "4b22f2e6385f23218ca9139ac51fc40e022ca784b86b311bbb4dd613f261edd2",
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_0_1.obj": "5f5ab6d645643cfef586799ca9aa1bdcaaaf7f06bdf609b766087b65bfef9fa2",
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_0_2.obj": "9fdbff1167ffe21994c6a8df1a742443751d20970444b51bac658b1c8b9a777d",
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_1_0.obj": "37ed3a5db65534dd89b29ae2af7f35afa15d3f97bee9a8019c9b4fd407fd344f",
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_1_1.obj": "3121e264a5aa1ccc2db1b3c8f64ea4e4a1e03cc1ebc3687f923d2e52b5943fd1",
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_1_2.obj": "5207326ccc0c534d5033a6d8949e1337834d50b6bd3883b643a117719cda6c92",
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_m1_0.obj": "d9d4ba0a71bf77d57a047ba275614570063d118e0a4eeea7a9d87c68ce8d0ba3",
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_m1_1.obj": "659aaed04bfbf55497e23590b3cab2aba0215e87ea5d2af084487e1df097d214",
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_m1_2.obj": "baa7df20610443aea6f050921044754c286261f9cf7adf289a1d17c5eb1d623e",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_0_0.obj": "05376607d72907ee7fbd711b32c5091d79dbee3e9f56b042bc54756c77cfb8b4",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_0_2.obj": "ebe36ff2f2c621057bab99d38460e3fc85d7b0b091572622c1536a958725f4d7",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_1_2.obj": "5b1532232e7be69b54252b2e9effb1662562e25604a6d638f1c5e1ea41afb819",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_m1_0.obj": "d295c905356b922b4ca8d6e5230665a9bff1f73229e41cfc74b5eec7841c8529",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_m1_1.obj": "f73e0d75ffafa0c0501271fc393778a5d6a57929348d7d53c9b852bfeadcfab6",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_m1_2.obj": "fc39dc2350681118e421ac8ba306ab8d5edba4148879d39e4c1cf8213224c299",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_0_0.obj": "209a78c161e35dabdf3c34c46e06d94dc6620195c121ab899a46e21513d60208",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_0_1.obj": "079fd793704886101aa4831fa0fcb73d47173cf8362b18bcf4fecb76e62a1d55",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_0_2.obj": "80aa1d1ed4b259fc1ed819bde91338ca372f388c9b2e53e2116589dc582d7d48",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_1_0.obj": "64235aa2edef5da042631e901642ac90d19a0a55bb8fc418e531793967d16142",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_1_1.obj": "21d50aabed63a3c480d19f4279336acbc1b4f2777896633ae78848ae1acb6912",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_1_2.obj": "30b658e80e647bb034a441601f6986534153a6d35247c54a668e6e0eb3846f86",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_m1_0.obj": "e39e69fc83081e523695058204243fd4792962f9deaa1aa3053fd604d4bbd841",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_m1_1.obj": "033ca2c42f51d1e26b5a8b725bf6afed4df68e75d5680e0c134f4dde5eeec2c2",
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_m1_2.obj": "fd81ad6883967a524ee3ce8a60f4297f12c393c6a21a98b317822a956c7b1860",
+    "models/luantorio_mv_quarry_quarry_controller_formed.obj": "575b0b10f10044756069ba03568e47041b14cb6b0558b62b5af0f86e23bc31ba",
+    "mv_quarry_geometry.lua": "8fd2f09db43e11d9bb99f96c0b2f2714f7a32aef1d7324df70109f6f13b15526",
+    "textures/luantorio_mv_quarry_atlas.png": "acb5c1bd142f1dfec78518760298f8ddd7d5f735ebc0869191d4bf8ea26a2447",
+    "textures/luantorio_mv_quarry_atlas_active.png": "57504cba7d666f2180950c00684d9df62a5181d2f0aa77f41ee23999140d8ce9",
+    "textures/luantorio_mv_quarry_front.png": "393dddff848f1f83fcb439aac48d456f2e7720202630c955550dfd5f5165a95c"
+  },
+  "format": 1,
+  "machine": "mv_quarry",
+  "meshes": {
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_0_2.obj": {
+      "material_runs": [
+        [
+          "drive_blue",
+          22
+        ],
+        [
+          "insulation",
+          12
+        ],
+        [
+          "dark_steel",
+          36
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "electrum",
+          2
+        ]
+      ],
+      "triangles": 118
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_1_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "quarry_gold",
+          8
+        ],
+        [
+          "drive_blue",
+          22
+        ],
+        [
+          "copper",
+          20
+        ]
+      ],
+      "triangles": 58
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_m1_0.obj": {
+      "material_runs": [
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          16
+        ],
+        [
+          "hazard",
+          12
+        ]
+      ],
+      "triangles": 34
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_m1_1.obj": {
+      "material_runs": [
+        [
+          "steel",
+          4
+        ],
+        [
+          "dark_steel",
+          12
+        ]
+      ],
+      "triangles": 16
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_0_m1_2.obj": {
+      "material_runs": [
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          16
+        ]
+      ],
+      "triangles": 22
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_0_0.obj": {
+      "material_runs": [
+        [
+          "quarry_gold",
+          10
+        ],
+        [
+          "steel",
+          20
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "steel",
+          12
+        ]
+      ],
+      "triangles": 54
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_1_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "quarry_gold",
+          8
+        ],
+        [
+          "drive_blue",
+          22
+        ],
+        [
+          "copper",
+          20
+        ]
+      ],
+      "triangles": 58
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_m1_0.obj": {
+      "material_runs": [
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          16
+        ],
+        [
+          "hazard",
+          12
+        ]
+      ],
+      "triangles": 34
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_m1_1.obj": {
+      "material_runs": [
+        [
+          "steel",
+          4
+        ],
+        [
+          "dark_steel",
+          12
+        ]
+      ],
+      "triangles": 16
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_1_m1_2.obj": {
+      "material_runs": [
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          16
+        ]
+      ],
+      "triangles": 22
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_0_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          10
+        ],
+        [
+          "steel",
+          20
+        ]
+      ],
+      "triangles": 40
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_0_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ]
+      ],
+      "triangles": 10
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_0_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ]
+      ],
+      "triangles": 10
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          12
+        ],
+        [
+          "steel",
+          10
+        ]
+      ],
+      "triangles": 32
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          12
+        ],
+        [
+          "steel",
+          8
+        ]
+      ],
+      "triangles": 30
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_1_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          12
+        ],
+        [
+          "steel",
+          10
+        ],
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          10
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ]
+      ],
+      "triangles": 82
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_m1_0.obj": {
+      "material_runs": [
+        [
+          "steel",
+          12
+        ],
+        [
+          "dark_steel",
+          18
+        ],
+        [
+          "hazard",
+          12
+        ]
+      ],
+      "triangles": 42
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_m1_1.obj": {
+      "material_runs": [
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          14
+        ]
+      ],
+      "triangles": 20
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_2_m1_2.obj": {
+      "material_runs": [
+        [
+          "steel",
+          12
+        ],
+        [
+          "dark_steel",
+          18
+        ]
+      ],
+      "triangles": 30
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_0_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "quarry_gold",
+          12
+        ]
+      ],
+      "triangles": 24
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_0_2.obj": {
+      "material_runs": [
+        [
+          "drive_blue",
+          22
+        ],
+        [
+          "insulation",
+          12
+        ],
+        [
+          "dark_steel",
+          36
+        ]
+      ],
+      "triangles": 70
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_1_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          8
+        ],
+        [
+          "quarry_gold",
+          8
+        ],
+        [
+          "drive_blue",
+          22
+        ],
+        [
+          "copper",
+          20
+        ]
+      ],
+      "triangles": 58
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_m1_0.obj": {
+      "material_runs": [
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          16
+        ],
+        [
+          "hazard",
+          12
+        ]
+      ],
+      "triangles": 34
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_m1_1.obj": {
+      "material_runs": [
+        [
+          "steel",
+          4
+        ],
+        [
+          "dark_steel",
+          12
+        ]
+      ],
+      "triangles": 16
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m1_m1_2.obj": {
+      "material_runs": [
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          16
+        ]
+      ],
+      "triangles": 22
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_0_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          12
+        ]
+      ],
+      "triangles": 22
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_0_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "drive_blue",
+          28
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          6
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          4
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "dark_steel",
+          36
+        ]
+      ],
+      "triangles": 124
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_0_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ]
+      ],
+      "triangles": 10
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          12
+        ],
+        [
+          "steel",
+          10
+        ]
+      ],
+      "triangles": 32
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          12
+        ],
+        [
+          "steel",
+          8
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          4
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "dark_steel",
+          20
+        ]
+      ],
+      "triangles": 64
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_1_2.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          12
+        ],
+        [
+          "steel",
+          10
+        ],
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "quarry_gold",
+          10
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "steel",
+          1
+        ]
+      ],
+      "triangles": 82
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_m1_0.obj": {
+      "material_runs": [
+        [
+          "steel",
+          12
+        ],
+        [
+          "dark_steel",
+          18
+        ],
+        [
+          "hazard",
+          12
+        ]
+      ],
+      "triangles": 42
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_m1_1.obj": {
+      "material_runs": [
+        [
+          "steel",
+          6
+        ],
+        [
+          "dark_steel",
+          14
+        ]
+      ],
+      "triangles": 20
+    },
+    "models/luantorio_mv_quarry_mv_quarry_formed_m2_m1_2.obj": {
+      "material_runs": [
+        [
+          "steel",
+          12
+        ],
+        [
+          "dark_steel",
+          18
+        ]
+      ],
+      "triangles": 30
+    },
+    "models/luantorio_mv_quarry_quarry_controller_formed.obj": {
+      "material_runs": [
+        [
+          "drive_blue",
+          28
+        ],
+        [
+          "panel",
+          2
+        ],
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "combustion",
+          2
+        ],
+        [
+          "dark_steel",
+          10
+        ],
+        [
+          "indicator_on",
+          12
+        ]
+      ],
+      "triangles": 64
+    }
+  },
+  "parts": [
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.47,
+          -0.3,
+          -0.375,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.385,
+          -0.3,
+          -0.46,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.44,
+          0.32,
+          -0.46,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.3,
+          -0.48,
+          -0.38,
+          0.1,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m2_m1_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m2_m1_0.obj",
+      "offset": [
+        -2,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.47,
+          -0.3,
+          -0.46,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.44,
+          0.32,
+          -0.46,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.3,
+          -0.48,
+          -0.38,
+          0.1,
+          -0.25,
+          0.5
+        ],
+        [
+          -0.3,
+          -0.14,
+          -0.47,
+          0.1,
+          0.06,
+          -0.44
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.375,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.3,
+          -0.46,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.46,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.26,
+          -0.48,
+          -0.38,
+          0.14,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m1_m1_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m1_m1_0.obj",
+      "offset": [
+        -1,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.46,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.46,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.26,
+          -0.48,
+          -0.38,
+          0.14,
+          -0.25,
+          0.5
+        ],
+        [
+          -0.26,
+          -0.14,
+          -0.47,
+          0.14,
+          0.06,
+          -0.44
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.375,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.3,
+          -0.46,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.46,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.2,
+          -0.48,
+          -0.38,
+          0.2,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_0_m1_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_0_m1_0.obj",
+      "offset": [
+        0,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.46,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.46,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.2,
+          -0.48,
+          -0.38,
+          0.2,
+          -0.25,
+          0.5
+        ],
+        [
+          -0.2,
+          -0.14,
+          -0.47,
+          0.2,
+          0.06,
+          -0.44
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.375,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.3,
+          -0.46,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.46,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.14,
+          -0.48,
+          -0.38,
+          0.26,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_1_m1_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_1_m1_0.obj",
+      "offset": [
+        1,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.46,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.46,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.14,
+          -0.48,
+          -0.38,
+          0.26,
+          -0.25,
+          0.5
+        ],
+        [
+          -0.14,
+          -0.14,
+          -0.47,
+          0.26,
+          0.06,
+          -0.44
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.375,
+          0.47,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.3,
+          -0.46,
+          0.385,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.46,
+          0.44,
+          0.5,
+          0.5
+        ],
+        [
+          -0.1,
+          -0.48,
+          -0.38,
+          0.3,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_2_m1_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_2_m1_0.obj",
+      "offset": [
+        2,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.46,
+          0.47,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.46,
+          0.44,
+          0.5,
+          0.5
+        ],
+        [
+          -0.1,
+          -0.48,
+          -0.38,
+          0.3,
+          -0.25,
+          0.5
+        ],
+        [
+          -0.1,
+          -0.14,
+          -0.47,
+          0.3,
+          0.06,
+          -0.44
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.47,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.385,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.44,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.3,
+          -0.48,
+          -0.5,
+          0.1,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m2_m1_1",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m2_m1_1.obj",
+      "offset": [
+        -2,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.47,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.44,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.3,
+          -0.48,
+          -0.5,
+          0.1,
+          -0.25,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.26,
+          -0.48,
+          -0.5,
+          0.14,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m1_m1_1",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m1_m1_1.obj",
+      "offset": [
+        -1,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.26,
+          -0.48,
+          -0.5,
+          0.14,
+          -0.25,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.2,
+          -0.48,
+          -0.5,
+          0.2,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_0_m1_1",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_0_m1_1.obj",
+      "offset": [
+        0,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.2,
+          -0.48,
+          -0.5,
+          0.2,
+          -0.25,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.14,
+          -0.48,
+          -0.5,
+          0.26,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_1_m1_1",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_1_m1_1.obj",
+      "offset": [
+        1,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.14,
+          -0.48,
+          -0.5,
+          0.26,
+          -0.25,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.47,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.385,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.44,
+          0.5,
+          0.5
+        ],
+        [
+          -0.1,
+          -0.48,
+          -0.5,
+          0.3,
+          -0.25,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_2_m1_1",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_2_m1_1.obj",
+      "offset": [
+        2,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.47,
+          0.39,
+          0.5
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.44,
+          0.5,
+          0.5
+        ],
+        [
+          -0.1,
+          -0.48,
+          -0.5,
+          0.3,
+          -0.25,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.47,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.375
+        ],
+        [
+          -0.385,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.46
+        ],
+        [
+          -0.44,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.3,
+          -0.48,
+          -0.5,
+          0.1,
+          -0.25,
+          0.39
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m2_m1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m2_m1_2.obj",
+      "offset": [
+        -2,
+        -1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.47,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.46
+        ],
+        [
+          -0.44,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.3,
+          -0.48,
+          -0.5,
+          0.1,
+          -0.25,
+          0.39
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.375
+        ],
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.46
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.26,
+          -0.48,
+          -0.5,
+          0.14,
+          -0.25,
+          0.39
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m1_m1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m1_m1_2.obj",
+      "offset": [
+        -1,
+        -1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.46
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.26,
+          -0.48,
+          -0.5,
+          0.14,
+          -0.25,
+          0.39
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.375
+        ],
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.46
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.2,
+          -0.48,
+          -0.5,
+          0.2,
+          -0.25,
+          0.39
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_0_m1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_0_m1_2.obj",
+      "offset": [
+        0,
+        -1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.46
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.2,
+          -0.48,
+          -0.5,
+          0.2,
+          -0.25,
+          0.39
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.375
+        ],
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.46
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.14,
+          -0.48,
+          -0.5,
+          0.26,
+          -0.25,
+          0.39
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_1_m1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_1_m1_2.obj",
+      "offset": [
+        1,
+        -1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.5,
+          0.39,
+          0.46
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.5,
+          0.5,
+          0.44
+        ],
+        [
+          -0.14,
+          -0.48,
+          -0.5,
+          0.26,
+          -0.25,
+          0.39
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.47,
+          0.39,
+          0.375
+        ],
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.385,
+          0.39,
+          0.46
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.44,
+          0.5,
+          0.44
+        ],
+        [
+          -0.1,
+          -0.48,
+          -0.5,
+          0.3,
+          -0.25,
+          0.39
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_2_m1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_2_m1_2.obj",
+      "offset": [
+        2,
+        -1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.3,
+          -0.5,
+          0.47,
+          0.39,
+          0.46
+        ],
+        [
+          -0.5,
+          0.32,
+          -0.5,
+          0.44,
+          0.5,
+          0.44
+        ],
+        [
+          -0.1,
+          -0.48,
+          -0.5,
+          0.3,
+          -0.25,
+          0.39
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.3,
+          -0.5,
+          -0.31,
+          0.14,
+          0.5,
+          0.18
+        ],
+        [
+          0.0,
+          0.23,
+          -0.495,
+          0.32,
+          0.39,
+          -0.18
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m2_0_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m2_0_0.obj",
+      "offset": [
+        -2,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.3,
+          -0.5,
+          -0.31,
+          0.14,
+          0.5,
+          0.18
+        ],
+        [
+          0.0,
+          0.23,
+          -0.495,
+          0.32,
+          0.39,
+          -0.18
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.47,
+          -0.49,
+          -0.34,
+          0.44,
+          0.2,
+          0.32
+        ],
+        [
+          -0.36,
+          0.23,
+          -0.495,
+          -0.04,
+          0.39,
+          -0.18
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m1_0_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m1_0_0.obj",
+      "offset": [
+        -1,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.47,
+          -0.49,
+          -0.34,
+          0.44,
+          0.2,
+          0.32
+        ],
+        [
+          -0.36,
+          0.23,
+          -0.495,
+          -0.04,
+          0.39,
+          -0.18
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "active_node": "luantorio:quarry_controller_active",
+      "active_texture": "textures/luantorio_mv_quarry_atlas_active.png",
+      "base_node": "luantorio:quarry_controller",
+      "collision": [
+        [
+          -0.47,
+          -0.49,
+          -0.337,
+          0.47,
+          0.42,
+          0.197
+        ],
+        [
+          -0.407,
+          -0.49,
+          -0.4,
+          0.407,
+          0.42,
+          0.26
+        ],
+        [
+          -0.34,
+          -0.03,
+          -0.462,
+          0.29,
+          0.26,
+          -0.38
+        ],
+        [
+          -0.32,
+          -0.34,
+          -0.451,
+          0.31,
+          -0.17,
+          -0.38
+        ]
+      ],
+      "formed_node": "luantorio:quarry_controller_formed",
+      "mesh": "models/luantorio_mv_quarry_quarry_controller_formed.obj",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.47,
+          -0.49,
+          -0.4,
+          0.47,
+          0.42,
+          0.26
+        ],
+        [
+          -0.34,
+          -0.03,
+          -0.462,
+          0.29,
+          0.26,
+          -0.38
+        ],
+        [
+          -0.32,
+          -0.34,
+          -0.451,
+          0.31,
+          -0.17,
+          -0.38
+        ],
+        [
+          0.3,
+          0.07,
+          -0.467,
+          0.42,
+          0.19,
+          -0.447
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          0.24,
+          -0.413,
+          -0.29,
+          0.5,
+          -0.08,
+          0.29
+        ],
+        [
+          -0.44,
+          -0.49,
+          -0.33,
+          0.46,
+          0.21,
+          0.33
+        ],
+        [
+          -0.19,
+          0.2,
+          -0.3,
+          0.4,
+          0.32,
+          0.27
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_1_0_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_1_0_0.obj",
+      "offset": [
+        1,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.44,
+          -0.49,
+          -0.33,
+          0.5,
+          0.32,
+          0.33
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:item_output_port",
+      "collision": [
+        [
+          -0.14,
+          -0.5,
+          -0.31,
+          0.3,
+          0.5,
+          0.18
+        ],
+        [
+          -0.5,
+          -0.413,
+          -0.29,
+          0.5,
+          -0.08,
+          0.29
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_2_0_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_2_0_0.obj",
+      "offset": [
+        2,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.31,
+          0.5,
+          0.5,
+          0.31
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.3,
+          -0.5,
+          -0.31,
+          0.14,
+          0.5,
+          0.18
+        ],
+        [
+          -0.39,
+          -0.41,
+          -0.305,
+          0.43,
+          0.36,
+          0.345
+        ],
+        [
+          -0.325,
+          -0.41,
+          -0.37,
+          0.365,
+          0.36,
+          0.41
+        ],
+        [
+          -0.12,
+          0.06,
+          -0.3,
+          0.38,
+          0.5,
+          0.34
+        ],
+        [
+          -0.16,
+          0.02,
+          -0.28,
+          0.42,
+          0.5,
+          -0.21
+        ],
+        [
+          -0.16,
+          0.02,
+          0.27,
+          0.42,
+          0.5,
+          0.34
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m2_0_1",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m2_0_1.obj",
+      "offset": [
+        -2,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.3,
+          -0.5,
+          -0.31,
+          0.14,
+          0.5,
+          0.18
+        ],
+        [
+          -0.39,
+          -0.41,
+          -0.37,
+          0.43,
+          0.36,
+          0.41
+        ],
+        [
+          -0.111481457,
+          0.0685185434,
+          -0.3,
+          0.371481457,
+          0.5,
+          0.34
+        ],
+        [
+          -0.15011849,
+          0.0298815104,
+          -0.28,
+          0.41011849,
+          0.5,
+          -0.21
+        ],
+        [
+          -0.15011849,
+          0.0298815104,
+          0.27,
+          0.41011849,
+          0.5,
+          0.34
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.14,
+          -0.5,
+          -0.31,
+          0.3,
+          0.5,
+          0.18
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_2_0_1",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_2_0_1.obj",
+      "offset": [
+        2,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.14,
+          -0.5,
+          -0.31,
+          0.3,
+          0.5,
+          0.18
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.3,
+          -0.5,
+          -0.29,
+          0.14,
+          0.5,
+          0.2
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m2_0_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m2_0_2.obj",
+      "offset": [
+        -2,
+        0,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.3,
+          -0.5,
+          -0.29,
+          0.14,
+          0.5,
+          0.2
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.37,
+          -0.49,
+          -0.225,
+          0.37,
+          0.5,
+          0.345
+        ],
+        [
+          -0.315,
+          -0.49,
+          -0.28,
+          0.315,
+          0.5,
+          0.4
+        ],
+        [
+          -0.205,
+          0.22,
+          0.357,
+          0.205,
+          0.48,
+          0.417
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m1_0_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m1_0_2.obj",
+      "offset": [
+        -1,
+        0,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.37,
+          -0.49,
+          -0.28,
+          0.37,
+          0.5,
+          0.4
+        ],
+        [
+          -0.205,
+          0.22,
+          0.357,
+          0.205,
+          0.48,
+          0.417
+        ],
+        [
+          -0.1804,
+          0.27135,
+          0.328,
+          0.1804,
+          0.29865,
+          0.3806
+        ],
+        [
+          -0.1804,
+          0.33635,
+          0.328,
+          0.1804,
+          0.36365,
+          0.3806
+        ],
+        [
+          -0.1804,
+          0.40135,
+          0.328,
+          0.1804,
+          0.42865,
+          0.3806
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:energy_port_mv",
+      "collision": [
+        [
+          -0.37,
+          -0.49,
+          -0.225,
+          0.37,
+          0.5,
+          0.345
+        ],
+        [
+          -0.315,
+          -0.49,
+          -0.28,
+          0.315,
+          0.5,
+          0.4
+        ],
+        [
+          -0.205,
+          0.22,
+          0.357,
+          0.205,
+          0.48,
+          0.417
+        ],
+        [
+          -0.17,
+          -0.17,
+          0.342,
+          0.17,
+          0.17,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_0_0_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_0_0_2.obj",
+      "offset": [
+        0,
+        0,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.37,
+          -0.49,
+          -0.28,
+          0.37,
+          0.5,
+          0.4
+        ],
+        [
+          -0.205,
+          0.22,
+          0.357,
+          0.205,
+          0.48,
+          0.417
+        ],
+        [
+          -0.1804,
+          0.27135,
+          0.328,
+          0.1804,
+          0.29865,
+          0.3806
+        ],
+        [
+          -0.1804,
+          0.33635,
+          0.328,
+          0.1804,
+          0.36365,
+          0.3806
+        ],
+        [
+          -0.1804,
+          0.40135,
+          0.328,
+          0.1804,
+          0.42865,
+          0.3806
+        ],
+        [
+          -0.16420739,
+          -0.16420739,
+          0.342,
+          0.16420739,
+          0.16420739,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.37,
+          -0.49,
+          -0.225,
+          0.37,
+          0.5,
+          0.345
+        ],
+        [
+          -0.315,
+          -0.49,
+          -0.28,
+          0.315,
+          0.5,
+          0.4
+        ],
+        [
+          -0.205,
+          0.22,
+          0.357,
+          0.205,
+          0.48,
+          0.417
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_1_0_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m1_0_2.obj",
+      "offset": [
+        1,
+        0,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.37,
+          -0.49,
+          -0.28,
+          0.37,
+          0.5,
+          0.4
+        ],
+        [
+          -0.205,
+          0.22,
+          0.357,
+          0.205,
+          0.48,
+          0.417
+        ],
+        [
+          -0.1804,
+          0.27135,
+          0.328,
+          0.1804,
+          0.29865,
+          0.3806
+        ],
+        [
+          -0.1804,
+          0.33635,
+          0.328,
+          0.1804,
+          0.36365,
+          0.3806
+        ],
+        [
+          -0.1804,
+          0.40135,
+          0.328,
+          0.1804,
+          0.42865,
+          0.3806
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.14,
+          -0.5,
+          -0.29,
+          0.3,
+          0.5,
+          0.2
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_2_0_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_2_0_2.obj",
+      "offset": [
+        2,
+        0,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.14,
+          -0.5,
+          -0.29,
+          0.3,
+          0.5,
+          0.2
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.3,
+          -0.5,
+          -0.31,
+          0.14,
+          0.23,
+          0.18
+        ],
+        [
+          -0.32,
+          -0.49,
+          -0.34,
+          0.16,
+          -0.34,
+          0.21
+        ],
+        [
+          -0.36,
+          0.13,
+          -0.42,
+          0.2,
+          0.37,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m2_1_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m2_1_0.obj",
+      "offset": [
+        -2,
+        1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.3,
+          -0.5,
+          -0.31,
+          0.14,
+          0.23,
+          0.18
+        ],
+        [
+          -0.32,
+          -0.49,
+          -0.34,
+          0.16,
+          -0.34,
+          0.21
+        ],
+        [
+          -0.36,
+          0.13,
+          -0.42,
+          0.2,
+          0.37,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.14,
+          -0.5,
+          -0.31,
+          0.3,
+          0.23,
+          0.18
+        ],
+        [
+          -0.16,
+          -0.49,
+          -0.34,
+          0.32,
+          -0.34,
+          0.21
+        ],
+        [
+          -0.2,
+          0.13,
+          -0.42,
+          0.36,
+          0.37,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_2_1_0",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_2_1_0.obj",
+      "offset": [
+        2,
+        1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.14,
+          -0.5,
+          -0.31,
+          0.3,
+          0.23,
+          0.18
+        ],
+        [
+          -0.16,
+          -0.49,
+          -0.34,
+          0.32,
+          -0.34,
+          0.21
+        ],
+        [
+          -0.2,
+          0.13,
+          -0.42,
+          0.36,
+          0.37,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.3,
+          -0.5,
+          -0.31,
+          0.14,
+          0.23,
+          0.18
+        ],
+        [
+          -0.32,
+          -0.49,
+          -0.34,
+          0.16,
+          -0.34,
+          0.21
+        ],
+        [
+          -0.36,
+          0.13,
+          -0.5,
+          0.2,
+          0.37,
+          0.5
+        ],
+        [
+          -0.12,
+          -0.5,
+          -0.3,
+          0.38,
+          -0.44,
+          0.34
+        ],
+        [
+          -0.16,
+          -0.5,
+          -0.28,
+          0.42,
+          -0.4,
+          -0.21
+        ],
+        [
+          -0.16,
+          -0.5,
+          0.27,
+          0.42,
+          -0.4,
+          0.34
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m2_1_1",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m2_1_1.obj",
+      "offset": [
+        -2,
+        1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.3,
+          -0.5,
+          -0.31,
+          0.14,
+          0.23,
+          0.18
+        ],
+        [
+          -0.32,
+          -0.49,
+          -0.34,
+          0.16,
+          -0.34,
+          0.21
+        ],
+        [
+          -0.36,
+          0.13,
+          -0.5,
+          0.2,
+          0.37,
+          0.5
+        ],
+        [
+          -0.0238732597,
+          -0.5,
+          -0.3,
+          0.28387326,
+          -0.448518543,
+          0.34
+        ],
+        [
+          -0.0837564196,
+          -0.5,
+          -0.28,
+          0.34375642,
+          -0.40988151,
+          -0.21
+        ],
+        [
+          -0.0837564196,
+          -0.5,
+          0.27,
+          0.34375642,
+          -0.40988151,
+          0.34
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.14,
+          -0.5,
+          -0.31,
+          0.3,
+          0.23,
+          0.18
+        ],
+        [
+          -0.16,
+          -0.49,
+          -0.34,
+          0.32,
+          -0.34,
+          0.21
+        ],
+        [
+          -0.2,
+          0.13,
+          -0.5,
+          0.36,
+          0.37,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_2_1_1",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_2_1_1.obj",
+      "offset": [
+        2,
+        1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.14,
+          -0.5,
+          -0.31,
+          0.3,
+          0.23,
+          0.18
+        ],
+        [
+          -0.16,
+          -0.49,
+          -0.34,
+          0.32,
+          -0.34,
+          0.21
+        ],
+        [
+          -0.2,
+          0.13,
+          -0.5,
+          0.36,
+          0.37,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.3,
+          -0.5,
+          -0.29,
+          0.14,
+          0.23,
+          0.2
+        ],
+        [
+          -0.32,
+          -0.49,
+          -0.32,
+          0.16,
+          -0.34,
+          0.23
+        ],
+        [
+          -0.36,
+          0.13,
+          -0.5,
+          0.2,
+          0.37,
+          0.39
+        ],
+        [
+          -0.34,
+          -0.27,
+          -0.36,
+          0.5,
+          0.26,
+          0.31
+        ],
+        [
+          -0.36,
+          0.15,
+          -0.28,
+          0.5,
+          0.36,
+          0.37
+        ],
+        [
+          0.45,
+          0.105,
+          -0.205,
+          0.5,
+          0.375,
+          0.065
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m2_1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m2_1_2.obj",
+      "offset": [
+        -2,
+        1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.3,
+          -0.5,
+          -0.29,
+          0.14,
+          0.23,
+          0.2
+        ],
+        [
+          -0.32,
+          -0.49,
+          -0.32,
+          0.16,
+          -0.34,
+          0.23
+        ],
+        [
+          -0.36,
+          0.13,
+          -0.5,
+          0.2,
+          0.37,
+          0.39
+        ],
+        [
+          -0.34,
+          -0.27,
+          -0.36,
+          0.5,
+          0.26,
+          0.31
+        ],
+        [
+          -0.36,
+          0.15,
+          -0.28,
+          0.5,
+          0.36,
+          0.37
+        ],
+        [
+          0.45,
+          0.11160737,
+          -0.205,
+          0.5,
+          0.36839263,
+          0.065
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.27,
+          -0.36,
+          0.5,
+          0.26,
+          0.31
+        ],
+        [
+          -0.5,
+          0.15,
+          -0.28,
+          0.5,
+          0.36,
+          0.37
+        ],
+        [
+          -0.37,
+          -0.5,
+          -0.225,
+          0.37,
+          -0.36,
+          0.345
+        ],
+        [
+          -0.315,
+          -0.5,
+          -0.28,
+          0.315,
+          -0.36,
+          0.4
+        ],
+        [
+          -0.5,
+          0.105,
+          -0.205,
+          0.5,
+          0.375,
+          0.065
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_m1_1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_m1_1_2.obj",
+      "offset": [
+        -1,
+        1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.27,
+          -0.36,
+          0.5,
+          0.26,
+          0.31
+        ],
+        [
+          -0.5,
+          0.15,
+          -0.28,
+          0.5,
+          0.36,
+          0.37
+        ],
+        [
+          -0.37,
+          -0.5,
+          -0.28,
+          0.37,
+          -0.36,
+          0.4
+        ],
+        [
+          -0.5,
+          0.11160737,
+          -0.205,
+          0.5,
+          0.36839263,
+          0.065
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.27,
+          -0.36,
+          0.5,
+          0.26,
+          0.31
+        ],
+        [
+          -0.5,
+          0.15,
+          -0.28,
+          0.5,
+          0.36,
+          0.37
+        ],
+        [
+          -0.37,
+          -0.5,
+          -0.225,
+          0.37,
+          -0.36,
+          0.345
+        ],
+        [
+          -0.315,
+          -0.5,
+          -0.28,
+          0.315,
+          -0.36,
+          0.4
+        ],
+        [
+          -0.5,
+          0.105,
+          -0.205,
+          0.5,
+          0.375,
+          0.065
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_0_1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_0_1_2.obj",
+      "offset": [
+        0,
+        1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.27,
+          -0.36,
+          0.5,
+          0.26,
+          0.31
+        ],
+        [
+          -0.5,
+          0.15,
+          -0.28,
+          0.5,
+          0.36,
+          0.37
+        ],
+        [
+          -0.37,
+          -0.5,
+          -0.28,
+          0.37,
+          -0.36,
+          0.4
+        ],
+        [
+          -0.5,
+          0.11160737,
+          -0.205,
+          0.5,
+          0.36839263,
+          0.065
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.27,
+          -0.36,
+          0.5,
+          0.26,
+          0.31
+        ],
+        [
+          -0.5,
+          0.15,
+          -0.28,
+          0.5,
+          0.36,
+          0.37
+        ],
+        [
+          -0.37,
+          -0.5,
+          -0.225,
+          0.37,
+          -0.36,
+          0.345
+        ],
+        [
+          -0.315,
+          -0.5,
+          -0.28,
+          0.315,
+          -0.36,
+          0.4
+        ],
+        [
+          -0.5,
+          0.105,
+          -0.205,
+          0.5,
+          0.375,
+          0.065
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_1_1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_1_1_2.obj",
+      "offset": [
+        1,
+        1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.27,
+          -0.36,
+          0.5,
+          0.26,
+          0.31
+        ],
+        [
+          -0.5,
+          0.15,
+          -0.28,
+          0.5,
+          0.36,
+          0.37
+        ],
+        [
+          -0.37,
+          -0.5,
+          -0.28,
+          0.37,
+          -0.36,
+          0.4
+        ],
+        [
+          -0.5,
+          0.11160737,
+          -0.205,
+          0.5,
+          0.36839263,
+          0.065
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    },
+    {
+      "base_node": "luantorio:reinforced_casing",
+      "collision": [
+        [
+          -0.14,
+          -0.5,
+          -0.29,
+          0.3,
+          0.23,
+          0.2
+        ],
+        [
+          -0.16,
+          -0.49,
+          -0.32,
+          0.32,
+          -0.34,
+          0.23
+        ],
+        [
+          -0.2,
+          0.13,
+          -0.5,
+          0.36,
+          0.37,
+          0.39
+        ],
+        [
+          -0.5,
+          -0.27,
+          -0.36,
+          0.34,
+          0.26,
+          0.31
+        ],
+        [
+          -0.5,
+          0.15,
+          -0.28,
+          0.36,
+          0.36,
+          0.37
+        ],
+        [
+          -0.5,
+          0.105,
+          -0.205,
+          -0.45,
+          0.375,
+          0.065
+        ]
+      ],
+      "formed_node": "luantorio:mv_quarry_formed_2_1_2",
+      "mesh": "models/luantorio_mv_quarry_mv_quarry_formed_2_1_2.obj",
+      "offset": [
+        2,
+        1,
+        2
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.14,
+          -0.5,
+          -0.29,
+          0.3,
+          0.23,
+          0.2
+        ],
+        [
+          -0.16,
+          -0.49,
+          -0.32,
+          0.32,
+          -0.34,
+          0.23
+        ],
+        [
+          -0.2,
+          0.13,
+          -0.5,
+          0.36,
+          0.37,
+          0.39
+        ],
+        [
+          -0.5,
+          -0.27,
+          -0.36,
+          0.34,
+          0.26,
+          0.31
+        ],
+        [
+          -0.5,
+          0.15,
+          -0.28,
+          0.36,
+          0.36,
+          0.37
+        ],
+        [
+          -0.5,
+          0.11160737,
+          -0.205,
+          -0.45,
+          0.36839263,
+          0.065
+        ]
+      ],
+      "texture": "textures/luantorio_mv_quarry_atlas.png"
+    }
+  ],
+  "statistics": {
+    "active_controller_variants": 1,
+    "atlas_size": [
+      64,
+      64
+    ],
+    "avg_triangles_per_cell": 42.0,
+    "checked_cells": 45,
+    "collision_boxes": 131,
+    "construction_materials": {
+      "luantorio:energy_port_mv": 1,
+      "luantorio:industrial_casing": 15,
+      "luantorio:item_output_port": 1,
+      "luantorio:quarry_controller": 1,
+      "luantorio:reinforced_casing": 18
+    },
+    "errors": [],
+    "formed_mappings": 36,
+    "ignored_cells": 0,
+    "machine": "mv_quarry",
+    "materials": 11,
+    "max_triangles_per_cell": 124,
+    "mesh_files": 35,
+    "physical_cells": 36,
+    "required_air_cells": 9,
+    "selection_boxes": 123,
+    "texture_file_bytes": 5609,
+    "textures": 3,
+    "triangles": 1512,
+    "valid": true,
+    "validation": "static",
+    "warnings": []
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "asset_sha256": {
+    "coal_plant_geometry.lua": "39d7b323ca88340cbb85c9d5ade7a2fd759b439854fd78dc6b4397803fe6027b",
+    "models/luantorio_coal_plant_boiler_back_left.obj": "229dbe64ec2a39b1c12740f1b3e5d56c9cef7b09273c14e025b9378f633ba172",
+    "models/luantorio_coal_plant_boiler_back_right.obj": "a94da49ae71bfc59ca52a68e1fa4c40df2d00b9ba6dd260e0339a72779ffcfa8",
+    "models/luantorio_coal_plant_boiler_front_left.obj": "7c6c4ede77c730823ef9f91ee25e17f1f57e15e1fb9fcd4219cba09971127496",
+    "models/luantorio_coal_plant_boiler_front_right.obj": "4c58010a68c4ae8167e64057192c0d7010d7da9a3e70221808ed822c9e66e539",
+    "models/luantorio_coal_plant_chimney.obj": "8c95332ef2bb80e3671aa2c720ac03ecdb154fad20ce74edd45ec2b31a94bac8",
+    "models/luantorio_coal_plant_coal_connector.obj": "7e80ea91c14eafd9233c3a1bd5da9dd93dc207ffbde791ef27a88c4fac3359c3",
+    "models/luantorio_coal_plant_combustion_left.obj": "3377c83db7544d6de2b31cc3b9c6cbcfa623237d2757733b4682b1315e0668e1",
+    "models/luantorio_coal_plant_combustion_right.obj": "3722a8b312bea3865a94cc55cec158047fe8dc57248c8453a9b12dd94b05f071",
+    "models/luantorio_coal_plant_controller_formed.obj": "f88debc8a0c68f18342bfcebfe864beff6fbc69d2157d3091234c053904100cb",
+    "models/luantorio_coal_plant_feedwater.obj": "224681b1483eb18d9eaddf9a905e57f178ee153ba47cf39b096e471634e2d428",
+    "models/luantorio_coal_plant_foundation_back.obj": "5a4b8f9a4aafa88d287144fedfc25c3639a7b52ce5a9848ec09f3ebadf2caf25",
+    "models/luantorio_coal_plant_foundation_center.obj": "ac4e7191df3e2e82cbd179e55308dfa64c940e5dabc4b55e9a7b653d2c21c80d",
+    "models/luantorio_coal_plant_foundation_front.obj": "f73000d0ae45b27f645f94991ba058cc8694234f273324cbb37920fb44b138c0",
+    "models/luantorio_coal_plant_foundation_left.obj": "b5fb2e88e9f83810a5271f8e8939c59e52e38dff3cc7f3b88aaad6292f1453f3",
+    "models/luantorio_coal_plant_foundation_left_back.obj": "46ae3f257223fef4a72d6d5a9a0d28a1abbc0324ce6521fbffb802bf79d80720",
+    "models/luantorio_coal_plant_foundation_left_front.obj": "7e28ff51bdf8de3bdda231adee2d26a0fa7bb1c8239ed9a6f551d5667611ca59",
+    "models/luantorio_coal_plant_foundation_right.obj": "b8584a7ef56603a2eab1a245406f2e04c2238d9ac00c2b950a051391e60ce1f3",
+    "models/luantorio_coal_plant_foundation_right_back.obj": "f50882235e2fcaccd187e352b487e2f64c8ce882411515a0a70d1c8414bc12f5",
+    "models/luantorio_coal_plant_foundation_right_front.obj": "2877c19d5a0c040de3538dec78bb21656afef9cb0e568a010fb2cbc1eab3bb97",
+    "models/luantorio_coal_plant_generator.obj": "454b2d488ab099e349e4169d1805ef2f7110b401c73711a38c3674966d61f1fd",
+    "models/luantorio_coal_plant_mv_connector.obj": "4c61529176049f34f18930ddde8f675e3bc65bf4a377a0149927eb1494914a83",
+    "models/luantorio_coal_plant_turbine.obj": "8d9ef87c80fa96eacbec9dab45ec68242b3025c18dbc20b632d5613b20cd4061",
+    "models/luantorio_coal_plant_turbine_manifold.obj": "b3d170548727866178c60806a3524509a83006e66741767d19bc90a815156ab6",
+    "models/luantorio_coal_plant_water_connector.obj": "421ac7c2be50bf8ebed5c66edcad8c0f6b5d87c080b122362cb69b612edc1c85",
+    "sounds/luantorio_coal_plant_turbine.ogg": "a5758b5aa9593d6841a20e407ee66f9d80d27d1da5022bf4f75f7a7ccc3c9b04",
+    "textures/luantorio_coal_plant_atlas.png": "7bbc7f49ea60e3d425b1e0f3589768913cb550c4aba3e87ad84aa9957ee6314f",
+    "textures/luantorio_coal_plant_atlas_active.png": "7920c43856ec448f29994a59e7a93d9c37517a0a28cc6601605f239e1e831c67",
+    "textures/luantorio_coal_plant_front.png": "6bf95bfd435d241eda35b58ae229dc9f58f2256389bbcac69e2a060e2f20f959"
+  },
+  "format": 1,
+  "png": {
+    "textures/luantorio_coal_plant_atlas.png": {
+      "rgba_sha256": "803e596cf0b5dc9501625cf94d95c683000b884494aef12e93c1353fb18392d6",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "textures/luantorio_coal_plant_atlas_active.png": {
+      "rgba_sha256": "e3ae17cee0fbe668a0a0e21b87b88b4665a7556b213c19d756ebf99451fc0d69",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "textures/luantorio_coal_plant_front.png": {
+      "rgba_sha256": "437ffac13fd25bfdbce2141738898c8f5aa619e1b32e0931c7a19ac3f1a9463c",
+      "size": [
+        32,
+        32
+      ]
+    }
+  },
+  "triangle_count": {
+    "models/luantorio_coal_plant_boiler_back_left.obj": 71,
+    "models/luantorio_coal_plant_boiler_back_right.obj": 137,
+    "models/luantorio_coal_plant_boiler_front_left.obj": 65,
+    "models/luantorio_coal_plant_boiler_front_right.obj": 71,
+    "models/luantorio_coal_plant_chimney.obj": 184,
+    "models/luantorio_coal_plant_coal_connector.obj": 111,
+    "models/luantorio_coal_plant_combustion_left.obj": 107,
+    "models/luantorio_coal_plant_combustion_right.obj": 117,
+    "models/luantorio_coal_plant_controller_formed.obj": 87,
+    "models/luantorio_coal_plant_feedwater.obj": 88,
+    "models/luantorio_coal_plant_foundation_back.obj": 60,
+    "models/luantorio_coal_plant_foundation_center.obj": 48,
+    "models/luantorio_coal_plant_foundation_front.obj": 60,
+    "models/luantorio_coal_plant_foundation_left.obj": 60,
+    "models/luantorio_coal_plant_foundation_left_back.obj": 72,
+    "models/luantorio_coal_plant_foundation_left_front.obj": 72,
+    "models/luantorio_coal_plant_foundation_right.obj": 60,
+    "models/luantorio_coal_plant_foundation_right_back.obj": 72,
+    "models/luantorio_coal_plant_foundation_right_front.obj": 72,
+    "models/luantorio_coal_plant_generator.obj": 178,
+    "models/luantorio_coal_plant_mv_connector.obj": 160,
+    "models/luantorio_coal_plant_turbine.obj": 246,
+    "models/luantorio_coal_plant_turbine_manifold.obj": 132,
+    "models/luantorio_coal_plant_water_connector.obj": 130
+  }
+}

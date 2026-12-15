@@ -1,0 +1,3 @@
+luantorio_maploading_max_blocks (Industrial transient mapblock limit) int 64 1 1024
+luantorio_maploading_acquisitions_per_cycle (Industrial mapblock operations per cycle) int 4 1 32
+luantorio_maploading_retry_interval (Industrial mapblock retry interval in seconds) float 5 1 120

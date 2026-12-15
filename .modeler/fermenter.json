@@ -1,0 +1,1750 @@
+{
+  "asset_prefix": "luantorio_fermenter",
+  "atlas_regions": {
+    "black": [
+      1,
+      1,
+      14,
+      14
+    ],
+    "brass": [
+      17,
+      1,
+      14,
+      14
+    ],
+    "copper": [
+      33,
+      1,
+      14,
+      14
+    ],
+    "dark_steel": [
+      49,
+      1,
+      14,
+      14
+    ],
+    "indicator_on": [
+      1,
+      17,
+      14,
+      14
+    ],
+    "insulation": [
+      17,
+      17,
+      14,
+      14
+    ],
+    "iron": [
+      33,
+      17,
+      14,
+      14
+    ],
+    "panel": [
+      49,
+      17,
+      14,
+      14
+    ],
+    "residue": [
+      1,
+      33,
+      14,
+      14
+    ],
+    "steel": [
+      17,
+      33,
+      14,
+      14
+    ],
+    "vessel": [
+      33,
+      33,
+      14,
+      14
+    ],
+    "water_line": [
+      49,
+      33,
+      14,
+      14
+    ]
+  },
+  "files": {
+    "fermenter_geometry.lua": "0e5891c7f4a7945cd5ff4fc8457744fd63b63927ed63ce9983e3c7a2e89ac165",
+    "models/luantorio_fermenter_fermenter_controller_formed.obj": "239ff6269587978f8dd6131446c97f5e4c8a233f2531725dcff3f9f333dfb3e1",
+    "models/luantorio_fermenter_fermenter_formed_0_0_1.obj": "23600ffbf2faa5a4e1b73453ea90d63383c449585560432fda16dbd6607d0660",
+    "models/luantorio_fermenter_fermenter_formed_0_m1_0.obj": "af2602787156d1dae3ae1d6dfb0a11a94cf9dff8bb3dae458bd638e8341fa453",
+    "models/luantorio_fermenter_fermenter_formed_0_m1_1.obj": "9f42ee7556e7a23124605f694659eeeccc3c9c7deb49a4c7a1bb5677fa55aa3e",
+    "models/luantorio_fermenter_fermenter_formed_1_0_0.obj": "edb15ea94850ce223b33007478d3f5013cf9e60c716ade1df0a01a7d5601bfea",
+    "models/luantorio_fermenter_fermenter_formed_1_0_1.obj": "edb741213941579822d46b564ad6d702096d9f3dce0ab641af48f2bd469d4e2f",
+    "models/luantorio_fermenter_fermenter_formed_1_m1_0.obj": "7d7e753d797293a9f0c44dfa4f435743fc21c7e3835f613e1d978d4faed54709",
+    "models/luantorio_fermenter_fermenter_formed_1_m1_1.obj": "7d82f486b9c1d784563416a4d97b255af2b1c5ed70cbe969a536436f1195d76e",
+    "models/luantorio_fermenter_fermenter_formed_m1_0_0.obj": "02ca00322b6afd739aa2e67d66fc3fa25ed5ab9880039135eb96f84bae191c1b",
+    "models/luantorio_fermenter_fermenter_formed_m1_0_1.obj": "95751ef2ff44b6bc533cc6b60293647529cb5b2da3919f1b35ade995a1d67ee3",
+    "models/luantorio_fermenter_fermenter_formed_m1_m1_0.obj": "5f95acd183f132ff6c108f4eb073759f1811908b0c8f9e65c566e2e38f82ee60",
+    "models/luantorio_fermenter_fermenter_formed_m1_m1_1.obj": "2c0c5a9cdbeaec92a05986674e13b121018c02ed3c138f4a0a9edd2c17ac0733",
+    "textures/luantorio_fermenter_atlas.png": "93589c267a27062179b72e7ac36f91934df25bb93cdb53081580658f91f89d61",
+    "textures/luantorio_fermenter_atlas_active.png": "37df0a585f6359506752974921085d25dc534206b0083b38c7262778ebbdfd0f",
+    "textures/luantorio_fermenter_front.png": "97e22da7d511fea423c8e02ea90970a0df26e8367824f128984e02a2544fc6a2"
+  },
+  "format": 1,
+  "machine": "fermenter",
+  "meshes": {
+    "models/luantorio_fermenter_fermenter_controller_formed.obj": {
+      "material_runs": [
+        [
+          "iron",
+          20
+        ],
+        [
+          "steel",
+          19
+        ],
+        [
+          "vessel",
+          14
+        ],
+        [
+          "steel",
+          19
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          4
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          8
+        ],
+        [
+          "iron",
+          40
+        ],
+        [
+          "panel",
+          12
+        ],
+        [
+          "iron",
+          28
+        ],
+        [
+          "panel",
+          2
+        ],
+        [
+          "steel",
+          10
+        ],
+        [
+          "indicator_on",
+          12
+        ]
+      ],
+      "triangles": 214
+    },
+    "models/luantorio_fermenter_fermenter_formed_0_0_1.obj": {
+      "material_runs": [
+        [
+          "iron",
+          20
+        ],
+        [
+          "steel",
+          15
+        ],
+        [
+          "vessel",
+          12
+        ],
+        [
+          "steel",
+          15
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          4
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          4
+        ],
+        [
+          "dark_steel",
+          2
+        ],
+        [
+          "copper",
+          4
+        ],
+        [
+          "iron",
+          24
+        ],
+        [
+          "water_line",
+          21
+        ],
+        [
+          "copper",
+          21
+        ],
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ],
+        [
+          "insulation",
+          2
+        ],
+        [
+          "copper",
+          2
+        ]
+      ],
+      "triangles": 214
+    },
+    "models/luantorio_fermenter_fermenter_formed_0_m1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "vessel",
+          6
+        ]
+      ],
+      "triangles": 12
+    },
+    "models/luantorio_fermenter_fermenter_formed_0_m1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          6
+        ],
+        [
+          "vessel",
+          6
+        ]
+      ],
+      "triangles": 12
+    },
+    "models/luantorio_fermenter_fermenter_formed_1_0_0.obj": {
+      "material_runs": [
+        [
+          "iron",
+          8
+        ],
+        [
+          "residue",
+          12
+        ],
+        [
+          "steel",
+          24
+        ],
+        [
+          "dark_steel",
+          12
+        ]
+      ],
+      "triangles": 56
+    },
+    "models/luantorio_fermenter_fermenter_formed_1_0_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          28
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "steel",
+          2
+        ],
+        [
+          "vessel",
+          2
+        ],
+        [
+          "copper",
+          77
+        ],
+        [
+          "brass",
+          2
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "brass",
+          4
+        ],
+        [
+          "copper",
+          16
+        ]
+      ],
+      "triangles": 257
+    },
+    "models/luantorio_fermenter_fermenter_formed_1_m1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "vessel",
+          8
+        ],
+        [
+          "iron",
+          12
+        ]
+      ],
+      "triangles": 32
+    },
+    "models/luantorio_fermenter_fermenter_formed_1_m1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "vessel",
+          8
+        ],
+        [
+          "iron",
+          12
+        ]
+      ],
+      "triangles": 32
+    },
+    "models/luantorio_fermenter_fermenter_formed_m1_0_0.obj": {
+      "material_runs": [
+        [
+          "steel",
+          5
+        ],
+        [
+          "vessel",
+          6
+        ],
+        [
+          "steel",
+          5
+        ],
+        [
+          "iron",
+          12
+        ],
+        [
+          "steel",
+          36
+        ],
+        [
+          "vessel",
+          28
+        ]
+      ],
+      "triangles": 92
+    },
+    "models/luantorio_fermenter_fermenter_formed_m1_0_1.obj": {
+      "material_runs": [
+        [
+          "steel",
+          3
+        ],
+        [
+          "vessel",
+          4
+        ],
+        [
+          "steel",
+          3
+        ],
+        [
+          "iron",
+          8
+        ],
+        [
+          "water_line",
+          2
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          6
+        ],
+        [
+          "black",
+          2
+        ],
+        [
+          "water_line",
+          81
+        ]
+      ],
+      "triangles": 191
+    },
+    "models/luantorio_fermenter_fermenter_formed_m1_m1_0.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "vessel",
+          8
+        ],
+        [
+          "iron",
+          12
+        ]
+      ],
+      "triangles": 32
+    },
+    "models/luantorio_fermenter_fermenter_formed_m1_m1_1.obj": {
+      "material_runs": [
+        [
+          "dark_steel",
+          12
+        ],
+        [
+          "vessel",
+          8
+        ],
+        [
+          "iron",
+          12
+        ]
+      ],
+      "triangles": 32
+    }
+  },
+  "parts": [
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.46,
+          -0.32,
+          -0.35,
+          0.5,
+          0.42,
+          0.5
+        ],
+        [
+          -0.35,
+          -0.32,
+          -0.46,
+          0.5,
+          0.42,
+          0.5
+        ],
+        [
+          -0.43,
+          0.35,
+          -0.425,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.32,
+          -0.45,
+          -0.35,
+          0.02,
+          -0.3,
+          -0.05
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_m1_m1_0",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_m1_m1_0.obj",
+      "offset": [
+        -1,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.46,
+          -0.32,
+          -0.46,
+          0.5,
+          0.42,
+          0.5
+        ],
+        [
+          -0.43,
+          0.35,
+          -0.425,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          -0.32,
+          -0.45,
+          -0.35,
+          0.02,
+          -0.3,
+          -0.05
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.32,
+          -0.35,
+          0.5,
+          0.42,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.32,
+          -0.46,
+          0.5,
+          0.42,
+          0.5
+        ],
+        [
+          -0.5,
+          0.35,
+          -0.425,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_0_m1_0",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_0_m1_0.obj",
+      "offset": [
+        0,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.32,
+          -0.46,
+          0.5,
+          0.42,
+          0.5
+        ],
+        [
+          -0.5,
+          0.35,
+          -0.425,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.32,
+          -0.35,
+          0.46,
+          0.42,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.32,
+          -0.46,
+          0.35,
+          0.42,
+          0.5
+        ],
+        [
+          -0.5,
+          0.35,
+          -0.425,
+          0.43,
+          0.5,
+          0.5
+        ],
+        [
+          -0.02,
+          -0.45,
+          -0.35,
+          0.32,
+          -0.3,
+          -0.05
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_1_m1_0",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_1_m1_0.obj",
+      "offset": [
+        1,
+        -1,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.32,
+          -0.46,
+          0.46,
+          0.42,
+          0.5
+        ],
+        [
+          -0.5,
+          0.35,
+          -0.425,
+          0.43,
+          0.5,
+          0.5
+        ],
+        [
+          -0.02,
+          -0.45,
+          -0.35,
+          0.32,
+          -0.3,
+          -0.05
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.46,
+          -0.32,
+          -0.5,
+          0.5,
+          0.42,
+          0.35
+        ],
+        [
+          -0.35,
+          -0.32,
+          -0.5,
+          0.5,
+          0.42,
+          0.46
+        ],
+        [
+          -0.43,
+          0.35,
+          -0.5,
+          0.5,
+          0.5,
+          0.425
+        ],
+        [
+          -0.32,
+          -0.45,
+          0.05,
+          0.02,
+          -0.3,
+          0.35
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_m1_m1_1",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_m1_m1_1.obj",
+      "offset": [
+        -1,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.46,
+          -0.32,
+          -0.5,
+          0.5,
+          0.42,
+          0.46
+        ],
+        [
+          -0.43,
+          0.35,
+          -0.5,
+          0.5,
+          0.5,
+          0.425
+        ],
+        [
+          -0.32,
+          -0.45,
+          0.05,
+          0.02,
+          -0.3,
+          0.35
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.5,
+          0.42,
+          0.35
+        ],
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.5,
+          0.42,
+          0.46
+        ],
+        [
+          -0.5,
+          0.35,
+          -0.5,
+          0.5,
+          0.5,
+          0.425
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_0_m1_1",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_0_m1_1.obj",
+      "offset": [
+        0,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.5,
+          0.42,
+          0.46
+        ],
+        [
+          -0.5,
+          0.35,
+          -0.5,
+          0.5,
+          0.5,
+          0.425
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:industrial_casing",
+      "collision": [
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.46,
+          0.42,
+          0.35
+        ],
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.35,
+          0.42,
+          0.46
+        ],
+        [
+          -0.5,
+          0.35,
+          -0.5,
+          0.43,
+          0.5,
+          0.425
+        ],
+        [
+          -0.02,
+          -0.45,
+          0.05,
+          0.32,
+          -0.3,
+          0.35
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_1_m1_1",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_1_m1_1.obj",
+      "offset": [
+        1,
+        -1,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.32,
+          -0.5,
+          0.46,
+          0.42,
+          0.46
+        ],
+        [
+          -0.5,
+          0.35,
+          -0.5,
+          0.43,
+          0.5,
+          0.425
+        ],
+        [
+          -0.02,
+          -0.45,
+          0.05,
+          0.32,
+          -0.3,
+          0.35
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:item_input_port",
+      "collision": [
+        [
+          0.43,
+          -0.468,
+          -0.08,
+          0.5,
+          -0.224,
+          0.5
+        ],
+        [
+          0.43,
+          -0.224,
+          -0.08,
+          0.5,
+          0.283,
+          0.5
+        ],
+        [
+          0.43,
+          0.283,
+          -0.08,
+          0.5,
+          0.342,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.398,
+          -0.24,
+          0.36,
+          -0.2,
+          0.24
+        ],
+        [
+          -0.18,
+          -0.286,
+          -0.202,
+          0.349,
+          0.13,
+          0.2
+        ],
+        [
+          -0.11,
+          -0.286,
+          -0.272,
+          0.279,
+          0.13,
+          0.27
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_m1_0_0",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_m1_0_0.obj",
+      "offset": [
+        -1,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.398,
+          -0.272,
+          0.5,
+          0.311881119,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "active_node": "luantorio:fermenter_controller_active",
+      "active_texture": "textures/luantorio_fermenter_atlas_active.png",
+      "base_node": "luantorio:fermenter_controller",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          0.12,
+          -0.415,
+          -0.14,
+          0.5
+        ],
+        [
+          0.41,
+          -0.5,
+          0.12,
+          0.495,
+          -0.14,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.468,
+          -0.08,
+          0.49,
+          -0.224,
+          0.5
+        ],
+        [
+          -0.5,
+          -0.224,
+          -0.08,
+          0.49,
+          0.283,
+          0.5
+        ],
+        [
+          -0.5,
+          0.283,
+          -0.08,
+          0.49,
+          0.342,
+          0.5
+        ],
+        [
+          -0.23,
+          0.342,
+          0.26,
+          0.15,
+          0.478,
+          0.5
+        ],
+        [
+          -0.37,
+          -0.493,
+          -0.42,
+          0.37,
+          -0.142,
+          -0.259
+        ],
+        [
+          -0.315,
+          -0.493,
+          -0.475,
+          0.315,
+          -0.142,
+          -0.204
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_controller_formed",
+      "mesh": "models/luantorio_fermenter_fermenter_controller_formed.obj",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.5,
+          0.478,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:item_output_port",
+      "collision": [
+        [
+          -0.42,
+          -0.398,
+          -0.23,
+          0.5,
+          -0.2,
+          0.23
+        ],
+        [
+          -0.42,
+          -0.49,
+          -0.22,
+          0.11,
+          -0.25,
+          0.2
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_1_0_0",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_1_0_0.obj",
+      "offset": [
+        1,
+        0,
+        0
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.49,
+          -0.25,
+          0.5,
+          0.257,
+          0.463143859
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:fluid_input_port",
+      "collision": [
+        [
+          0.43,
+          -0.468,
+          -0.5,
+          0.5,
+          -0.224,
+          -0.02
+        ],
+        [
+          0.43,
+          -0.224,
+          -0.5,
+          0.5,
+          0.283,
+          -0.02
+        ],
+        [
+          0.43,
+          0.283,
+          -0.5,
+          0.5,
+          0.342,
+          -0.02
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_m1_0_1",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_m1_0_1.obj",
+      "offset": [
+        -1,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          0.441412174,
+          -0.273125188,
+          -0.5,
+          0.5,
+          -0.224,
+          -0.298080384
+        ],
+        [
+          0.441412174,
+          -0.224,
+          -0.5,
+          0.5,
+          0.283,
+          -0.298080384
+        ],
+        [
+          0.441412174,
+          0.283,
+          -0.5,
+          0.5,
+          0.3071726,
+          -0.298080384
+        ],
+        [
+          0.428412174,
+          -0.19,
+          -0.5,
+          0.5,
+          -0.126,
+          -0.277752765
+        ],
+        [
+          0.428412174,
+          0.202,
+          -0.5,
+          0.5,
+          0.257,
+          -0.277752765
+        ],
+        [
+          -0.499,
+          -0.150684429,
+          -0.150684429,
+          -0.281,
+          0.150684429,
+          0.150684429
+        ],
+        [
+          -0.28,
+          -0.066295098,
+          -0.406234196,
+          0.5,
+          0.243727203,
+          0.061265883
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:energy_port_lv",
+      "collision": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          -0.415,
+          -0.14,
+          -0.26
+        ],
+        [
+          0.41,
+          -0.5,
+          -0.5,
+          0.495,
+          -0.14,
+          -0.26
+        ],
+        [
+          -0.5,
+          -0.468,
+          -0.5,
+          0.49,
+          -0.224,
+          -0.02
+        ],
+        [
+          -0.5,
+          -0.224,
+          -0.5,
+          0.49,
+          0.283,
+          -0.02
+        ],
+        [
+          -0.5,
+          0.283,
+          -0.5,
+          0.49,
+          0.342,
+          -0.02
+        ],
+        [
+          -0.23,
+          0.342,
+          -0.5,
+          0.15,
+          0.478,
+          -0.36
+        ],
+        [
+          -0.223,
+          -0.5,
+          0.16,
+          0.226,
+          0.226,
+          0.46
+        ],
+        [
+          -0.184,
+          -0.184,
+          0.32,
+          0.184,
+          0.184,
+          0.5
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_0_0_1",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_0_0_1.obj",
+      "offset": [
+        0,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.5,
+          -0.5,
+          -0.5,
+          0.5,
+          0.478,
+          0.5
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    },
+    {
+      "base_node": "luantorio:fluid_output_port",
+      "collision": [
+        [
+          -0.34,
+          -0.49,
+          -0.243,
+          0.22,
+          -0.262,
+          0.273
+        ],
+        [
+          -0.293,
+          -0.49,
+          -0.29,
+          0.173,
+          -0.262,
+          0.32
+        ],
+        [
+          -0.287,
+          -0.26,
+          -0.217,
+          0.167,
+          0.281,
+          0.237
+        ],
+        [
+          0.1,
+          -0.071,
+          -0.071,
+          0.282,
+          0.071,
+          0.071
+        ]
+      ],
+      "formed_node": "luantorio:fermenter_formed_1_0_1",
+      "mesh": "models/luantorio_fermenter_fermenter_formed_1_0_1.obj",
+      "offset": [
+        1,
+        0,
+        1
+      ],
+      "rotation_offset": 0,
+      "selection": [
+        [
+          -0.34,
+          -0.49,
+          -0.29,
+          0.22,
+          -0.262,
+          0.32
+        ],
+        [
+          -0.287,
+          -0.26,
+          -0.205889829,
+          0.167,
+          0.281,
+          0.225889829
+        ],
+        [
+          -0.5,
+          0.0113037486,
+          -0.413663867,
+          -0.15,
+          0.218673701,
+          0.0484253117
+        ],
+        [
+          0.28,
+          -0.137161467,
+          -0.137161467,
+          0.5,
+          0.137161467,
+          0.137161467
+        ],
+        [
+          0.1,
+          -0.0655954468,
+          -0.0655954468,
+          0.282,
+          0.0655954468,
+          0.0655954468
+        ]
+      ],
+      "texture": "textures/luantorio_fermenter_atlas.png"
+    }
+  ],
+  "statistics": {
+    "active_controller_variants": 1,
+    "atlas_size": [
+      64,
+      64
+    ],
+    "avg_triangles_per_cell": 98.0,
+    "checked_cells": 12,
+    "collision_boxes": 53,
+    "construction_materials": {
+      "luantorio:energy_port_lv": 1,
+      "luantorio:fermenter_controller": 1,
+      "luantorio:fluid_input_port": 1,
+      "luantorio:fluid_output_port": 1,
+      "luantorio:industrial_casing": 6,
+      "luantorio:item_input_port": 1,
+      "luantorio:item_output_port": 1
+    },
+    "errors": [],
+    "formed_mappings": 12,
+    "ignored_cells": 0,
+    "machine": "fermenter",
+    "materials": 12,
+    "max_triangles_per_cell": 257,
+    "mesh_files": 12,
+    "physical_cells": 12,
+    "required_air_cells": 0,
+    "selection_boxes": 32,
+    "texture_file_bytes": 5824,
+    "textures": 3,
+    "triangles": 1176,
+    "valid": true,
+    "validation": "static",
+    "warnings": []
+  }
+}
