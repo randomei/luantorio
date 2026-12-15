@@ -3,16 +3,25 @@ local drills = {tools = {}, heads = {}, modes = {}}
 luantorio.drills = drills
 
 drills.mode_order = {"1x1", "1x3", "2x3", "3x2", "3x3"}
+drills.tunnel_order = {"tunnel_horizontal", "tunnel_up", "tunnel_down"}
 drills.head_order = {"iron", "steel", "carbide", "diamond"}
+local even_width, odd_width = {0, 1}, {-1, 0, 1}
 local modes = {
     {"1x1", S("1×1"), 1, {0}, {0}},
     {"1x3", S("1×3"), 1, {0}, {-1, 0, 1}},
-    {"2x3", S("2×3"), 2, {0, 1}, {-1, 0, 1}},
-    {"3x2", S("3×2"), 2, {-1, 0, 1}, {-1, 0}},
-    {"3x3", S("3×3"), 3, {-1, 0, 1}, {-1, 0, 1}},
+    {"2x3", S("2×3"), 2, even_width, {-1, 0, 1}},
+    {"3x2", S("3×2"), 2, odd_width, {-1, 0}},
+    {"3x3", S("3×3"), 3, odd_width, {-1, 0, 1}},
 }
 for _, mode in ipairs(modes) do
     drills.modes[mode[1]] = {label = mode[2], tier = mode[3], u = mode[4], v = mode[5]}
+end
+for _, mode in ipairs({
+    {"tunnel_horizontal", S("Horizontal Tunnel"), S("Horizontal"), {-1, 0, 1}},
+    {"tunnel_up", S("Ascending Tunnel"), S("Ascending"), {0, 1, 2}},
+    {"tunnel_down", S("Descending Tunnel"), S("Descending"), {-2, -1, 0}},
+}) do
+    drills.modes[mode[1]] = {label = mode[2], short = mode[3], tier = 2, tunnel = true, v = mode[4]}
 end
 
 local function register_head(id, name, maximum, lifetime)
@@ -137,13 +146,16 @@ function drills.prepare_maintenance(stack)
     return drills.initialize_empty_electric(stack)
 end
 
-function drills.pattern(pos, normal, direction, mode_id)
+function drills.pattern(pos, normal, direction, mode_id, tier)
     local result = {pos}
     local mode = drills.modes[mode_id]
-    if not mode or not normal or math.abs(normal.x) + math.abs(normal.y) + math.abs(normal.z) ~= 1
-        or math.max(math.abs(normal.x), math.abs(normal.y), math.abs(normal.z)) ~= 1 then
-        return result
+    local cardinal = normal and math.abs(normal.x) + math.abs(normal.y) + math.abs(normal.z) == 1
+        and math.max(math.abs(normal.x), math.abs(normal.y), math.abs(normal.z)) == 1
+    if mode and mode.tunnel then
+        if not cardinal or normal.y ~= 0 or (tier ~= 2 and tier ~= 3) then return {} end
     end
+    if not mode or not cardinal then return result end
+    local across = mode.tunnel and (tier == 2 and even_width or odd_width) or mode.u
     local right, forward
     if normal.y == 0 then
         forward = up
@@ -157,7 +169,7 @@ function drills.pattern(pos, normal, direction, mode_id)
         right = vector.cross(up, forward)
     end
     for _, v in ipairs(mode.v) do
-        for _, u in ipairs(mode.u) do
+        for _, u in ipairs(across) do
             if u ~= 0 or v ~= 0 then
                 result[#result + 1] = vector.add(pos, vector.add(vector.multiply(right, u), vector.multiply(forward, v)))
             end

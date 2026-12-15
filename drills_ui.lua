@@ -3,7 +3,7 @@ local machine = luantorio.machine_ui
 local biofuel = luantorio.tool_fuel
 local S = core.get_translator("luantorio")
 local escape = core.formspec_escape
-local viewers, hud = {}, {}
+local viewers, hud, previews = {}, {}, {}
 local generation = 0
 
 local function head_details(head)
@@ -18,6 +18,34 @@ local function charge_line(state, tool)
     return S("Battery: @1/@2 FE", state.energy, tool.capacity)
 end
 
+local function display_modes(parts, viewer, state, tool)
+    if tool.tier >= 2 then
+        local field = viewer.tunnels and "ordinary_modes" or "tunnel_modes"
+        local caption = viewer.tunnels and S("Mining modes") or S("Tunnel modes")
+        parts[#parts + 1] = ("button[7.15,.88;2.87,.55;%s;%s]"):format(field, escape(caption))
+    end
+    for i, id in ipairs(viewer.tunnels and drills.tunnel_order or drills.mode_order) do
+        local x = 0.58 + (i - 1) * (viewer.tunnels and 3.19 or 1.90)
+        local field = "mode_" .. id
+        local mode = drills.modes[id]
+        local texture = "luantorio_drill_mode_" .. id .. (mode.tunnel and "_t" .. tool.tier or "") .. ".png"
+        local w = mode.tunnel and 2.98 or 1.63
+        if id == state.mode then
+            parts[#parts + 1] = ("box[%.2f,1.44;%.2f,1.18;#DFA753FF]"):format(x, w + 0.08)
+        end
+        if drills.mode_allowed(tool, id) then
+            local tooltip = mode.tunnel and S("@1 (@2×3)", mode.label, tool.tier) or mode.label
+            parts[#parts + 1] = ("image_button[%.2f,1.48;%.2f,1.10;%s;%s;]tooltip[%s;%s]"):format(
+                x + 0.04, w, texture, field, field, escape(tooltip))
+        else
+            parts[#parts + 1] = ("image[%.2f,1.48;%.2f,1.10;%s^[opacity:95]"):format(x + 0.04, w, texture)
+            parts[#parts + 1] = ("tooltip[%.2f,1.48;%.2f,1.10;%s]"):format(
+                x + 0.04, w, escape(S("Requires Drill T@1", mode.tier)))
+        end
+        parts[#parts + 1] = machine.label(x + (mode.tunnel and 0.18 or 0.57), 2.85, mode.short or mode.label)
+    end
+end
+
 local function render(player, viewer, state, tool)
     local label = machine.label
     local head = drills.heads[state.head_type]
@@ -28,7 +56,7 @@ local function render(player, viewer, state, tool)
         "box[0.35,3.83;4.15,2.20;#27231DE8]box[4.69,3.83;5.51,2.20;#27231DE8]",
         label(0.35, 0.41, tool.label),
         label(2.4, 0.41, viewer.message or drills.status(player, state, tool)),
-        label(0.59, 1.15, S("Mining mode")),
+        label(0.59, 1.15, viewer.tunnels and S("Tunnel modes") or S("Mining mode")),
         label(0.59, 3.26, charge_line(state, tool)),
         label(0.59, 4.12, S("Installed head")),
         "item_image[0.61,4.52;0.95,0.95;" .. head.item .. "]",
@@ -45,24 +73,7 @@ local function render(player, viewer, state, tool)
         parts[#parts+1] = "button[7.20,2.95;2.97,.62;auto_refuel;" .. escape(biofuel.auto_line(state)) .. "]"
         parts[#parts+1] = label(.65,5.83,S("Ethanol Canisters: @1",biofuel.stock(player:get_inventory())))
     end
-    for i, id in ipairs(drills.mode_order) do
-        local x = 0.58 + (i - 1) * 1.90
-        local field = "mode_" .. id
-        local texture = "luantorio_drill_mode_" .. id .. ".png"
-        local mode = drills.modes[id]
-        if id == state.mode then
-            parts[#parts + 1] = ("box[%.2f,1.44;1.71,1.18;#DFA753FF]"):format(x)
-        end
-        if drills.mode_allowed(tool, id) then
-            parts[#parts + 1] = ("image_button[%.2f,1.48;1.63,1.10;%s;%s;]tooltip[%s;%s]"):format(
-                x + 0.04, texture, field, field, escape(mode.label))
-        else
-            parts[#parts + 1] = ("image[%.2f,1.48;1.63,1.10;%s^[opacity:95]"):format(x + 0.04, texture)
-            parts[#parts + 1] = ("tooltip[%.2f,1.48;1.63,1.10;%s]"):format(
-                x + 0.04, escape(S("Requires Drill T@1", mode.tier)))
-        end
-        parts[#parts + 1] = label(x + 0.57, 2.85, mode.label)
-    end
+    display_modes(parts, viewer, state, tool)
     local inventory, selected_stock = player:get_inventory(), 0
     for i, id in ipairs(drills.head_order) do
         local choice = drills.heads[id]
@@ -117,7 +128,7 @@ function drills.show_maintenance(player)
     end
     local viewer = {
         list = list, index = index, expected = expected,
-        head = state.head_type,
+        head = state.head_type, tunnels = drills.modes[state.mode].tunnel == true,
     }
     viewers[name] = viewer
     issue(player, viewer, state, tool, true)
@@ -149,11 +160,12 @@ core.register_on_player_receive_fields(function(player, formname, fields)
     local action, value
     for key, submitted in pairs(fields) do
         local mode, head, candidate
-        if (key == "replace" or key == "refuel" or key == "auto_refuel")
+        if (key == "replace" or key == "refuel" or key == "auto_refuel"
+                or key == "tunnel_modes" or key == "ordinary_modes")
             and type(submitted) == "string" and #submitted <= 128 then
             candidate = key
         elseif submitted == "true" or submitted == "" then
-            mode, head = key:match("^mode_(%dx%d)$"), key:match("^head_(%a+)$")
+            mode, head = key:match("^mode_([%w_]+)$"), key:match("^head_(%a+)$")
             candidate = (mode and "mode") or (head and "head")
         end
         if candidate then
@@ -163,7 +175,10 @@ core.register_on_player_receive_fields(function(player, formname, fields)
     end
     viewer.message = nil
     local inv, updated = player:get_inventory()
-    if action == "mode" and drills.mode_allowed(tool, value) then
+    if (action == "tunnel_modes" or action == "ordinary_modes") and tool.tier >= 2 then
+        viewer.tunnels = action == "tunnel_modes"
+    elseif action == "mode" and drills.mode_allowed(tool, value)
+        and (drills.modes[value].tunnel == true) == viewer.tunnels then
         state.mode = value
         local changed = drills.write(viewer.expected, state)
         if drills.commit_slots(inv, {
@@ -207,26 +222,89 @@ end)
 
 core.register_on_leaveplayer(function(player)
     local name = player:get_player_name()
-    viewers[name], hud[name] = nil, nil
+    viewers[name], hud[name], previews[name] = nil, nil, nil
 end)
+
+local function preview_image(plan, width, mode)
+    local parts = {("[combine:%dx54"):format(width * 18)}
+    local top = mode.v[#mode.v]
+    local left = 2 - width
+    local index = 2
+    for v = mode.v[1], top do
+        for u = left, 1 do
+            local main = u == 0 and v == 0
+            local cell = plan.cells[main and 1 or index]
+            if not main then index = index + 1 end
+            local color = "blocked"
+            if cell.status == "empty" then
+                color = "empty"
+            elseif cell.status == "eligible" then
+                color = (plan.reason == "head" or plan.reason == "ethanol" or plan.reason == "power")
+                    and "short" or "clear"
+            end
+            local x, y = (u - left) * 18, (top - v) * 18
+            parts[#parts + 1] = (":%d,%d=luantorio_drill_preview_%s.png"):format(x, y, color)
+            if main then
+                parts[#parts + 1] = (":%d,%d=luantorio_drill_preview_target.png"):format(x, y)
+            end
+        end
+    end
+    return table.concat(parts)
+end
+
+local function display_preview(player, image)
+    local name = player:get_player_name()
+    local previous = previews[name]
+    if not image then
+        if previous then
+            player:hud_remove(previous.id)
+            previews[name] = nil
+        end
+    elseif not previous then
+        local id = player:hud_add({
+            type = "image", name = "Luantorio tunnel preview", position = {x = 0.5, y = 0.5},
+            offset = {x = -86, y = -24}, alignment = {x = 0, y = 0},
+            scale = {x = 1, y = 1}, text = image, z_index = 25,
+        })
+        if id then previews[name] = {id = id, image = image} end
+    elseif image ~= previous.image then
+        player:hud_change(previous.id, "text", image)
+        previous.image = image
+    end
+end
 
 local function update_status(player, stack, tool)
     local name = player:get_player_name()
     local viewer = viewers[name]
     if viewer and not validated(player, viewer) then close(name, viewer) end
-    local text
+    local text, image
     if tool then
         local state = drills.read(stack)
         text = tool.label
         if state then
             local head = drills.heads[state.head_type]
-            text = text .. "  ·  " .. drills.modes[state.mode].label .. "\n"
+            local mode = drills.modes[state.mode]
+            local title = mode.tunnel and S("@1 (@2×3)", mode.label, tool.tier) or mode.label
+            text = text .. "  ·  " .. title .. "\n"
                 .. charge_line(state, tool) .. "  ·  " .. S("Head: @1/@2", state.head_remaining, head.maximum)
+            if mode.tunnel then
+                local plan, reason = drills.tunnel_preview(player, stack, state, tool)
+                if plan then
+                    image = preview_image(plan, tool.tier, mode)
+                    local supply = tool.tier == 2 and S("@1 Ethanol units", plan.power) or S("@1 FE", plan.power)
+                    text = text .. "\n" .. S("@1 eligible · @2 · @3 head durability", plan.count, supply, plan.head)
+                    reason = plan.reason
+                end
+                local status = drills.status(player, state, tool)
+                local feedback = status ~= "" and status or drills.tunnel_messages[reason]
+                if feedback then text = text .. "\n" .. feedback end
+                return text, image
+            end
         end
         local status = drills.status(player, state, tool)
         if status ~= "" then text = text .. "\n" .. status end
     end
-    return text
+    return text, image
 end
 
 local function display_status(player, text)
@@ -263,10 +341,11 @@ core.register_globalstep(function(dtime)
         local tool = drills.tools[stack:get_name()]
         drills.view.update(player, stack, tool)
         if show_status then
-            local text = update_status(player, stack, tool)
+            local text, image = update_status(player, stack, tool)
             local saw = luantorio.chainsaws
             if saw then text = saw.hud_text(player, stack) or text end
             display_status(player, text)
+            display_preview(player, image)
         end
     end
 end)

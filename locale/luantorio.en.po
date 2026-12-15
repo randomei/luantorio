@@ -2407,3 +2407,66 @@ msgstr "−@1 L @2"
 
 msgid "@1L H₂O → @2L EtOH"
 msgstr "@1L H₂O → @2L EtOH"
+
+msgid "Horizontal Tunnel"
+msgstr "Horizontal Tunnel"
+
+msgid "Ascending Tunnel"
+msgstr "Ascending Tunnel"
+
+msgid "Descending Tunnel"
+msgstr "Descending Tunnel"
+
+msgid "Tunnel modes"
+msgstr "Tunnel modes"
+
+msgid "Mining modes"
+msgstr "Mining modes"
+
+msgid "@1 (@2×3)"
+msgstr "@1 (@2×3)"
+
+msgid "Aim at a vertical wall face"
+msgstr "Aim at a vertical wall face"
+
+msgid "Tunnel target changed. Aim and try again."
+msgstr "Tunnel target changed. Aim and try again."
+
+msgid "Tunnel is blocked by protected terrain"
+msgstr "Tunnel is blocked by protected terrain"
+
+msgid "Tunnel is blocked by unsupported material"
+msgstr "Tunnel is blocked by unsupported material"
+
+msgid "Tunnel map data is unavailable"
+msgstr "Tunnel map data is unavailable"
+
+msgid "Part of the tunnel is out of reach"
+msgstr "Part of the tunnel is out of reach"
+
+msgid "Aim at the hardest block in the cross-section"
+msgstr "Aim at the hardest block in the cross-section"
+
+msgid "Insufficient head durability for this tunnel"
+msgstr "Insufficient head durability for this tunnel"
+
+msgid "Insufficient Ethanol or no room for an empty canister"
+msgstr "Insufficient Ethanol or no room for an empty canister"
+
+msgid "Insufficient energy for this tunnel"
+msgstr "Insufficient energy for this tunnel"
+
+msgid "@1 Ethanol units"
+msgstr "@1 Ethanol units"
+
+msgid "@1 eligible · @2 · @3 head durability"
+msgstr "@1 eligible · @2 · @3 head durability"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Ascending"
+msgstr "Ascending"
+
+msgid "Descending"
+msgstr "Descending"

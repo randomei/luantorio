@@ -2407,3 +2407,66 @@ msgstr "−@1 л @2"
 
 msgid "@1L H₂O → @2L EtOH"
 msgstr "@1л H₂O → @2л EtOH"
+
+msgid "Horizontal Tunnel"
+msgstr "Горизонтальный тоннель"
+
+msgid "Ascending Tunnel"
+msgstr "Восходящий тоннель"
+
+msgid "Descending Tunnel"
+msgstr "Нисходящий тоннель"
+
+msgid "Tunnel modes"
+msgstr "Режимы тоннелей"
+
+msgid "Mining modes"
+msgstr "Режимы добычи"
+
+msgid "@1 (@2×3)"
+msgstr "@1 (@2×3)"
+
+msgid "Aim at a vertical wall face"
+msgstr "Наведитесь на вертикальную грань стены"
+
+msgid "Tunnel target changed. Aim and try again."
+msgstr "Цель изменилась. Наведитесь и попробуйте снова."
+
+msgid "Tunnel is blocked by protected terrain"
+msgstr "Тоннель перекрыт защищённым блоком"
+
+msgid "Tunnel is blocked by unsupported material"
+msgstr "Тоннель перекрыт неподходящим материалом"
+
+msgid "Tunnel map data is unavailable"
+msgstr "Участок тоннеля не загружен"
+
+msgid "Part of the tunnel is out of reach"
+msgstr "Часть тоннеля вне досягаемости"
+
+msgid "Aim at the hardest block in the cross-section"
+msgstr "Наведитесь на самый твёрдый блок сечения"
+
+msgid "Insufficient head durability for this tunnel"
+msgstr "Недостаточно прочности головки для проходки"
+
+msgid "Insufficient Ethanol or no room for an empty canister"
+msgstr "Не хватает этанола или места для пустой канистры"
+
+msgid "Insufficient energy for this tunnel"
+msgstr "Недостаточно энергии для проходки"
+
+msgid "@1 Ethanol units"
+msgstr "Этанол: @1 ед."
+
+msgid "@1 eligible · @2 · @3 head durability"
+msgstr "Блоков: @1 · @2 · Прочность: @3"
+
+msgid "Horizontal"
+msgstr "Горизонтальный"
+
+msgid "Ascending"
+msgstr "Восходящий"
+
+msgid "Descending"
+msgstr "Нисходящий"
