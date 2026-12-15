@@ -71,3 +71,77 @@
 - The LV Fermenter uses `SSS/SSS, ICO/WEP` with 12 occupied positions. Its controller owns the only 4000 FE buffer, one input slot, one residue slot and separate 50 L Water and Ethanol tanks. Preserve 80 FE/s input, 40 FE per live callback and independent 4 L/s fluid ports. Commit both fluid changes, ingredient and residue with work. Offline processing uses local resources and the existing 86400-second eligibility cap.
 - The Fluid Filler uses its one 50 L buffer, 2000 FE, 80 FE/s LV input and 40 FE per live callback. Keep Fill mode rear intake, Drain mode front output, top LV, left item input and right item output. Convert complete registered containers at 10 FE/L. Keep exact manual exchanges, Water and river-water behavior and bidirectional Redo bottle conversion at 1 L.
 - T2 tool fuel is stored as integer units, 400 per liter and 4000 per tank. A full normal canister transfers 2000 units and must be returned empty to the player. Revalidate the exact held tool, reserve eligible fuel before digging, and allow automatic refill to be disabled per stack. Legacy version 1 T2 stacks retain their identity and equipment state and initialize with zero Ethanol.
+
+## Agent Orchestration and Usage Efficiency
+
+### Primary Agent
+
+The primary agent owns task classification, planning, delegation, implementation, integration and final verification.
+
+Prefer single-agent execution for small, localized or sequential tasks. Use specialized subagents only when their expected benefit justifies the additional context and coordination cost.
+
+### Specialized Agents
+
+- `explorer`: Read-only repository exploration, dependency mapping, existing API discovery and external technical reference research.
+- `implementer`: Independent, well-scoped feature implementation and bug fixes.
+- `tester`: Automated test execution, test development when assigned, regression verification and failure analysis.
+- `reviewer`: Independent review of implementation correctness, invariants and regression risks.
+- `documentation`: Technical documentation, verification reports and English/Russian localization.
+- `architect`: Complex architectural decisions, shared API design, difficult debugging and critical engineering problems.
+- `modeler`: Multiblock geometry, textures, visual assets and Modeling Toolkit integration using the repository-local modeling skill.
+
+### Automatic Routing
+
+Delegate substantial repository exploration to `explorer` when relevant implementation details are not already established.
+
+Delegate implementation to `implementer` only when the work can be separated into an independent, explicitly owned file scope.
+
+Delegate substantial test execution, regression analysis or test development to `tester`. Execute trivial validation commands directly.
+
+Use `reviewer` for independent review of changes affecting shared APIs, persistence, resource ownership, protection, scheduling or multiblock lifecycle.
+
+Delegate substantial documentation and localization updates to `documentation` after implementation decisions and verification results are established.
+
+Use `architect` only when existing architecture is insufficient, critical invariants are affected, or a complex problem cannot be resolved reliably by the primary agent.
+
+Delegate formed multiblock visual work to `modeler` when a separate visual workflow is beneficial. Require the existing Modeling Skill and Toolkit.
+
+### Escalation Policy
+
+Use the lowest-cost available model capable of completing each task reliably.
+
+Do not escalate merely because a task is large. Escalate when technical uncertainty, complexity or risk warrants stronger reasoning.
+
+If an agent cannot complete its assigned task, collect its partial findings before deciding whether to escalate, revise the assignment or continue directly.
+
+Never silently substitute any configured model.
+
+If a configured model or reasoning effort is unavailable,
+report the limitation and request approval before using
+a different model or reasoning effort.
+
+### Coordination and Resource Limits
+
+- Limit concurrently open subagent threads to two.
+- Subagents must not spawn additional agents.
+- Assign explicit file ownership and non-overlapping write scopes.
+- Never allow concurrent agents to modify the same file.
+- Pass compact task descriptions, relevant file references, verified findings and acceptance criteria.
+- Avoid redundant repository exploration and repeated full-document reads.
+- Prefer deterministic scripts for builds, validation, calculations and regression testing.
+- Do not require repeated verification unless independent review is necessary.
+- Reuse completed agent findings instead of restarting equivalent work.
+- Close completed subagent threads when their results are no longer needed.
+- Do not spawn agents solely because they are available.
+
+### Integration and Verification
+
+The primary agent must inspect delegated changes, resolve conflicting findings and retain responsibility for the final integrated result.
+
+Review findings must be resolved or explicitly documented before task completion.
+
+Never claim that unexecuted tests passed. Distinguish offline, server and client verification.
+
+Report delegated roles, significant decisions, actual verification results, unresolved risks and blockers.
+
+Keep orchestration reports concise. Report model and usage telemetry when available without inventing unavailable measurements.
