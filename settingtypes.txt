@@ -1,3 +1,8 @@
 luantorio_maploading_max_blocks (Industrial transient mapblock limit) int 64 1 1024
 luantorio_maploading_acquisitions_per_cycle (Industrial mapblock operations per cycle) int 4 1 32
 luantorio_maploading_retry_interval (Industrial mapblock retry interval in seconds) float 5 1 120
+luantorio_railway_brake_speed (Railway brake-rail speed in nodes per second) float 4 0.25 128
+luantorio_railway_route_slice (Railway route compile positions per job slice) int 128 1 256
+luantorio_railway_route_budget (Railway route compile positions per scheduler pass) int 256 1 1024
+luantorio_railway_route_timeout (Railway route compile timeout in seconds) float 1800 10 3600
+luantorio_railway_reserved_positions (Maximum reserved railway positions) int 131072 16384 262144

@@ -90,3 +90,7 @@ Luanti's saved map and grid storage have separate durability. Recovery can pause
 Tier2p6 added `api_energy_ui.lua`, `transformer.lua`, `transformer_ui.lua`, and the gameplay fixture `tests/tier2p6/gameplay.lua`. It added five 32-pixel textures under `textures/` with the names `luantorio_cable_mv.png`, `luantorio_energy_port_mv.png`, `luantorio_transformer_front.png`, `luantorio_transformer_front_active.png`, and `luantorio_transformer_panel.png`, plus the nine screenshots above.
 
 Tier2p6 updated `api_energy.lua`, `api_machine_ui.lua`, `api_multiblock.lua`, `api_multiblock_ui.lua`, `cable.lua`, `crafts.lua`, `init.lua`, `multiblock_ports.lua`, `solid_generator.lua`, both Luantorio PO catalogs, and `tests/tier2p6/init.lua` and `tests/tier2p6/run.sh`. The workspace rules and this architecture document record the new interfaces.
+
+## Tier 2 Task 10.1g
+
+The [railway core report](../../tests/tier2p10/railway_core/README.md) records the route, server and native-client results for the production API.

@@ -40,7 +40,8 @@ The modules load from [init.lua](../../init.lua) in this order. Files grouped in
 | 14 | `api_drills.lua`, `api_chargeable.lua`, `api_tool_fuel.lua`, `drills.lua`, `drills_view.lua`, `drills_ui.lua` | Tool state, charging contract, drilling and its interfaces. |
 | 15 | `api_trees.lua`, `chainsaws.lua`, `chainsaw_ui.lua`, `charging_station.lua` | Tree detection, portable saws and the LV Charging Station. |
 | 16 | `advanced_metallurgy.lua`, `refractory_furnace.lua` | Advanced ores, powder metallurgy and refractory processing. |
-| 17 | `api_maploading.lua`, `api_mining.lua`, `quarry_regions.lua`, `quarry.lua`, `quarry_ui.lua`, `quarry_visuals.lua`, `filter_splitter.lua` | Bounded autonomous mining, Quarry controls and filtered item routing. |
-| 18 | `agriculture.lua`, `crafts.lua` | Agriculture API and provider adapters, fertilizer and soil, ordinary equipment and material recipes. |
+| 17 | `api_maploading.lua`, `api_mining.lua`, `quarry_regions.lua`, `quarry.lua`, `quarry_ui.lua`, `quarry_visuals.lua` | Bounded autonomous mining, Quarry controls and filtered item routing. |
+| 18 | `api_railway.lua` | Track and route compilation, railway ownership and movement, geometry, resources and passengers. |
+| 19 | `filter_splitter.lua`, `agriculture.lua`, `crafts.lua` | Agriculture API and provider adapters, fertilizer and soil, ordinary equipment and material recipes. |
 
 ---

@@ -30,6 +30,8 @@ Discovery persists only placement and binding identity. Transient references are
 
 Existing data is read with `core.load_area`. Before requesting a transient engine reference, the manager requires resident data throughout the block and rejects ignore cells. Production also requires the exact target in an active mapblock. The Quarry never calls `emerge_area`. On ordinary restart the bounded discovery index revalidates the saved placement and resumes its live one-second timer with its saved progress. The Quarry has no catch-up handler. Waiting for energy, output space or available terrain releases the excavation lease. Pause, completion and structural failure release station leases. Activation covers only the Quarry and current excavation window. Put generators and output machinery close enough to be in those blocks or independently keep them active.
 
+The railway core registers bounded data-only requests with the same manager. The manager services railway reads and Quarry discovery and leases within the shared acquisition allowance. Data requests recheck the actual node and take no lease. [Railway maploading](railway.md#budgets)
+
 ### Presentation and sorting
 
 The stationary model uses 36 formed mappings and an active controller with the same geometry. The external frame aligns with the markers. A bridge, trolley, scaled shaft, and rotating bit follow the authoritative target. These five optional objects exist only for nearby viewers during work and have no inventory, persistence or collision. The operating panel displays marker and cursor information, power, work, leases and blockage. The boundary view uses temporary particles.

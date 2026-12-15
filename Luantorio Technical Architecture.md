@@ -32,6 +32,7 @@ Start at the [architecture index](docs/architecture/README.md) to find the subsy
 | <a name="26-mv-gantry-quarry-and-filter-splitter"></a>26. MV Gantry Quarry and Filter Splitter | [mining.md](docs/architecture/mining.md#26-mv-gantry-quarry-and-filter-splitter) |
 | <a name="27-organic-fertilizers-and-fertile-soil"></a>27. Organic fertilizers and fertile soil | [agriculture.md](docs/architecture/agriculture.md#27-organic-fertilizers-and-fertile-soil) |
 | <a name="28-ethanol-production-and-portable-fuel"></a>28. Ethanol production and portable fuel | [fluids.md](docs/architecture/fluids.md#28-ethanol-production-and-portable-fuel) |
+| 29. Universal Railway API | [railway.md](docs/architecture/railway.md) |
 
 <details>
 <summary>Original subsection links</summary>

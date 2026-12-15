@@ -25,6 +25,8 @@ Luantorio is an industrial and logistics mod for Luanti. Its internal mod ID is 
 - For recipe processing, verify complete output capacity and revalidate the inputs and balances before mutation. Commit recipe debits, outputs and work as one guarded logical operation with the existing rollback and failure handling. Spent FE stays consumed when work is cancelled or invalidated. Keep historical network deliveries, extraction, drainage and power out of catch-up. Use only the eligible time, actual local resources and free capacity supported by the machine.
 - Luanti saves nodes and ModStorage separately. Preserve checkpoint and reconciliation behavior without assuming crash atomicity. Leave unavailable transfers at the source and reject stale identities during reload or retry.
 
+- Railway reservations and consists own track occupation, vehicle resources and passenger claims. Use bounded existing-data loading, validate the full swept consist and keep rolling-stock projections transient. See [railway architecture](docs/architecture/railway.md).
+
 ## Protection and lifecycle
 
 - Recheck authorization, protection, exact placement or ItemStack identity and applicable callbacks at the mutation boundary. Preserve placement provenance across node transitions. Autonomous mining requires the explicit geological whitelist, authorization for custom protection and compatible dig observers.

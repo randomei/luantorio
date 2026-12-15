@@ -2470,3 +2470,7 @@ msgstr "Восходящий"
 
 msgid "Descending"
 msgstr "Нисходящий"
+
+#: railway_passengers.lua
+msgid "No safe railway exit nearby. Clear a local platform and try again."
+msgstr "Поблизости нет безопасного выхода из поезда. Освободите место для выхода и попробуйте снова."

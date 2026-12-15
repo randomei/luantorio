@@ -183,6 +183,55 @@ function api.register_service(callback)
 end
 
 local discovery_budget, cycle_number = 0, 0
+local data_owners, data_queue = {}, {}
+local data_pending, data_loads = 0, 0
+
+function api.cancel_data(owner)
+    if not data_owners[owner] then return end
+    data_owners[owner] = nil
+    for i = #data_queue, 1, -1 do
+        if data_queue[i] == owner then table.remove(data_queue, i) end
+    end
+    data_pending = data_pending - 1
+end
+
+-- A data request never takes an activation lease. Check the actual target
+-- node even when a previous request for its block has already been serviced.
+function api.request_data(owner, pos)
+    if type(owner) ~= "string" or owner == "" or #owner > 256 or not api.valid_position(pos) then
+        return "invalid_position"
+    end
+    local node = core.get_node_or_nil(pos)
+    if node and node.name ~= "ignore" then return "readable" end
+    local key, origin = api.block(pos)
+    local state = data_owners[owner]
+    if state then
+        if state.key == key or state.status == "pending" then return state.key == key and state.status or "pending" end
+        api.cancel_data(owner)
+    end
+    if data_pending == 256 then return "limit_reached" end
+    data_owners[owner] = {key = key, pos = origin, status = "pending"}
+    data_pending = data_pending + 1
+    data_queue[#data_queue + 1] = owner
+    return "pending"
+end
+
+function api.get_data_statistics()
+    return {pending = #data_queue, owners = data_pending, loads = data_loads}
+end
+
+local function service_data()
+    local owner = table.remove(data_queue, 1)
+    local state = data_owners[owner]
+    core.load_area(state.pos)
+    data_loads = data_loads + 1
+    -- Let the caller inspect the target, including blocks with partial data.
+    state.status = "unavailable"
+    core.after(.25, function()
+        if data_owners[owner] == state then api.cancel_data(owner) end
+    end)
+end
+
 function api.discover(pos)
     if discovery_budget==0 or not api.valid_position(pos) then return false end
     discovery_budget=discovery_budget-1
@@ -194,9 +243,17 @@ local function cycle()
     cycle_number=cycle_number+1
     local discovery_limit=(per_cycle>1 or #queue==0 or cycle_number%2==0) and 1 or 0
     discovery_budget=discovery_limit
+    if discovery_budget > 0 and #data_queue > 0 and math.floor(cycle_number / 2) % 2 == 0 then
+        service_data()
+        discovery_budget = 0
+    end
     for _, callback in ipairs(services) do
         local ok, err = pcall(callback)
         if not ok then core.log("error","[Luantorio] Maploading service failed: "..tostring(err)) end
+    end
+    if discovery_budget > 0 and #data_queue > 0 then
+        service_data()
+        discovery_budget = 0
     end
     local now, budget = core.get_us_time(), per_cycle-discovery_limit+discovery_budget
     discovery_budget=0
@@ -214,6 +271,10 @@ local function cycle()
             if id == owner then table.remove(queue, i); break end
         end
         if state.status == "ready" then state.queued = false else queue[#queue+1] = owner end
+    end
+    while budget > 0 and #data_queue > 0 do
+        service_data()
+        budget = budget - 1
     end
     core.after(.25, cycle)
 end
