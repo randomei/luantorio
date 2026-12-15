@@ -129,7 +129,7 @@ The score was **24/30**. The first export review led to a woven atlas material a
 - Existing work-key validation and shared batch commit are in [api_machines.lua](../../api_machines.lua) and [api_batch.lua](../../api_batch.lua).
 - Machine logic, UI and generated presentation are in [industrial_sieve.lua](../../industrial_sieve.lua), [industrial_sieve_ui.lua](../../industrial_sieve_ui.lua) and [industrial_sieve_geometry.lua](../../industrial_sieve_geometry.lua).
 - The model sources, shared woven material, generated meshes, atlases, original item sprites, particle sprite and work audio are under `tools/`, `models/`, `textures/` and `sounds/`. The two English and Russian catalogs were extended in [locale](../../locale/).
-- The [architecture](../../Luantorio%20Technical%20Architecture.md#22-industrial-sieve-and-ore-processing), [workspace notes](../../AGENTS.md), server and client fixtures and preview files document the new progression and its verification.
+- The [architecture](../../docs/architecture/machines.md#22-industrial-sieve-and-ore-processing), [workspace notes](../../AGENTS.md), server and client fixtures and preview files document the new progression and its verification.
 
 ### Live integration and throughput
 
@@ -145,12 +145,12 @@ The English session rendered construction and all four formed orientations, acti
 
 | View | Screenshot |
 | --- | --- |
-| Construction and formed | [Construction](../../screenshots/industrial-sieve/industrial-sieve-construction.png) · [Formed](../../screenshots/industrial-sieve/industrial-sieve-formed.png) |
-| Alternate facings | [Rotation 1](../../screenshots/industrial-sieve/industrial-sieve-rotation-1.png) · [Rotation 2](../../screenshots/industrial-sieve/industrial-sieve-rotation-2.png) · [Rotation 3](../../screenshots/industrial-sieve/industrial-sieve-rotation-3.png) |
-| Active model | [Working indicator and belts](../../screenshots/industrial-sieve/industrial-sieve-active.png) |
-| English UI | [Ore processing](../../screenshots/industrial-sieve/industrial-sieve-ore-processing.png) · [Dirt processing](../../screenshots/industrial-sieve/industrial-sieve-dirt-processing.png) |
-| Output handling | [Dual outputs](../../screenshots/industrial-sieve/industrial-sieve-dual-output.png) · [Blocked Gravel](../../screenshots/industrial-sieve/industrial-sieve-output-blocked.png) |
-| Russian UI | [Dirt processing](../../screenshots/industrial-sieve/industrial-sieve-ui-ru.png) |
+| Construction and formed | [Construction](../../screenshots/industrial-sieve/industrial-sieve-construction.jpg) · [Formed](../../screenshots/industrial-sieve/industrial-sieve-formed.jpg) |
+| Alternate facings | [Rotation 1](../../screenshots/industrial-sieve/industrial-sieve-rotation-1.jpg) · [Rotation 2](../../screenshots/industrial-sieve/industrial-sieve-rotation-2.jpg) · [Rotation 3](../../screenshots/industrial-sieve/industrial-sieve-rotation-3.jpg) |
+| Active model | [Working indicator and belts](../../screenshots/industrial-sieve/industrial-sieve-active.jpg) |
+| English UI | [Ore processing](../../screenshots/industrial-sieve/industrial-sieve-ore-processing.jpg) · [Dirt processing](../../screenshots/industrial-sieve/industrial-sieve-dirt-processing.jpg) |
+| Output handling | [Dual outputs](../../screenshots/industrial-sieve/industrial-sieve-dual-output.jpg) · [Blocked Gravel](../../screenshots/industrial-sieve/industrial-sieve-output-blocked.jpg) |
+| Russian UI | [Dirt processing](../../screenshots/industrial-sieve/industrial-sieve-ui-ru.jpg) |
 
 ### Limits and Task 10 follow-up
 

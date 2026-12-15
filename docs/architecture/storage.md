@@ -1,0 +1,32 @@
+# Item storage
+
+[Architecture index](README.md)
+
+## 3. Storage System & Universal API (`api_storage.lua`)
+
+Caches and strongboxes are passive. Their inventories change through player interaction or calls to `luantorio.storage`.
+
+### Universal Storage API Methods
+
+* `luantorio.storage.insert(pos, item_name, count, source_pos)` returns the leftover count. It routes items to caches, strongboxes, belts, lifts, the generator's fuel slot, electric machine inputs, or custom handlers in `luantorio.logistics.inserters`. Splitters, mergers, and the Basic Turret use those handlers. Pass the optional `source_pos` during automation so the receiving block can validate its input face.
+* `luantorio.storage.extract(pos, item_name, count)` returns the count extracted from a cache or strongbox.
+* `luantorio.storage.extract_any(pos, max_count, target_pos)` returns the item name and extracted count, or `nil, 0` on failure. Belt tails and lift entrances use it to pull from caches, strongboxes, and electric machine outputs. Pass the optional `target_pos` for the output face check.
+* Cache deposits and automated pulls from Strongboxes and machine outputs accept stacks with zero wear and empty metadata. Preserve those checks when carrying stacks through the name-and-count APIs.
+
+### Multiblock Cache Network (`luantorio:cache`)
+
+* A cache holds 5,000 items of one type. Orthogonally adjacent caches can form a network of up to 100 blocks with a capacity of 500,000 items.
+* When more than 100 caches are physically connected, each cache operates on its local contents until the component is split into groups of 100 or fewer. The size check includes existing unloaded mapblocks.
+* Adjacent caches with matching orientation and compatible contents share a continuous front panel. Hidden variants encode a four-edge connection mask, preserve facedir and metadata, and drop the standard Cache. The separate `luantorio:cache_icon` entity shows the locally stored item on the front and is recreated on mapblock activation.
+* `get_cache_network(start_pos, forced_item)` uses breadth-first search to find the connected caches that are empty or hold the matching item. It returns the member positions, item name, total count, and total capacity. Member positions are sorted by hash.
+* `set_cache_network(network, item_name, new_total)` fills each member up to its capacity in order and updates the network infotext with the item and total.
+
+### Node Interaction & Mining Protection (`cache.lua` & `strongbox.lua`)
+
+* Digging a cache or strongbox requires permission, empty local storage, and a tool with the `cracky` capability. A cache can be dug if its local count is zero while other members still hold items.
+* Left-click a cache with an empty hand or a tool without `cracky` to withdraw up to one stack, prioritizing the selected hotbar slot. Hold Sneak to withdraw as much as the inventory can hold. A tool with `cracky` uses the click for digging.
+* Right-click a cache to deposit the wielded stack. Right-click the same cache twice within one second to deposit matching items from the entire player inventory.
+* A strongbox has an 8×4 `main` inventory and supports shift-clicking via `listring`.
+* Both storage nodes call `luantorio.conveyor.update_adjacent(pos)` after placement and removal.
+
+---

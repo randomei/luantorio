@@ -1,6 +1,6 @@
 # Integrate with Luanti
 
-Read the current [Multiblock and formed variant contracts](../../../../Luantorio%20Technical%20Architecture.md#12-universal-multiblock-api-v1),
+Read the current [Multiblock and formed variant contracts](../../../../docs/architecture/multiblock.md#12-universal-multiblock-api-v1),
 [registration and lifecycle code](../../../../api_multiblock.lua),
 and [visual implementation](../../../../api_multiblock_visuals.lua).
 Confirm the installed engine version and consult that exact tag of Luanti's

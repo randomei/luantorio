@@ -1,6 +1,6 @@
 # Tier 2 Task 08 verification
 
-The MV Assembler adds one obtainable controller, one structure, nine exclusive component recipes and nine original 32×32 RGBA item icons. It uses the shared Energy, Storage, conveyor, Multiblock and machine UI APIs. The Alloy Furnace and Assembler share two-input recipe validation and resource commits. The bound item adapter splits bulk offers into normal ItemStacks so an oversized delivery leaves a remainder. [Technical Architecture, Section 20](../../Luantorio%20Technical%20Architecture.md#20-mv-assembler)
+The MV Assembler adds one obtainable controller, one structure, nine exclusive component recipes and nine original 32×32 RGBA item icons. It uses the shared Energy, Storage, conveyor, Multiblock and machine UI APIs. The Alloy Furnace and Assembler share two-input recipe validation and resource commits. The bound item adapter splits bulk offers into normal ItemStacks so an oversized delivery leaves a remainder. [Technical Architecture, Section 20](../../docs/architecture/mv-machines.md#20-mv-assembler)
 
 ## Run the checks
 

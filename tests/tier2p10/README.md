@@ -1,6 +1,6 @@
 # Tier 2 Task 10 verification
 
-**Status. Tier 2 is ready with documented non-blocking limitations for Minetest Game.** Heavy Industry and agriculture passed the five representative factory fixtures on Luanti 5.18.1. Task 10.1 adds biofuel and Farming Redo fertilization. [Current biofuel and Farming Redo verification](biofuel/README.md) The performance results describe the tested worlds and workloads. [Architecture](../../Luantorio%20Technical%20Architecture.md#27-organic-fertilizers-and-fertile-soil) · [Production balance](production_balance.md) · [Measurements](performance.md)
+**Status. Tier 2 is ready with documented non-blocking limitations for Minetest Game.** Heavy Industry and agriculture passed the five representative factory fixtures on Luanti 5.18.1. Task 10.1 adds biofuel and Farming Redo fertilization. [Current biofuel and Farming Redo verification](biofuel/README.md) The performance results describe the tested worlds and workloads. [Architecture](../../docs/architecture/agriculture.md#27-organic-fertilizers-and-fertile-soil) · [Production balance](production_balance.md) · [Measurements](performance.md)
 
 ## Agriculture and safety
 

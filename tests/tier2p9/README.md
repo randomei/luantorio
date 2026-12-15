@@ -1,6 +1,6 @@
 # Tier 2 Task 09 verification
 
-Conveyor T2 and Conveyor Lift T2 use the same virtual transport scheduler as T1. Both move at 8 blocks/s, hold one item per physical block and use no FE. Belts and lifts connect directly within a tier. Caches, strongboxes, machines, Splitters and Mergers can serve either tier through their existing faces and limits. [Architecture and crafting recipes](../../Luantorio%20Technical%20Architecture.md#4-tiered-virtual-conveyor-pipelines)
+Conveyor T2 and Conveyor Lift T2 use the same virtual transport scheduler as T1. Both move at 8 blocks/s, hold one item per physical block and use no FE. Belts and lifts connect directly within a tier. Caches, strongboxes, machines, Splitters and Mergers can serve either tier through their existing faces and limits. [Architecture and crafting recipes](../../docs/architecture/transport.md#4-tiered-virtual-conveyor-pipelines)
 
 ## Run the checks
 

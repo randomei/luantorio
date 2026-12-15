@@ -72,7 +72,7 @@ Air right-click and sneak-right-click on a node open maintenance. Ordinary node 
 - Runtime and interfaces in [api_drills.lua](../../api_drills.lua), [api_chargeable.lua](../../api_chargeable.lua), [drills.lua](../../drills.lua), [drills_ui.lua](../../drills_ui.lua), [charging_station.lua](../../charging_station.lua), and [init.lua](../../init.lua).
 - English and Russian strings in [luantorio.en.po](../../locale/luantorio.en.po) and [luantorio.ru.po](../../locale/luantorio.ru.po).
 - The three redesigned tools use 128×128 inventory icons and separate 512×512 tool-only and two-handed renders. The [Blender models and render script](../../tools/render_drill_wield.py) generate the icons, poses, and spin frames. The [frame packer](../../tools/pack_drill_spin.py) builds the animation sheets. The [media generator](../../tools/generate_drill_media.py) builds the head sprites, mode icons, station tiles, and 0.31-second mono Ogg Vorbis sound.
-- Runtime fixture and actual client capture script in [init.lua](init.lua) and [capture.py](capture.py). The [existing Assembler regression](../tier2p8/init.lua) accounts for the new catalog entry. Handbook and maintenance rules in [Technical Architecture](../../Luantorio%20Technical%20Architecture.md) and [AGENTS.md](../../AGENTS.md).
+- Runtime fixture and actual client capture script in [init.lua](init.lua) and [capture.py](capture.py). The [existing Assembler regression](../tier2p8/init.lua) accounts for the new catalog entry. Handbook and maintenance rules in [Technical Architecture index](../../docs/architecture/README.md) and [AGENTS.md](../../AGENTS.md).
 
 ## Verification
 

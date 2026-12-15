@@ -22,7 +22,7 @@ This task adds [cases.json](cases.json), [the local checks](test_workflow.py),
 [the reproduction guide](README.md), this report and five selected fixture
 previews under [previews/](previews/). It updates the
 [Toolkit guide](../../tools/README-modeler.md),
-[technical architecture](../../Luantorio%20Technical%20Architecture.md) and
+[technical architecture](../../docs/architecture/modeling.md#19-luantorio-multiblock-modeler-codex-skill) and
 [workspace rules](../../AGENTS.md). Production Lua, generated geometry,
 models, textures, sounds and the plant's ownership inventory retained their
 before-and-after checksums. The Service Module variants used for evaluation

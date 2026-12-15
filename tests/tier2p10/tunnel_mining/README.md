@@ -1,6 +1,6 @@
 # Task 10.1e verification
 
-The tunnel modes run through Luantorio's existing native drill callbacks. English and Russian were checked on Luanti 5.18.1 in disposable Minetest Game worlds. [Task specification](../../../Task%2010.1e.md) · [Drill architecture](../../../Luantorio%20Technical%20Architecture.md#tunnel-mining) · [Luanti 5.18.1 Lua API](https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md)
+The tunnel modes run through Luantorio's existing native drill callbacks. English and Russian were checked on Luanti 5.18.1 in disposable Minetest Game worlds. [Task specification](../../../Task%2010.1e.md) · [Drill architecture](../../../docs/architecture/tools.md#tunnel-mining) · [Luanti 5.18.1 Lua API](https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md)
 
 ## Geometry and clearance
 

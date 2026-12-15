@@ -34,8 +34,11 @@ not expand the requested scope.
 
 ## Inspect, plan, and design
 
-1. **Inspect.** Read applicable `AGENTS.md`, the relevant sections of
-   `Luantorio Technical Architecture.md` and `tools/README-modeler.md`. Check
+1. **Inspect.** Read applicable `AGENTS.md`. Use the
+   [architecture index](../../../docs/architecture/README.md) to select the relevant
+   subsystem documents, including [modeling](../../../docs/architecture/modeling.md)
+   and the [multiblock API](../../../docs/architecture/multiblock.md). Read
+   [the Toolkit guide](../../../tools/README-modeler.md). Check
    the working tree, approved user specification, actual Lua definition,
    model sources, generated assets, and `.modeler/ID.json`. Confirm the
    installed Toolkit CLI and relevant interfaces before choosing commands.

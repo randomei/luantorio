@@ -29,7 +29,7 @@ def prepare_project(workspace, *, include_skill):
     top_level = ["AGENTS.md", "Luantorio Technical Architecture.md", ".gitignore", "mod.conf"]
     for entry in [*top_level, *[p.name for p in ROOT.glob("*.lua")]]:
         shutil.copy2(ROOT / entry, workspace / entry)
-    entries = ["tools", "models", "textures", "sounds", "locale", "screenshots", ".modeler",
+    entries = ["docs/architecture", "tools", "models", "textures", "sounds", "locale", "screenshots", ".modeler",
                "tests/modeler", "tests/tier2p7"]
     if include_skill:
         entries.append(str(SKILL_PATH))

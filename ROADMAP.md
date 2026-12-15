@@ -10,4 +10,4 @@
 | 5 | Space Age | Future planning |
 | 6 | Interplanetary Industry | Future planning |
 
-Future agriculture work may include chemical fertilizers and phosphate processing, irrigation, greenhouses, hydroponics, farm automation and extraterrestrial cultivation. The implemented behavior and evidence for Tier 2 are recorded in the technical architecture and the Task 10 and 10.1 verification reports. [Technical architecture](Luantorio%20Technical%20Architecture.md) · [Task 10 verification](tests/tier2p10/README.md) · [Task 10.1 verification](tests/tier2p10/biofuel/README.md)
+Future agriculture work may include chemical fertilizers and phosphate processing, irrigation, greenhouses, hydroponics, farm automation and extraterrestrial cultivation. The implemented behavior and evidence for Tier 2 are recorded in the technical architecture and the Task 10 and 10.1 verification reports. [Technical architecture index](docs/architecture/README.md) · [Task 10 verification](tests/tier2p10/README.md) · [Task 10.1 verification](tests/tier2p10/biofuel/README.md)

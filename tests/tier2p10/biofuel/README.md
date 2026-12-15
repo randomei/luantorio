@@ -1,6 +1,6 @@
 # Tier 2 Task 10.1 verification
 
-Luanti 5.18.1 ran the biofuel tests in disposable Minetest Game worlds. The live world and its inventory were left untouched. [Specification](../../../Tier2p10.1.md) · [Technical architecture](../../../Luantorio%20Technical%20Architecture.md#28-ethanol-production-and-portable-fuel) · [Luanti Lua API at 5.18.1](https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md)
+Luanti 5.18.1 ran the biofuel tests in disposable Minetest Game worlds. The live world and its inventory were left untouched. The original task specification was `Tier2p10.1.md`, absent from this checkout. [Technical architecture](../../../docs/architecture/fluids.md#28-ethanol-production-and-portable-fuel) · [Luanti Lua API at 5.18.1](https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md)
 
 ## Production and compatibility
 

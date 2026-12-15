@@ -20,7 +20,7 @@ Do not implement rails, locomotives, wagons, passenger transportation or automat
 Read the current:
 
 - `AGENTS.md`
-- `Luantorio Technical Architecture.md`
+- [Handheld tools architecture](docs/architecture/tools.md#tunnel-mining)
 - `api_drills.lua`
 - `api_tool_fuel.lua`
 - `drills.lua`
@@ -458,7 +458,7 @@ Update:
 
 ```text
 AGENTS.md
-Luantorio Technical Architecture.md
+docs/architecture/tools.md
 ```
 
 Document the actual mode identifiers, coordinate patterns, resource accounting, preview implementation and known clearance limitations.

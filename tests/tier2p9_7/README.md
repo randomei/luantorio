@@ -1,6 +1,6 @@
 # Tier 2 Task 09.7 verification
 
-The Quarry adds one MV Assembler component, three obtainable nodes, 36 hidden formed mappings and an active controller. Its three shaped crafts make the controller, four markers, and the Filter Splitter. The Excavation, Mapblock Loading and region APIs live in `api_mining.lua`, `api_maploading.lua`, and `quarry_regions.lua`. The Quarry shares the established multiblock, power, storage and Factory Wrench interfaces. The Filter Splitter shares the conveyor junction path. The full construction recipes, coordinate convention, limits and recovery semantics are documented in the architecture. [Technical architecture](../../Luantorio%20Technical%20Architecture.md#26-mv-gantry-quarry-and-filter-splitter)
+The Quarry adds one MV Assembler component, three obtainable nodes, 36 hidden formed mappings and an active controller. Its three shaped crafts make the controller, four markers, and the Filter Splitter. The Excavation, Mapblock Loading and region APIs live in `api_mining.lua`, `api_maploading.lua`, and `quarry_regions.lua`. The Quarry shares the established multiblock, power, storage and Factory Wrench interfaces. The Filter Splitter shares the conveyor junction path. The full construction recipes, coordinate convention, limits and recovery semantics are documented in the architecture. [Technical architecture](../../docs/architecture/mining.md#26-mv-gantry-quarry-and-filter-splitter)
 
 ## Dedicated server
 

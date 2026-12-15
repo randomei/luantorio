@@ -5,7 +5,7 @@ This change adds three ore nodes, 26 ordinary items, one obtainable controller, 
 - `advanced_metallurgy.lua` registers geology, items and production recipes. `refractory_furnace.lua` registers the structure, controller craft and operating effects.
 - `api_mv_processor.lua` holds the controller behavior shared by the MV Assembler and Refractory Furnace. `api_recipes.lua`, `api_batch.lua` and `alloy_furnace_ui.lua` support an optional Input B. Existing Assembler signatures and fields remain compatible with saved controllers. `assembler.lua` uses that shared implementation.
 - `api_drills.lua`, `drills.lua` and `drills_ui.lua` add the Carbide head, geological eligibility and four-choice interface. `init.lua` loads the content. Both gettext catalogs include the additional names and labels.
-- `tools/machine_models/refractory_furnace` owns the model source. The build installs its inventory, Lua geometry, textures and meshes. `tools/generate_metallurgy_media.py` draws the new item sprites and stone overlays at 32×32. [Runtime contracts](../../Luantorio%20Technical%20Architecture.md#25-advanced-and-powder-metallurgy)
+- `tools/machine_models/refractory_furnace` owns the model source. The build installs its inventory, Lua geometry, textures and meshes. `tools/generate_metallurgy_media.py` draws the new item sprites and stone overlays at 32×32. [Runtime contracts](../../docs/architecture/metallurgy.md#25-advanced-and-powder-metallurgy)
 
 ## Geology
 

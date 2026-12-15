@@ -17,7 +17,7 @@ This is primarily a UI migration and refactoring task. Do not redesign the Const
 
 Before implementation:
 
-- Read `AGENTS.md` and `Luantorio Technical Architecture.md`.
+- Read `AGENTS.md` and the [shared machine interface contract](docs/architecture/machines.md#shared-forge-and-constructor-interface).
 - Inspect the current Forge implementation in `forge.lua`.
 - Inspect `api_machine_ui.lua` or the equivalent shared UI implementation.
 - Inspect `constructor.lua`, `api_machines.lua`, `api_recipes.lua`, and `api_energy.lua`.
@@ -355,7 +355,7 @@ Do not introduce untranslated interface strings.
 | `forge.lua` | Shared UI compatibility adjustments only if required |
 | `textures/` | Electrical UI assets if required |
 | `locale/` | Missing English and Russian translations |
-| `Luantorio Technical Architecture.md` | Document the unified machine UI |
+| `docs/architecture/machines.md` | Document the unified machine UI |
 
 Adjust the exact file list according to the current repository architecture.
 
