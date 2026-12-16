@@ -24,7 +24,8 @@ shutil.copyfile(fixture / "model_native.lua", probe / "init.lua")
 server_conf = output / "server.conf"
 server_conf.write_text("bind_address = 127.0.0.1\nserver_announce = false\nmg_name = singlenode\n"
                        "fixed_map_seed = 1149\ndedicated_server_step = .05\nactive_block_mgmt_interval = .2\n"
-                       "enable_damage = false\ndefault_privs = interact, shout\n")
+                       "enable_damage = false\ndefault_privs = interact, shout\n"
+                       f"coal_locomotive_fixture = {os.getenv('RAIL_TEST_COAL_ENGINE', 'false')}\n")
 client_conf = output / "client.conf"
 client_conf.write_text("screen_w = 1100\nscreen_h = 720\nfov = 54\nvsync = false\nfps_max = 30\n"
                        "enable_sound = false\nshow_debug = false\n")

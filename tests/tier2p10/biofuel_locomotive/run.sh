@@ -4,8 +4,14 @@ fixture=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$fixture/../../.." && pwd)
 output=$(realpath -m "${1:-$(mktemp -d)}")
 depth=${BIOFUEL_TEST_DEPTH:-512}
-deadline=${BIOFUEL_TEST_TIMEOUT:-$((180 + 4 * depth))}
 port=${LUANTI_TEST_PORT:-30998}
+marker='BIOFUEL LOCOMOTIVE'
+seconds_per_depth=4
+if [[ ${RAIL_TEST_COAL_ENGINE:-false} == true ]]; then
+    marker='COAL LOCOMOTIVE'
+    seconds_per_depth=7
+fi
+deadline=${BIOFUEL_TEST_TIMEOUT:-$((180 + seconds_per_depth * depth))}
 world="$output/world"
 mkdir -p "$output"
 mkdir "$world"
@@ -27,6 +33,7 @@ server_unload_unused_data_timeout = 4
 disallow_empty_password = false
 enable_damage = false
 biofuel_locomotive_test_depth = $depth
+coal_locomotive_fixture = ${RAIL_TEST_COAL_ENGINE:-false}
 default_privs = interact, shout
 EOT
 printf 'enable_sound = false\nscreen_w = 720\nscreen_h = 480\nfps_max = 15\n' > "$output/client.conf"
@@ -64,7 +71,7 @@ for boot in first restart; do
     wait "$server" || { tail -45 "$output/$boot.log"; exit 1; }
     kill "$client" 2>/dev/null || true
     wait "$client" 2>/dev/null || true
-    if [[ $boot == first ]]; then rg 'BIOFUEL LOCOMOTIVE CHECKPOINT' "$output/$boot.log"; fi
+    if [[ $boot == first ]]; then rg "$marker (STATIONARY PASS|CHECKPOINT)" "$output/$boot.log"; fi
 done
-rg 'BIOFUEL LOCOMOTIVE (LEG|MOTION PASS)' "$output/restart.log"
-rg -q 'BIOFUEL LOCOMOTIVE MOTION PASS' "$output/restart.log"
+rg "$marker (RESTART PASS|LEG|MOTION PASS)" "$output/restart.log"
+rg -q "$marker MOTION PASS" "$output/restart.log"

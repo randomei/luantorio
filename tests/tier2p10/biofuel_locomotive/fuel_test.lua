@@ -1,8 +1,24 @@
 local fuel = dofile("railway_fuel.lua")
+local coal = arg and arg[1] == "coal"
+local base_rate, wagon_rate = coal and .60 or .20, coal and .15 or .05
 local model = {
     units_per_liter = 400, base_units_per_node = .20, wagon_units_per_node = .05,
     level_multiplier = 1, uphill_multiplier = 2, downhill_multiplier = .5,
 }
+if coal then
+    luantorio = {railway = {register_vehicle = function() return true end}}
+    core = {get_translator = function() return function(value) return value end end}
+    dofile("coal_rolling_stock.lua")
+    local profile = luantorio.coal_rolling_stock
+    assert(profile.id == "luantorio:coal_locomotive" and profile.max_wagons == 4)
+    assert(profile.propulsion.capacity == 8000 and profile.fuel_supply.units_per_item == 400)
+    assert(profile.fuel_supply.item == "default:coal_lump" and not profile.cargo and not profile.seats)
+    local motion = profile.propulsion
+    assert(motion.level == 4 and motion.uphill == 2 and motion.downhill == 2 and motion.curve == 2)
+    assert(motion.acceleration == 2 and motion.braking == 4)
+    model = motion.fuel_model
+    assert(model.units_per_liter == nil)
+end
 local prop = assert(fuel.register({fuel_model = model}))
 local legacy = assert(fuel.register({units_per_node = 1}))
 assert(not fuel.register({fuel_model = model, units_per_node = 1}))
@@ -40,13 +56,13 @@ local function reference(track, vehicles, engine, a, b)
         for _, vehicle in ipairs(vehicles) do
             local lo = math.max(math.min(a, b) + vehicle.offset, track.distances[e])
             local hi = math.min(math.max(a, b) + vehicle.offset, track.distances[e + 1])
-            cost = cost + math.max(0, hi - lo) * multiplier * (vehicle == engine and .20 or .05)
+            cost = cost + math.max(0, hi - lo) * multiplier * (vehicle == engine and base_rate or wagon_rate)
         end
     end
     return cost
 end
 
-for _, wagon_count in ipairs({0, 1, 4, 8}) do
+for _, wagon_count in ipairs(coal and {0, 1, 2, 4} or {0, 1, 4, 8}) do
     for _, locomotive_first in ipairs({true, false}) do
         local vehicles = {}
         for i = 0, wagon_count do vehicles[#vehicles + 1] = {offset = i * 1.95, orientation = -1} end
@@ -58,7 +74,7 @@ for _, wagon_count in ipairs({0, 1, 4, 8}) do
             for _, direction in ipairs({1, -1}) do
                 local multiplier = ({[-1] = .5, [0] = 1, [1] = 2})[grade * direction]
                 close(fuel.cost(uniform, vehicles, engine, prop, 15, 15 + direction * 7), 7 *
-                    (.20 + .05 * wagon_count) * multiplier)
+                    (base_rate + wagon_rate * wagon_count) * multiplier)
             end
         end
         local grades = {}
@@ -94,8 +110,9 @@ for _, wagon_count in ipairs({0, 1, 4, 8}) do
 end
 
 local straight, engine = route({0, 0, 0, 0, 0}), {offset = 0, fuel = 1, fuel_credit = 0}
+engine.fuel = coal and 3 or 1
 local target, cost, exhausted = fuel.affordable(straight, {engine}, engine, prop, 0, 5)
-assert(target == 5 and cost == 1 and exhausted)
+assert(target == 5 and cost == engine.fuel and exhausted)
 fuel.debit(engine, cost)
 assert(engine.fuel == 0 and engine.fuel_credit == 0)
 assert(fuel.affordable(straight, {engine}, engine, prop, 0, 5) == 0)
@@ -111,4 +128,15 @@ assert(engine.fuel == 2000 and engine.fuel_credit == 0)
 engine.fuel, engine.fuel_credit = 1999, .9999999999999999
 target, cost, exhausted = fuel.affordable(straight, {engine}, engine, {units_per_node = 1000}, 0, 2)
 assert(target < 2 and cost < 2000 and exhausted)
-print("BIOFUEL LOCOMOTIVE FUEL PASS")
+if coal then
+    local grade, cars = {}, {}
+    for i = 1, 2056 do grade[i] = 1 end
+    for i = 0, 4 do cars[i + 1] = {offset = i * 1.95} end
+    local slope = route(grade)
+    local distance = 2048 * math.sqrt(2)
+    local forward = fuel.cost(slope, cars, cars[1], prop, 0, distance)
+    local reverse = fuel.cost(slope, cars, cars[1], prop, distance, 0)
+    close((forward + reverse) / 400, distance * 1.2 * 2.5 / 400)
+    assert(forward + reverse > 8000)
+end
+print((coal and "COAL" or "BIOFUEL") .. " LOCOMOTIVE FUEL PASS")

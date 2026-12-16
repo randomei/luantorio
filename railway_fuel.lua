@@ -5,7 +5,6 @@ local function number(value, lower, upper)
 end
 
 local model_limits = {
-    units_per_liter = {1, 1000000000},
     base_units_per_node = {0.001, 10000},
     wagon_units_per_node = {0, 10000},
     level_multiplier = {0.01, 100},
@@ -23,14 +22,19 @@ function fuel.register(propulsion)
     if propulsion.units_per_node ~= nil or type(propulsion.fuel_model) ~= "table" then return nil end
     local model = {}
     for key in pairs(propulsion.fuel_model) do
-        if not model_limits[key] then return nil end
+        if not model_limits[key] and key ~= "units_per_liter" then return nil end
     end
     for key, limits in pairs(model_limits) do
         local value = propulsion.fuel_model[key]
         if not number(value, limits[1], limits[2]) then return nil end
         model[key] = value
     end
-    if model.units_per_liter % 1 ~= 0 then return nil end
+    -- Older structured profiles may still declare a presentation denomination.
+    local legacy_liters = propulsion.fuel_model.units_per_liter
+    if legacy_liters ~= nil then
+        if not number(legacy_liters, 1, 1000000000) or legacy_liters % 1 ~= 0 then return nil end
+        model.units_per_liter = legacy_liters
+    end
     return {fuel_model = model}
 end
 

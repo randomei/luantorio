@@ -40,6 +40,11 @@ shaped("luantorio:wrench", {
     {iron_rod, iron_rod, ""},
     {"", iron_rod, ""},
 })
+shaped("luantorio:coal_locomotive", {
+    {iron_plate, iron_rod, iron_plate},
+    {industrial_casing, "default:furnace", industrial_casing},
+    {"luantorio:bronze_bushing", iron_gear, "luantorio:bronze_bushing"},
+})
 shaped("luantorio:cable_lv 6", {
     {"", copper_wire, ""},
     {copper_wire, tin_plate, copper_wire},

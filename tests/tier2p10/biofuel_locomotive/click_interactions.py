@@ -14,7 +14,7 @@ link = display.Display()
 
 
 def wait_for(stage):
-    deadline = time.monotonic() + 14
+    deadline = time.monotonic() + (35 if stage == "craft_locomotive" else 14)
     while time.monotonic() < deadline:
         if f"BIOFUEL CLICKS {stage}\n" in (output / "server.log").read_text():
             return
@@ -60,16 +60,18 @@ def click(button=1, pos=None):
     link.sync()
 
 
-wait_for("craft_engine")
+coal = os.environ.get("RAIL_TEST_COAL_ENGINE") == "true"
+wait_for("craft_locomotive" if coal else "craft_engine")
 time.sleep(.4)
 window().set_input_focus(X.RevertToParent, X.CurrentTime)
 key("i")
 time.sleep(.35)
-capture("craft_engine")
-click(pos=(700, 248))
-click(pos=(318, 474))
-wait_for("craft_locomotive")
-time.sleep(.25)
+if not coal:
+    capture("craft_engine")
+    click(pos=(700, 248))
+    click(pos=(318, 474))
+    wait_for("craft_locomotive")
+    time.sleep(.25)
 capture("craft_locomotive")
 click(pos=(700, 248))
 click(pos=(318, 474))

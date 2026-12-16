@@ -8,11 +8,15 @@ local layout = core.settings:get("railway_core_layout") or "grades"
 local speed = tonumber(core.settings:get("railway_core_speed")) or 8
 local grade_speed = tonumber(core.settings:get("railway_core_grade_speed")) or 4
 local passenger_faults = core.settings:get_bool("railway_core_passenger_faults", false)
+local passenger_only = core.settings:get_bool("railway_core_passenger_only", false)
 local production = (suite == "native" or suite == "faults")
     and core.settings:get_bool("railway_core_production_engine", false)
+local coal = core.settings:get_bool("railway_core_coal_engine", false)
 if suite == "geometry" then
     core.after(0, function()
-        dofile(path .. "/geometry_test.lua")(core.settings:get_bool("railway_core_production_engine", false))
+        local profile = coal and luantorio.coal_rolling_stock
+            or core.settings:get_bool("railway_core_production_engine", false) and luantorio.biofuel_rolling_stock
+        dofile(path .. "/geometry_test.lua")(profile)
         core.request_shutdown("geometry test complete", false, 0)
     end)
     return
@@ -25,7 +29,11 @@ if suite == "native" then
     if speed == 16 then profiles.locomotive.propulsion.acceleration = 8 end
 end
 for _, def in pairs(profiles) do assert(api.register_vehicle(def)) end
-if production then profiles.locomotive = luantorio.biofuel_rolling_stock end
+if coal then
+    profiles.locomotive = luantorio.coal_rolling_stock
+elseif production then
+    profiles.locomotive = luantorio.biofuel_rolling_stock
+end
 assert(not api.register_vehicle({id = "railway_fixture:invalid", version = 1, role = "wagon"}))
 
 local function log(fmt, ...)
@@ -239,9 +247,20 @@ end
 
 local function native(route, a, b)
     local ctx = {player = a}
-    local ids, group = make_group(route, a, {profiles.locomotive, profiles.freight, profiles.passenger, profiles.passenger})
-    load_resources(ids, a)
+    local middle = passenger_only and profiles.passenger or profiles.freight
+    local ids, group = make_group(route, a, {profiles.locomotive, middle, profiles.passenger, profiles.passenger})
+    if passenger_only then
+        assert(api.change_fuel(ids[1], 500, {player = a, generation = api.get_vehicle(ids[1]).generation}, true) == 500)
+    else
+        load_resources(ids, a)
+    end
     assert(api.set_rider_access(group, b:get_player_name(), true, ctx))
+    local denied = {player = b, generation = api.get_vehicle(ids[1]).generation}
+    local changed, reason = api.change_fuel(ids[1], 400, denied, true)
+    assert(changed == 0 and reason == "access_denied")
+    local removed
+    removed, reason = api.remove_vehicle(ids[1], denied)
+    assert(not removed and reason == "access_denied")
     a:set_pos(V.new(x + 1, -.48, z0 + 4))
     b:set_pos(V.new(x + 1, -.48, z0 + 6))
     core.after(.6, function()
@@ -263,7 +282,7 @@ local function native(route, a, b)
             assert(a:get_hp() == hp_a and b:get_hp() == hp_b)
             local props = a:get_properties()
             assert(math.abs(props.eye_height - .8) < 1e-5 and props.collisionbox[5] == 1)
-            assert(api.get_cargo(ids[2])[cargo_item] == 93)
+            assert(api.get_cargo(ids[2])[cargo_item] == (not passenger_only and 93 or nil))
             local pitch = math.max(math.abs(parent_a:get_rotation().x), math.abs(parent_b:get_rotation().x))
             max_pitch = math.max(max_pitch, pitch)
             if pitch > .7 then max_grade_speed = math.max(max_grade_speed, api.get_status(group).speed) end
@@ -282,11 +301,11 @@ local function native(route, a, b)
                     local engine, stats = api.get_vehicle(ids[1]), api.get_statistics()
                     local end_distance = total - .55 - 3 * 1.95
                     local used = 2 * (end_distance - .55)
-                    if production then
+                    if production or coal then
                         local record, group_record = api.get_route(route), api.get_consist(group)
                         used = 0
                         for _, vehicle in ipairs(group_record.vehicles) do
-                            local rate = vehicle.id == ids[1] and .20 or .05
+                            local rate = vehicle.id == ids[1] and (coal and .60 or .20) or (coal and .15 or .05)
                             for i = 1, #record.positions - 1 do
                                 local lower = math.max(record.distances[i], .55 + vehicle.offset)
                                 local upper = math.min(record.distances[i + 1], end_distance + vehicle.offset)
@@ -298,10 +317,10 @@ local function native(route, a, b)
                     assert(math.abs(engine.fuel + engine.fuel_credit - (500 - used)) < 1e-5)
                     if layout == "grades" then assert(max_pitch > .7) end
                     assert(math.max(forward.max_speed, reverse.max_speed) >= speed * .95)
-                    log("PASS native layout=%s requested=%d peak=%.3f grade_peak=%.3f pitch_deg=%.2f hp=%d/%d cargo=93 p95_us=%d entities=%d",
+                    log("PASS native layout=%s requested=%d peak=%.3f grade_peak=%.3f pitch_deg=%.2f hp=%d/%d cargo=%d p95_us=%d entities=%d",
                         layout, speed, math.max(forward.max_speed, reverse.max_speed), max_grade_speed, math.deg(max_pitch),
-                        hp_a, hp_b, stats.p95_us, stats.entity_count)
-                    if production then log("PRODUCTION FUEL used=%.9f credit=%.9f", used, engine.fuel_credit) end
+                        hp_a, hp_b, passenger_only and 0 or 93, stats.p95_us, stats.entity_count)
+                    if production or coal then log("PRODUCTION FUEL used=%.9f credit=%.9f", used, engine.fuel_credit) end
                     core.request_shutdown("railway test complete", false, 0)
                 end
                 if not passenger_faults then finish(); return end
@@ -380,8 +399,8 @@ end
 
 local function faults(route, a)
     local ctx = {player = a}
-    local rate = production and .25 or 1
-    if production and layout == "uphill" then rate = .50 end
+    local rate = coal and .75 or production and .25 or 1
+    if (production or coal) and layout == "uphill" then rate = rate * 2 end
     local ids, group = make_group(route, a, {profiles.locomotive, profiles.freight})
     load_resources(ids, a)
     a:set_pos(V.new(x + 3, -.48, z0 + 1))
@@ -398,7 +417,7 @@ local function faults(route, a)
     end, function()
         assert(core.set_node(damaged, {name = "default:stone"}))
         assert(api.request_departure(group, "end", ctx))
-        wait_for(function() return api.get_status(group).speed >= 3 end, function()
+        wait_for(function() return api.get_status(group).speed >= (coal and 1.5 or 3) end, function()
             assert(api.request_stop(group, ctx))
             wait_for(function()
                 local g = api.get_status(group)

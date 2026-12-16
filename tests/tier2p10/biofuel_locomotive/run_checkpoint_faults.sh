@@ -26,6 +26,7 @@ active_block_mgmt_interval = .2
 disallow_empty_password = false
 default_privs = interact, shout
 EOT
+printf 'coal_locomotive_fixture = %s\n' "${RAIL_TEST_COAL_ENGINE:-false}" >> "$output/server.conf"
 printf 'enable_sound = false\nscreen_w = 720\nscreen_h = 480\nfps_max = 20\n' > "$output/client.conf"
 
 pids=()
@@ -43,7 +44,8 @@ if [[ -z "$display" ]]; then
 fi
 
 for boot in first restart; do
-    timeout 90 luantiserver --world "$world" --config "$output/server.conf" --port "$port" +        --logfile '' --color never >"$output/$boot.log" 2>&1 &
+    timeout 90 luantiserver --world "$world" --config "$output/server.conf" --port "$port" \
+        --logfile '' --color never >"$output/$boot.log" 2>&1 &
     server=$!
     pids+=("$server")
     for _ in {1..200}; do

@@ -40,7 +40,7 @@ core.register_tool("luantorio:wrench", {
     end,
 
     on_place = function(stack, user, pointed)
-        if luantorio.biofuel_locomotive and luantorio.biofuel_locomotive.use_wrench(user, pointed) then
+        if luantorio.locomotive and luantorio.locomotive.use_wrench(user, pointed) then
             return stack
         end
         local pos, node, name = target(user, pointed)

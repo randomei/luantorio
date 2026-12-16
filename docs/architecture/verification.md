@@ -94,3 +94,7 @@ Tier2p6 updated `api_energy.lua`, `api_machine_ui.lua`, `api_multiblock.lua`, `a
 ## Tier 2 Task 10.1g
 
 The [railway core report](../../tests/tier2p10/railway_core/README.md) records the route, server and native-client results for the production API.
+
+## Task 10.1h production locomotives
+
+The [Biofuel Locomotive report](../../tests/tier2p10/biofuel_locomotive/README.md) and [Coal Locomotive report](../../tests/tier2p10/coal_locomotive/README.md) include reproducible asset, progression, native client, freight and checkpoint fixtures. The [Coal fuel balance](../../tests/tier2p10/coal_locomotive/fuel_balance.md) groups theoretical and measured results.

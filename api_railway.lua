@@ -40,6 +40,7 @@ if storage:get_string(conflict_key) ~= "" then
 end
 
 local definitions, memberships, route_groups, active = {}, {}, {}, {}
+local max_wagons, max_vehicles = 8, 9
 local quarantine = {}
 local dirty = false
 local statistics = {steps = 0, substeps = 0, checkpoints = 0, checkpoint_bytes = 0,
@@ -134,6 +135,12 @@ function api.register_vehicle(def)
     local parsed, reason = geometry.register(def)
     if not parsed then return nil, reason end
     parsed.id, parsed.role, parsed.version = def.id, def.role, def.version
+    if def.max_wagons ~= nil then
+        if def.role ~= "locomotive" or not integer(def.max_wagons, 0, max_wagons) then
+            return nil, "invalid_wagon_limit"
+        end
+        parsed.max_wagons = def.max_wagons
+    end
     if def.cargo ~= nil then
         if type(def.cargo) ~= "table" or not integer(def.cargo.capacity, 1, 1000000000)
                 or (def.cargo.accepts ~= nil and type(def.cargo.accepts) ~= "function") then
@@ -365,9 +372,11 @@ local function validate_group(g, route)
     if type(route) ~= "table" or type(route.length) ~= "number" or g.revision ~= route.revision
             or not finite(g.distance, 0, route.length)
             or not integer(g.generation, 1, 2^52) or (g.direction ~= 1 and g.direction ~= -1)
-            or type(g.vehicles) ~= "table" or #g.vehicles < 1 or #g.vehicles > 9 or count(g.vehicles) ~= #g.vehicles
+            or type(g.vehicles) ~= "table" or #g.vehicles < 1 or #g.vehicles > max_vehicles
+            or count(g.vehicles) ~= #g.vehicles
             or type(g.owner) ~= "string" or g.owner ~= route.owner then return nil, "invalid_consist" end
     local engines, wagons, seats, last, ids = 0, 0, 0, nil, {}
+    local wagon_limit = max_wagons
     for _, v in ipairs(g.vehicles) do
         local def = type(v) == "table" and definitions[v.type]
         if not def or v.definition_version ~= def.version then return nil, "invalid_definition" end
@@ -378,10 +387,15 @@ local function validate_group(g, route)
         end
         ids[v.id] = true
         last = v.offset
-        if def.role == "locomotive" then engines = engines + 1 else wagons = wagons + 1 end
+        if def.role == "locomotive" then
+            engines = engines + 1
+            wagon_limit = def.max_wagons or max_wagons
+        else
+            wagons = wagons + 1
+        end
         seats = seats + count(def.seats)
     end
-    if engines > 1 or wagons > 8 or seats > 8 then return nil, "consist_limit" end
+    if engines > 1 or wagons > wagon_limit or seats > 8 then return nil, "consist_limit" end
     local a, b = extent(g)
     if g.distance < a - 1e-8 or g.distance + b > route.length + 1e-8 then return nil, "route_extent" end
     return true
@@ -473,7 +487,7 @@ function api.couple(first_id, first_end, second_id, second_end, context)
         copy.offset = b.distance - a.distance + v.offset
         result.vehicles[#result.vehicles + 1] = copy
     end
-    result.generation = result.generation + 1
+    result.generation = math.max(a.generation, b.generation) + 1
     result.state, result.reason, result.goal, result.service_stop = "stopped", nil, nil, nil
     local ok
     ok, reason = validate_group(result, route)
@@ -497,7 +511,7 @@ function api.uncouple(id, boundary, context)
     local a, b = table.copy(g), table.copy(g)
     b.id = allocate("train")
     if not b.id then return nil, "identity_limit" end
-    a.generation, b.generation = g.generation + 1, 1
+    a.generation, b.generation = g.generation + 1, g.generation + 1
     a.state, a.reason, a.goal, a.service_stop = "stopped", nil, nil, nil
     b.state, b.reason, b.goal, b.service_stop = "stopped", nil, nil, nil
     a.vehicles, b.vehicles = {}, {}
@@ -510,6 +524,10 @@ function api.uncouple(id, boundary, context)
         members[#members + 1] = copy
     end
     local ok
+    ok, reason = validate_group(a, route)
+    if not ok then return nil, reason end
+    ok, reason = validate_group(b, route)
+    if not ok then return nil, reason end
     ok, reason = live_guard(g, route)
     if not ok then return nil, reason end
     if not parking_clear(route, a, b) then return nil, "parking_clearance" end
@@ -528,6 +546,9 @@ function api.assign_route(id, route_id, context)
     -- Every parked group is placed inside an exclusive reservation. Another
     -- reservation cannot overlap it, and assignment must preserve positions.
     if route.id ~= route_id then return nil, "route_alignment" end
+    local ok
+    ok, reason = validate_group(g, route)
+    if not ok then return nil, reason end
     return live_guard(g, route, passengers.occupants(g))
 end
 
@@ -698,6 +719,9 @@ function api.request_departure(id, target, context)
     local g = store.groups[id]
     local route, reason = group_guard(g, context, true)
     if not route then return nil, reason end
+    local ok
+    ok, reason = validate_group(g, route)
+    if not ok then return nil, reason end
     if count(route_groups[route.id]) ~= 1 then return nil, "detached_group" end
     local v = propulsion(g)
     if not v then return nil, "no_propulsion" end
@@ -707,7 +731,6 @@ function api.request_departure(id, target, context)
     local occupants
     occupants, reason = passengers.check(g)
     if not occupants then return nil, reason end
-    local ok
     ok, reason = live_guard(g, route, occupants)
     if not ok and reason ~= "unavailable_map" and reason ~= "map_unavailable" and
             reason ~= "waiting_for_map" then return nil, reason end

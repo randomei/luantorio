@@ -1,6 +1,8 @@
 local original_get_mod_storage = core.get_mod_storage
 local mode
 local railway_storage
+local expected_vehicle = core.settings:get_bool("coal_locomotive_fixture", false)
+    and "luantorio:coal_locomotive" or "luantorio:biofuel_locomotive"
 
 core._checkpoint_fault_test = {
     set_mode = function(value) mode = value end,
@@ -35,7 +37,7 @@ core.get_mod_storage = function(...)
                         local decoded = assert(core.parse_json(value))
                         for _, group in pairs(decoded.groups or {}) do
                             for _, vehicle in ipairs(group.vehicles or {}) do
-                                if vehicle.type == "luantorio:biofuel_locomotive" then
+                                if vehicle.type == expected_vehicle then
                                     vehicle.fuel = 175
                                 end
                             end

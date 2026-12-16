@@ -33,6 +33,8 @@ railway_core_speed = ${RAIL_TEST_SPEED:-8}
 railway_core_grade_speed = ${RAIL_TEST_GRADE_SPEED:-4}
 railway_core_passenger_faults = ${RAIL_TEST_PASSENGER_FAULTS:-false}
 railway_core_production_engine = ${RAIL_TEST_PRODUCTION_ENGINE:-false}
+railway_core_coal_engine = ${RAIL_TEST_COAL_ENGINE:-false}
+railway_core_passenger_only = ${RAIL_TEST_PASSENGER_ONLY:-false}
 EOT
 pids=()
 cleanup() {

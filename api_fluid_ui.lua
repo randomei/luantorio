@@ -28,23 +28,25 @@ local function button(parts, x, y, w, field, title)
     parts[#parts + 1] = ("button[%g,%g;%g,0.65;%s;%s]"):format(x, y, w, field, escape(title))
 end
 
-function ui.gauge(parts, x, y, width, height, tank)
-    local def = fluid.get_fluid(tank.fluid_id)
-    local amount = tank.amount or 0
-    local max = tank.capacity or 0
-    local ratio = max > 0 and math.max(0, math.min(1, amount / max)) or 0
+function ui.fill_gauge(parts, x, y, width, height, amount, capacity, color)
+    local ratio = capacity > 0 and math.max(0, math.min(1, amount / capacity)) or 0
     parts[#parts + 1] = ("box[%.3f,%.3f;%.3f,%.3f;#3F3430]"):format(x, y, width, height)
     x, y, width, height = x + 0.12, y + 0.12, width - 0.24, height - 0.24
     parts[#parts + 1] = ("box[%.3f,%.3f;%.3f,%.3f;#161A1F]"):format(x, y, width, height)
-    if def and ratio > 0 then
+    if color and ratio > 0 then
         parts[#parts + 1] = ("box[%.3f,%.3f;%.3f,%.3f;%s]"):format(
-            x, y + height * (1 - ratio), width, height * ratio, def.color)
+            x, y + height * (1 - ratio), width, height * ratio, color)
     end
     for i = 0, 4 do
         parts[#parts + 1] = ("box[%.3f,%.3f;%.3f,0.019;#D4C0A2]"):format(
             x + width * 0.6, y + (height - 0.02) * i * 0.25, width * 0.4)
     end
     return math.floor(ratio * 100 + 0.5)
+end
+
+function ui.gauge(parts, x, y, width, height, tank)
+    local def = fluid.get_fluid(tank.fluid_id)
+    return ui.fill_gauge(parts, x, y, width, height, tank.amount or 0, tank.capacity or 0, def and def.color)
 end
 
 local function liquid(parts, tank)

@@ -2479,298 +2479,346 @@ msgstr "Поблизости нет безопасного выхода из п�
 msgid "Ethanol Engine"
 msgstr "Этаноловый двигатель"
 
-#: biofuel_locomotive.lua
+#: biofuel_rolling_stock.lua
 msgid "Biofuel Locomotive"
 msgstr "Биотопливный локомотив"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Preparing"
 msgstr "Подготовка"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Moving"
 msgstr "В движении"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Braking"
 msgstr "Торможение"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Stopped"
 msgstr "Остановлен"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "At endpoint"
 msgstr "На конечной точке"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Blocked"
 msgstr "Заблокирован"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Pending"
 msgstr "Ожидание"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Discovering track"
 msgstr "Поиск пути"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Validating route"
 msgstr "Проверка маршрута"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Completed"
 msgstr "Готово"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Rejected"
 msgstr "Отклонено"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Cancelled"
 msgstr "Отменено"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Only the railway owner can do this"
 msgstr "Это действие доступно только владельцу маршрута"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The held locomotive changed"
 msgstr "Локомотив в руке изменился"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Move closer to the rail or locomotive"
 msgstr "Подойдите ближе к рельсу или локомотиву"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The consist changed. Open the locomotive again"
 msgstr "Состав изменился. Откройте интерфейс локомотива снова"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Stop the locomotive first"
 msgstr "Сначала остановите локомотив"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Railway inventory needs administrator reconciliation"
 msgstr "Администратор должен сверить инвентарь и состояние железной дороги"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The tank has less than one full canister"
 msgstr "В баке меньше одной полной канистры"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The fuel amount changed. Review it before disposing"
 msgstr "Количество топлива изменилось. Проверьте его перед сливом"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Recover the full canisters first"
 msgstr "Сначала заполните все возможные канистры"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "No compatible rails are registered"
 msgstr "Совместимые рельсы отсутствуют"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Point at a compatible rail"
 msgstr "Наведите указатель на совместимый рельс"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Commission an owned route with the Factory Wrench first"
 msgstr "Сначала создайте свой маршрут заводским ключом"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The route is too short for the locomotive"
 msgstr "Маршрут слишком короток для локомотива"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The route overlaps or is too close to another reservation"
 msgstr "Маршрут пересекается с другим маршрутом или проходит слишком близко к нему"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The recorded track has changed"
 msgstr "Путь зарегистрированного маршрута изменился"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Another vehicle occupies the placement area"
 msgstr "Место установки занято другой машиной"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Use an endpoint of the route"
 msgstr "Используйте конечную точку маршрута"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "No destination in this direction. Reverse to leave the endpoint"
 msgstr "В этом направлении пути нет. Смените направление движения"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Keep the track clear of players and other vehicles"
 msgstr "Освободите путь от игроков и других машин"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Track clearance is obstructed"
 msgstr "На пути есть препятствие"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Railway validation budget reached"
 msgstr "Достигнут лимит проверок железной дороги"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The track branches or the selected rail is not an endpoint"
 msgstr "Путь разветвляется, или выбранный рельс не является конечным"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The track does not reach the other selected endpoint"
 msgstr "Путь не доходит до второй выбранной точки"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "No room for the returned item"
 msgstr "Нет места для возвращаемого предмета"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "No empty fuel canister available"
 msgstr "Нет пустой топливной канистры"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The inventory changed"
 msgstr "Инвентарь изменился"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Retrieve only an isolated locomotive with an empty tank"
 msgstr "Локомотив можно забрать, когда бак пуст и вагоны отцеплены"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Railway selection expired. Select the endpoints again"
 msgstr "Время выбора маршрута истекло. Выберите конечные точки снова"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Railway reservations are being restored"
 msgstr "Восстанавливаются зарезервированные маршруты"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Railway operation rejected (@1)"
 msgstr "Действие на железной дороге отклонено (@1)"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Railway route commissioning"
 msgstr "Создание железнодорожного маршрута"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Route @1"
 msgstr "Маршрут @1"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Endpoint A @1"
 msgstr "Точка А @1"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Endpoint B @1"
 msgstr "Точка Б @1"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Length @1 nodes"
 msgstr "Длина @1 блоков"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Place the locomotive on either endpoint. Sneak to turn it around."
 msgstr "Поставьте локомотив на конечный рельс. Для разворота присядьте."
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "@1 · @2 rails inspected"
 msgstr "@1 · Проверено рельсов: @2"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Reset selection"
 msgstr "Сбросить выбор"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Compile route"
 msgstr "Создать маршрут"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Endpoint A selected at @1. Use the Factory Wrench on the other endpoint."
 msgstr "Выбрана точка А @1. Примените заводской ключ на другом конце пути."
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Hold the same Factory Wrench to compile the route"
 msgstr "Возьмите тот же заводской ключ для создания маршрута"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Endpoint A"
 msgstr "Точка А"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Endpoint B"
 msgstr "Точка Б"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Destination @1"
 msgstr "Пункт назначения @1"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Back"
 msgstr "Назад"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Consist in route order"
 msgstr "Состав в порядке следования по маршруту"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "@1. @2"
 msgstr "@1. @2"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Discard @1 L of Ethanol?"
 msgstr "Слить @1 л этанола?"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "The displayed amount includes fractional fuel credit."
 msgstr "Указанный объём включает дробный остаток топлива."
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Ethanol @1 / @2 L (@3%)"
 msgstr "Этанол @1 / @2 л (@3%)"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Speed @1 nodes/s"
 msgstr "Скорость @1 блоков/с"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Destination @1 · Wagons @2"
 msgstr "Назначение @1 · Вагонов @2"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Level consumption @1 L per 1,000 nodes"
 msgstr "На ровном пути @1 л на 1000 блоков"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Estimated level range @1 nodes"
 msgstr "Запас хода на ровном пути около @1 блоков"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Stop"
 msgstr "Стоп"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Reverse"
 msgstr "Реверс"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Route"
 msgstr "Маршрут"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Consist"
 msgstr "Состав"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Recover Fuel"
-msgstr "Слить 5 л"
+msgstr "Вернуть топливо"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Discard fuel"
-msgstr "Слить остаток"
+msgstr "Списать остаток"
 
-#: biofuel_locomotive.lua
+#: locomotive.lua
 msgid "Retrieve"
 msgstr "Забрать"
+
+#: coal_rolling_stock.lua
+msgid "Coal Locomotive"
+msgstr "Угольный локомотив"
+
+#: locomotive.lua
+msgid "This consist exceeds the locomotive or railway limit"
+msgstr "Состав превышает предел для локомотива или железной дороги"
+
+#: locomotive.lua
+msgid "Insufficient coal fuel"
+msgstr "Недостаточно угля"
+
+#: locomotive.lua
+msgid "The bunker has no room for a full Coal Lump"
+msgstr "В бункере нет места для целого куска угля"
+
+#: locomotive.lua
+msgid "The bunker has less than one Coal Lump of fuel"
+msgstr "В бункере меньше одного куска угля"
+
+#: locomotive.lua
+msgid "Recover the full Coal Lumps first"
+msgstr "Сначала заберите целые куски угля"
+
+#: locomotive.lua
+msgid "No ordinary Coal Lump available"
+msgstr "В инвентаре нет обычного куска угля"
+
+#: locomotive.lua
+msgid "Retrieve only an isolated locomotive with an empty bunker"
+msgstr "Забрать можно только одиночный локомотив с пустым бункером"
+
+#: locomotive.lua
+msgid "Coal equivalent @1 / @2 lumps (@3%)"
+msgstr "Запас угля @1 / @2 кусков (@3%)"
+
+#: locomotive.lua
+msgid "Level consumption @1 coal per 1,000 nodes"
+msgstr "Расход на ровном пути — @1 кусков угля на 1 000 блоков"
+
+#: locomotive.lua
+msgid "Discard @1 units + @2 fractional credit of coal fuel?"
+msgstr "Списать запас угля (@1 целых и @2 дробных единиц)?"
+
+#: locomotive.lua
+msgid "Destination @1 · Wagons @2 / @3"
+msgstr "Пункт назначения @1 · Вагонов @2 / @3"

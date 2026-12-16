@@ -97,7 +97,7 @@ return function()
     graph[#graph+1] = {kind="refuel",output="@biofuel_tools",
         inputs={P .. "drill_t2",P .. "chainsaw_t2",P .. "ethanol_canister"},count=1}
 
-    local function closure(excluded)
+    local function closure(excluded, excluded_outputs)
         local have, proof = table.copy(seed), {}
         local updated
         local function available(input)
@@ -123,7 +123,8 @@ return function()
         repeat
             updated = false
             for i, recipe in ipairs(graph) do
-                if not excluded[recipe.kind] and not have[recipe.output]
+                if not excluded[recipe.kind] and not (excluded_outputs and excluded_outputs[recipe.output])
+                    and not have[recipe.output]
                     and ready(recipe.inputs) and ready(recipe.infrastructure) then
                     have[recipe.output], proof[recipe.output], updated = true, i, true
                 end
@@ -134,7 +135,7 @@ return function()
     local have, proof = closure({})
     local checkpoints = {
         {P .. "forge", P .. "iron_gear", P .. "silver_wire"},
-        {"@LV"}, {P .. "constructor"}, {"@industrial_sieve"}, {"@industrial_sawmill"},
+        {"@LV"}, {P .. "constructor", P .. "coal_locomotive"}, {"@industrial_sieve"}, {"@industrial_sawmill"},
         {"@coke_oven"}, {"@alloy_furnace"}, {P .. "steel_ingot", P .. "electrum_ingot"},
         {"@coal_power_plant", "@water"}, {P .. "cable_mv", "@transformer_mv_lv"}, {"@assembler"},
         {P .. "rotor", P .. "stator", P .. "basic_control_circuit"},
@@ -164,6 +165,24 @@ return function()
     end
     local no_constructor = closure({constructor=true})
     assert(not no_constructor[P .. "organic_fertilizer"])
+    assert(not no_constructor[P .. "bronze_bushing"] and not no_constructor[P .. "coal_locomotive"])
+    local tier_two = {[P .. "steel_ingot"] = true, [P .. "coal_coke"] = true, ["@coke_oven"] = true,
+        ["@alloy_furnace"] = true, ["@MV"] = true, ["@assembler"] = true,
+        ["@ethanol"] = true, [P .. "ethanol_engine"] = true}
+    local tier_one = closure({coke = true, alloy = true, assembler = true, refractory = true,
+        fermenter = true, filler = true}, tier_two)
+    assert(tier_one[P .. "coal_locomotive"] and tier_one[P .. "bronze_bushing"] and tier_one["@LV"])
+    for unavailable in pairs(tier_two) do
+        assert(not tier_one[unavailable], unavailable)
+    end
+    assert(not tier_one[P .. "biofuel_locomotive"])
+    local coal_recipe = {P .. "iron_plate", P .. "iron_rod", P .. "iron_plate",
+        P .. "industrial_casing", "default:furnace", P .. "industrial_casing",
+        P .. "bronze_bushing", P .. "iron_gear", P .. "bronze_bushing"}
+    local coal_crafts = core.get_all_craft_recipes(P .. "coal_locomotive")
+    assert(#coal_crafts == 1 and coal_crafts[1].method == "normal" and coal_crafts[1].width == 3)
+    assert(coal_crafts[1].output == P .. "coal_locomotive")
+    for i, name in ipairs(coal_recipe) do assert(coal_crafts[1].items[i] == name, name) end
     local basic_components = {}
     for _, row in ipairs(recipes.forging) do basic_components[ItemStack(row.output):get_name()] = true end
     for _, row in ipairs(recipes.constructing) do

@@ -94,6 +94,7 @@ local function test_matrix(production)
         for cardinal = 1, 4 do
             local route, read = make_route(cardinal, scenario.sections, scenario.turn)
             for _, count in ipairs(counts) do
+                if production and count - 1 > production.max_wagons then break end
                 local cars, occupied = {}, {}
                 for i = 1, count do
                     local kind = i == 1 and "locomotive" or i < count - 1 and "freight" or "passenger"
@@ -122,6 +123,7 @@ local function test_matrix(production)
     end
     for _, count in ipairs(counts) do
         local times = timing[count]
+        if #times == 0 then break end
         table.sort(times)
         core.log("action", ("GEOMETRY TIMING n=%d samples=%d median_us=%d p95_us=%d")
             :format(count, #times, times[math.ceil(#times * 0.5)], times[math.ceil(#times * 0.95)]))
@@ -301,11 +303,11 @@ end
 
 return function(production)
     if production then
-        local profile = assert(geometry.register(luantorio.biofuel_rolling_stock))
-        profile.visuals = luantorio.biofuel_rolling_stock.visuals
+        local profile = assert(geometry.register(production))
+        profile.visuals = production.visuals
         definitions.locomotive = profile
         test_production_asset(profile)
-        local complete, budget = test_matrix(true)
+        local complete, budget = test_matrix(production)
         core.log("action", ("GEOMETRY PASS production=true full_sweeps=%d peak_budget=%d"):format(complete, budget))
         return
     end

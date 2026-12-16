@@ -41,7 +41,7 @@ The modules load from [init.lua](../../init.lua) in this order. Files grouped in
 | 15 | `api_trees.lua`, `chainsaws.lua`, `chainsaw_ui.lua`, `charging_station.lua` | Tree detection, portable saws and the LV Charging Station. |
 | 16 | `advanced_metallurgy.lua`, `refractory_furnace.lua` | Advanced ores, powder metallurgy and refractory processing. |
 | 17 | `api_maploading.lua`, `api_mining.lua`, `quarry_regions.lua`, `quarry.lua`, `quarry_ui.lua`, `quarry_visuals.lua` | Bounded autonomous mining, Quarry controls and filtered item routing. |
-| 18 | `api_railway.lua`, `biofuel_rolling_stock.lua`, `biofuel_locomotive.lua` | Track and route compilation, railway ownership, movement, fuel integration, geometry and passengers, followed by the production profile and its survival interactions. The Factory Wrench resolves the locomotive handler at interaction time. |
+| 18 | `api_railway.lua`, `biofuel_rolling_stock.lua`, `coal_rolling_stock.lua`, `locomotive.lua` | Track and route compilation, railway ownership, movement, fuel integration, geometry and passengers. Load both production definitions before registering their shared items and interactions. The Factory Wrench resolves the commissioning handler at interaction time. |
 | 19 | `filter_splitter.lua`, `agriculture.lua`, `crafts.lua` | Agriculture API and provider adapters, fertilizer and soil, ordinary equipment and material recipes. |
 
 ---

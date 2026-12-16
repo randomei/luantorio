@@ -1,5 +1,9 @@
 local railway = luantorio.railway
-local profile = luantorio.biofuel_rolling_stock
+local coal = core.settings:get_bool("coal_locomotive_fixture", false)
+local profile = coal and luantorio.coal_rolling_stock or luantorio.biofuel_rolling_stock
+local source_item = coal and "default:coal_lump" or "luantorio:ethanol_canister"
+local return_item = coal and "" or "luantorio:empty_fuel_canister"
+local units = coal and 400 or 2000
 local storage = core.get_mod_storage()
 local state_key = "checkpoint_fixture_state"
 local track_positions = {}
@@ -7,7 +11,7 @@ for z = 0, 47 do track_positions[#track_positions + 1] = vector.new(0, 0, z) end
 local shown_form
 local show_formspec = core.show_formspec
 core.show_formspec = function(name, form, spec)
-    if name == "checkpoint_driver" and form:match("^luantorio:biofuel_locomotive_") then
+    if name == "checkpoint_driver" and form:match("^" .. profile.id .. "_") then
         shown_form = form
     end
     return show_formspec(name, form, spec)
@@ -90,7 +94,7 @@ local function first_boot(player)
 
         local inventory = player:get_inventory()
         inventory:set_size("main", 3)
-        inventory:set_stack("main", 1, "luantorio:ethanol_canister")
+        inventory:set_stack("main", 1, source_item)
         inventory:set_stack("main", 2, "default:stone")
         inventory:set_stack("main", 3, "")
 
@@ -104,12 +108,28 @@ local function first_boot(player)
         wait_for(function() return projected_vehicle(vehicle) end, function(entity)
             shown_form = nil
             entity:on_rightclick(player)
-            assert(shown_form and inventory:get_stack("main", 1):get_name() == "luantorio:ethanol_canister")
+            assert(shown_form and inventory:get_stack("main", 1):equals(ItemStack(source_item)))
+            if coal then
+                core._checkpoint_fault_test.set_mode("before")
+                submit_form(player, shown_form, "refuel")
+                assert(inventory:get_stack("main", 1):equals(ItemStack(source_item)))
+                assert(railway.get_vehicle(vehicle).fuel == 0)
+                core._checkpoint_fault_test.set_mode("after")
+                submit_form(player, shown_form, "refuel")
+                assert(inventory:get_stack("main", 1):is_empty())
+                assert(railway.get_vehicle(vehicle).fuel == units)
+                core._checkpoint_fault_test.set_mode("before")
+                submit_form(player, shown_form, "recover")
+                assert(inventory:get_stack("main", 1):is_empty())
+                assert(railway.get_vehicle(vehicle).fuel == units)
+                submit_form(player, shown_form, "recover")
+                assert(inventory:get_stack("main", 1):equals(ItemStack(source_item)))
+                assert(railway.get_vehicle(vehicle).fuel == 0)
+            end
             core._checkpoint_fault_test.set_mode("third")
             submit_form(player, shown_form, "refuel")
             local source = inventory:get_stack("main", 1)
-            assert(source:get_name() == "luantorio:empty_fuel_canister" and source:get_count() == 1,
-                "ambiguous refueling did not retain the matching empty canister")
+            assert(source:equals(ItemStack(return_item)), "ambiguous refueling changed the written inventory")
             assert(railway.get_statistics().failure == "ambiguous_checkpoint")
 
             local diagnostic = core._checkpoint_fault_test.read(
@@ -118,10 +138,9 @@ local function first_boot(player)
             assert(record.operation == "refuel" and record.vehicle == vehicle
                 and record.generation == current.generation)
             assert(record.fuel_before.units == 0 and record.fuel_before.credit == 0)
-            assert(record.fuel_after.units == 2000 and record.fuel_after.credit == 0)
+            assert(record.fuel_after.units == units and record.fuel_after.credit == 0)
             assert(#record.slots == 1)
-            assert(record.slots[1].before:find("ethanol_canister", 1, true))
-            assert(record.slots[1].after:find("empty_fuel_canister", 1, true))
+            assert(record.slots[1].before == source_item and record.slots[1].after == return_item)
 
             storage:set_string(state_key, core.write_json({
                 phase = "restart", route = route_id, vehicle = vehicle, group = group,
@@ -142,7 +161,7 @@ local function restarted(player, saved)
     assert(diagnostic == saved.diagnostic, "player inventory conflict record changed on restart")
     local record = assert(core.parse_json(diagnostic))
     assert(record.operation == "refuel" and record.vehicle == saved.vehicle)
-    assert(record.fuel_before.units == 0 and record.fuel_after.units == 2000)
+    assert(record.fuel_before.units == 0 and record.fuel_after.units == units)
     local route, route_reason = railway.get_route(saved.route)
     assert(not route and route_reason == "ambiguous_checkpoint", tostring(route_reason))
     local job, job_reason = railway.request_route(track_positions[1], track_positions[#track_positions],

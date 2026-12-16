@@ -1,10 +1,14 @@
 -- Run with a native Luanti client. The fixture invokes the registered server
 -- callbacks with the client's actual ObjectRef, InvRef and rolling-stock body.
 local railway = luantorio.railway
-local profile = luantorio.biofuel_rolling_stock
+local coal = core.settings:get_bool("coal_locomotive_fixture", false)
+local profile = coal and luantorio.coal_rolling_stock or luantorio.biofuel_rolling_stock
 local locomotive = core.registered_items[profile.id]
 local wrench = core.registered_items["luantorio:wrench"]
-local full, empty = "luantorio:ethanol_canister", "luantorio:empty_fuel_canister"
+local full = coal and "default:coal_lump" or "luantorio:ethanol_canister"
+local empty = coal and "" or "luantorio:empty_fuel_canister"
+local units = coal and 400 or 2000
+local last_whole_load = profile.propulsion.capacity - units
 local stone = "default:stone"
 local player_name = "biofuel_driver"
 local first, last = vector.new(0, 0, 0), vector.new(0, 0, 30)
@@ -19,7 +23,7 @@ core.register_entity("biofuel_interactions:obstacle", {
 local displayed, formspec
 local real_show = core.show_formspec
 core.show_formspec = function(name, form, spec)
-    if name == player_name and form:find("^luantorio:biofuel_locomotive_") then
+    if name == player_name and (form:find("^" .. profile.id .. "_") or form:find("^luantorio:biofuel_locomotive_")) then
         displayed, formspec = form, spec
     end
     return real_show(name, form, spec)
@@ -64,6 +68,12 @@ local function open_projection(player, entity)
 end
 
 local function recipes()
+    if coal then
+        assert(locomotive.stack_max == 1)
+        assert(core.get_translated_string("en", locomotive.description) == "Coal Locomotive")
+        assert(core.get_translated_string("ru", locomotive.description) == "Угольный локомотив")
+        return
+    end
     local plate, tube = "luantorio:reinforced_plate", "luantorio:brass_tube"
     local gear, bearing = "luantorio:steel_gear", "luantorio:bearing"
     local casing, engine = "luantorio:industrial_casing", "luantorio:ethanol_engine"
@@ -107,10 +117,24 @@ local function exercise(player, entity, route_id)
     open_projection(player, entity)
 
     inv:set_size("main", 2)
-    inv:set_stack("main", 1, full .. " 2")
-    inv:set_stack("main", 2, stone)
-    form_action(player, "refuel")
-    assert(fuel() == 0 and inv:get_stack("main", 1):get_count() == 2, "full inventory rejected")
+    if coal then
+        local localized = core.get_translated_string("en", formspec)
+        assert(localized:find("Coal equivalent", 1, true) and localized:find("Wagons 0 / 4", 1, true), localized)
+        assert(not localized:find("Ethanol", 1, true))
+    end
+    local wrong = coal and {"luantorio:ethanol_canister", "luantorio:coal_coke", "luantorio:coal_dust", "default:tree"}
+        or {"default:coal_lump"}
+    for _, item in ipairs(wrong) do
+        inv:set_stack("main", 1, item)
+        form_action(player, "refuel")
+        assert(fuel() == 0 and inv:get_stack("main", 1):equals(ItemStack(item)))
+    end
+    if not coal then
+        inv:set_stack("main", 1, full .. " 2")
+        inv:set_stack("main", 2, stone)
+        form_action(player, "refuel")
+        assert(fuel() == 0 and inv:get_stack("main", 1):get_count() == 2, "full inventory rejected")
+    end
     local worn, custom = ItemStack(full), ItemStack(full)
     worn:set_wear(1)
     custom:get_meta():set_string("fixture", "untouched")
@@ -121,20 +145,46 @@ local function exercise(player, entity, route_id)
 
     inv:set_stack("main", 1, full)
     inv:set_stack("main", 2, stone)
+    local original_privs = core.get_player_privs(player_name)
+    core.set_player_privs(player_name, {shout = true})
+    form_action(player, "refuel")
+    core.set_player_privs(player_name, original_privs)
+    assert(fuel() == 0 and inv:get_stack("main", 1):equals(ItemStack(full)))
+    open_projection(player, entity)
+    core.set_player_privs(player_name, {shout = true})
+    form_action(player, "pickup")
+    core.set_player_privs(player_name, original_privs)
+    assert(vehicle())
+    open_projection(player, entity)
     local old = displayed
     form_action(player, "refuel")
-    assert(fuel() == 2000 and inv:get_stack("main", 1):get_name() == empty)
+    assert(fuel() == units and inv:get_stack("main", 1):get_name() == empty)
     form_action(player, "recover", old)
-    assert(fuel() == 2000 and inv:get_stack("main", 1):get_name() == empty, "stale form rejected")
+    assert(fuel() == units and inv:get_stack("main", 1):get_name() == empty, "stale form rejected")
     form_action(player, "pickup")
     assert(railway.get_vehicle(id), "fueled retrieval rejected")
+    if coal then
+        inv:set_stack("main", 1, stone)
+        form_action(player, "recover")
+        assert(fuel() == units and inv:get_stack("main", 1):equals(ItemStack(stone)))
+        inv:set_stack("main", 1, "")
+    end
     form_action(player, "recover")
     assert(fuel() == 0 and inv:get_stack("main", 1):get_name() == full)
 
-    assert(railway.change_fuel(id, 18001, ctx, true) == 18001)
+    if coal then
+        assert(railway.change_fuel(id, last_whole_load, ctx, true) == last_whole_load)
+        form_action(player, "refuel")
+        assert(fuel() == profile.propulsion.capacity and inv:get_stack("main", 1):is_empty())
+        form_action(player, "recover")
+        assert(fuel() == last_whole_load and inv:get_stack("main", 1):equals(ItemStack(full)))
+        assert(railway.change_fuel(id, -last_whole_load, ctx, true) == -last_whole_load)
+    end
+    local almost_full = last_whole_load + 1
+    assert(railway.change_fuel(id, almost_full, ctx, true) == almost_full)
     form_action(player, "refuel")
-    assert(fuel() == 18001 and inv:get_stack("main", 1):get_name() == full)
-    assert(railway.change_fuel(id, -18001, ctx, true) == -18001)
+    assert(fuel() == almost_full and inv:get_stack("main", 1):get_name() == full)
+    assert(railway.change_fuel(id, -almost_full, ctx, true) == -almost_full)
 
     local real_fuel = railway.change_fuel
     railway.change_fuel = function() return 0, "checkpoint_failed" end
@@ -145,18 +195,18 @@ local function exercise(player, entity, route_id)
     form_action(player, "start")
     inv:set_stack("main", 2, full)
     form_action(player, "refuel")
-    assert(fuel() == 2000 and inv:get_stack("main", 2):get_name() == full, "active departure refuel rejected")
+    assert(fuel() == units and inv:get_stack("main", 2):get_name() == full, "active departure refuel rejected")
 
     wait_for(function() return railway.get_status(v.consist_id).speed > .2 end, function()
         form_action(player, "stop")
         wait_for(function() return railway.get_status(v.consist_id).state == "stopped" end, function()
-            assert(fuel() < 2000 and fuel() > 0 and vehicle().fuel_credit > 0)
-            local refill = 18000 - vehicle().fuel
+            assert(fuel() < units and fuel() > 0 and vehicle().fuel_credit > 0)
+            local refill = last_whole_load - vehicle().fuel
             local credit = vehicle().fuel_credit
             assert(railway.change_fuel(id, refill, ctx, true) == refill)
             form_action(player, "refuel")
-            assert(vehicle().fuel == 18000 and vehicle().fuel_credit == credit
-                and inv:get_stack("main", 2):equals(ItemStack(full)), "fractional capacity must reject one canister")
+            assert(vehicle().fuel == last_whole_load and vehicle().fuel_credit == credit
+                and inv:get_stack("main", 2):equals(ItemStack(full)), "fractional capacity must reject the whole load")
             assert(railway.change_fuel(id, -refill, ctx, true) == -refill)
             form_action(player, "reverse")
             assert(railway.get_status(v.consist_id).direction == -1)
@@ -175,8 +225,8 @@ local function exercise(player, entity, route_id)
                 route_id = route_id, distance = engine_group.distance + 1.95,
             }, ctx))
             local group_id = assert(railway.couple(id, "front", wagon_id, "rear", ctx))
-            form_action(player, "pickup")
-            assert(railway.get_vehicle(id), "stale consist form rejected")
+            form_action(player, "refuel")
+            assert(fuel() == 0 and inv:get_stack("main", 2):equals(ItemStack(full)), "stale consist form rejected")
             wait_for(function() return locomotive_projection(first) end, function(coupled)
                 assert(coupled.generation ~= v.generation)
                 open_projection(player, coupled)
@@ -188,6 +238,7 @@ local function exercise(player, entity, route_id)
                 assert(railway.remove_vehicle(wagon_id, {player = player, generation = wagon_vehicle.generation}))
                 wait_for(function() return locomotive_projection(first) end, function(isolated)
                     open_projection(player, isolated)
+                    if coal then inv:set_stack("main", 1, stone) end
                     form_action(player, "pickup")
                     assert(railway.get_vehicle(id) and not inv:contains_item("main", profile.id), "full retrieval rejected")
                     inv:set_stack("main", 2, "")

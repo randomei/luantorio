@@ -1,5 +1,7 @@
 -- Disposable native observer of the actual projection at static route samples.
-local api, profile = luantorio.railway, luantorio.biofuel_rolling_stock
+local api = luantorio.railway
+local profile = core.settings:get_bool("coal_locomotive_fixture", false)
+    and luantorio.coal_rolling_stock or luantorio.biofuel_rolling_stock
 local geometry = dofile(core.get_modpath("luantorio") .. "/railway_geometry.lua")
 local rail_def = assert(geometry.register(profile))
 local V = vector

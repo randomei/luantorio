@@ -31,6 +31,7 @@ default_privs = interact, shout
 creative_mode = false
 enable_damage = false
 EOT
+printf 'coal_locomotive_fixture = %s\n' "${RAIL_TEST_COAL_ENGINE:-false}" >> "$output/server.conf"
 if [[ ${BIOFUEL_CLICK_TEST:-} == incline ]]; then
     printf 'biofuel_interaction_incline = true\n' >> "$output/server.conf"
 fi
@@ -46,7 +47,7 @@ trap cleanup EXIT
 pids+=("$!")
 for _ in {1..100}; do [[ -s "$output/display" ]] && break; sleep .1; done
 display=":$(cat "$output/display")"
-timeout 70 "${LUANTI_SERVER:-luantiserver}" --world "$world" --config "$output/server.conf" \
+timeout 100 "${LUANTI_SERVER:-luantiserver}" --world "$world" --config "$output/server.conf" \
     --port "$port" --logfile '' --color never >"$output/server.log" 2>&1 &
 server=$!
 pids+=("$server")

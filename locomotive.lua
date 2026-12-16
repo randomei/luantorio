@@ -1,14 +1,10 @@
 local S = core.get_translator("luantorio")
 local railway, containers = luantorio.railway, luantorio.fluid_containers
-local propulsion = luantorio.biofuel_rolling_stock.propulsion
-local model = propulsion.fuel_model
-local stock_id = "luantorio:biofuel_locomotive"
-local canister = assert(containers.get("ethanol_canister"))
-local canister_units = canister.capacity * model.units_per_liter
 local storage = core.get_mod_storage()
 local wrench_id = "luantorio:wrench"
 local reach, selection_time = 5, 1800 * 1000000
 local viewers, commissions, busy, conflicts = {}, {}, {}, {}
+local profiles = {}
 local nonce = core.sha1(SecureRandom():next_bytes(32)):sub(1, 16)
 local serial = 0
 
@@ -29,11 +25,8 @@ local reasons = {
     ambiguous_transaction = S("Recovery required"),
     ambiguous_checkpoint = S("Recovery required"),
     protected = S("Protected position"),
-    out_of_fuel = S("Insufficient Ethanol"),
-    tank_full = S("A full canister needs 5 L of free space"),
-    insufficient_fuel = S("The tank has less than one full canister"),
     fuel_changed = S("The fuel amount changed. Review it before disposing"),
-    recover_fuel_first = S("Recover the full canisters first"),
+    consist_limit = S("This consist exceeds the locomotive or railway limit"),
     no_tracks = S("No compatible rails are registered"),
     missing_rail = S("Point at a compatible rail"),
     unknown_route = S("Commission an owned route with the Factory Wrench first"),
@@ -52,15 +45,13 @@ local reasons = {
     ambiguous_junction = S("The track branches or the selected rail is not an endpoint"),
     endpoint_unreachable = S("The track does not reach the other selected endpoint"),
     return_space = S("No room for the returned item"),
-    missing_canister = S("No Ethanol Canister available"),
-    missing_empty = S("No empty fuel canister available"),
     inventory_changed = S("The inventory changed"),
-    vehicle_in_use = S("Retrieve only an isolated locomotive with an empty tank"),
     session_expired = S("Railway selection expired. Select the endpoints again"),
     reservation_rebuilding = S("Railway reservations are being restored"),
 }
 
-local function reason_text(reason)
+local function reason_text(reason, profile)
+    if profile and profile.reasons[reason] then return profile.reasons[reason] end
     return reasons[reason] or S("Railway operation rejected (@1)", reason or S("Unavailable"))
 end
 
@@ -91,7 +82,7 @@ end
 
 local function open(player, viewer, parts)
     serial = serial + 1
-    viewer.form = "luantorio:biofuel_locomotive_" .. nonce .. "_" .. serial
+    viewer.form = (viewer.stock_id or "luantorio:biofuel_locomotive") .. "_" .. nonce .. "_" .. serial
     viewers[player:get_player_name()] = viewer
     core.show_formspec(player:get_player_name(), viewer.form, table.concat(parts))
 end
@@ -186,7 +177,8 @@ local function wrench_track(player, pointed)
     end
     return true
 end
-luantorio.biofuel_locomotive = {use_wrench = wrench_track}
+luantorio.locomotive = {use_wrench = wrench_track}
+luantorio.biofuel_locomotive = luantorio.locomotive
 
 local function handle_commission(player, viewer, fields)
     local name = player:get_player_name()
@@ -309,7 +301,8 @@ local function commit_inventory(player, inv, changes, context, operation, mutate
     return result, reason
 end
 
-local function plan_container(inv, recover)
+local function plan_container(profile, inv, recover)
+    local canister = profile.canister
     local source, def
     for index = 1, math.min(256, inv:get_size("main")) do
         local stack = inv:get_stack("main", index)
@@ -333,27 +326,47 @@ local function plan_container(inv, recover)
     return changes
 end
 
+local function plan_solid_item(profile, inv, recover)
+    local item = profile.fuel_supply.item
+    if not core.registered_items[item] then return nil, "missing_coal" end
+    if recover then
+        local changes = {}
+        if not containers.plan_return(inv, changes, ItemStack(item)) then return nil, "return_space" end
+        return changes
+    end
+    local index = luantorio.drills.find_plain(inv, item)
+    if not index then return nil, "missing_coal" end
+    local stack = inv:get_stack("main", index)
+    local after = ItemStack(stack)
+    after:take_item(1)
+    return {{list = "main", index = index, before = stack, after = after}}
+end
+
 local function fuel_total(vehicle)
     return vehicle.fuel + vehicle.fuel_credit
 end
 
-local function exchange(player, context, vehicle, recover)
-    if recover and vehicle.fuel < canister_units then return nil, "insufficient_fuel" end
-    if not recover and propulsion.capacity - vehicle.fuel - math.ceil(vehicle.fuel_credit) < canister_units then
+local function exchange(profile, player, context, vehicle, recover)
+    local units = profile.exchange_units
+    if recover and vehicle.fuel < units then return nil, "insufficient_fuel" end
+    if not recover and profile.propulsion.capacity - vehicle.fuel - math.ceil(vehicle.fuel_credit) < units then
         return nil, "tank_full"
     end
     local inv = player:get_inventory()
-    local changes, reason = plan_container(inv, recover)
+    local changes, reason = profile.plan_exchange(profile, inv, recover)
     if not changes then return nil, reason end
-    local delta = recover and -canister_units or canister_units
+    local delta = recover and -units or units
     context.fuel_before = {units = vehicle.fuel, credit = vehicle.fuel_credit}
     context.fuel_after = {units = vehicle.fuel + delta, credit = vehicle.fuel_credit}
     return commit_inventory(player, inv, changes, context, recover and "recover_fuel" or "refuel", function()
         local current, denied = railway.check_vehicle_access(vehicle.id, context, reach, true)
         if not current then return nil, denied end
+        if current.fuel ~= vehicle.fuel or current.fuel_credit ~= vehicle.fuel_credit then
+            return nil, "fuel_changed"
+        end
         local moved, failure = railway.change_fuel(vehicle.id, delta, context, true)
         if moved == delta then return true end
-        if moved ~= 0 then error("partial sealed canister transfer") end
+        if moved ~= 0 then error("partial locomotive fuel exchange") end
         return nil, failure
     end)
 end
@@ -361,7 +374,7 @@ end
 local function pickup(player, context, vehicle, group)
     if #group.vehicles ~= 1 or fuel_total(vehicle) > 0 then return nil, "vehicle_in_use" end
     local inv, changes = player:get_inventory(), {}
-    if not containers.plan_return(inv, changes, ItemStack(stock_id)) then return nil, "return_space" end
+    if not containers.plan_return(inv, changes, ItemStack(vehicle.type)) then return nil, "return_space" end
     return commit_inventory(player, inv, changes, context, "pickup", function()
         local current, reason = railway.check_vehicle_access(vehicle.id, context, reach, true)
         if not current then return nil, reason end
@@ -369,7 +382,7 @@ local function pickup(player, context, vehicle, group)
     end)
 end
 
-local function place(stack, player, pointed)
+local function place(stock_id, stack, player, pointed)
     local name = online(player)
     if not name then return end
     if busy[name] or player_conflict(name) then tell(player, reason_text("inventory_conflict")); return end
@@ -410,14 +423,6 @@ local function place(stack, player, pointed)
     -- The exact wielded slot was already updated by the guarded inventory write.
 end
 
-core.register_craftitem(stock_id, {
-    description = S("Biofuel Locomotive"),
-    inventory_image = "luantorio_biofuel_locomotive_item.png",
-    stack_max = 1,
-    on_place = place,
-    on_secondary_use = place,
-})
-
 local function next_endpoint(group)
     return group.direction == 1 and "end" or "start"
 end
@@ -430,17 +435,37 @@ local function handle_context(player, viewer)
     return {player = player, generation = viewer.generation, vehicle = viewer.vehicle}
 end
 
+local function show_fuel(parts, profile, fuel, rate)
+    local capacity = profile.propulsion.capacity
+    local denom = profile.display_units
+    local level_use = ("%.3f"):format(1000 * rate / denom)
+    if profile.canister then
+        local percent = luantorio.fluids.ui.gauge(parts, .55, 1.05, 1.12, 4.27,
+            {fluid_id = profile.canister.fluid, amount = fuel, capacity = capacity})
+        label(parts, 1.99, 1.32, S("Ethanol @1 / @2 L (@3%)", ("%.3f"):format(fuel / denom),
+            capacity / denom, percent))
+        label(parts, 1.99, 4.07, S("Level consumption @1 L per 1,000 nodes", level_use))
+    else
+        local percent = luantorio.fluids.ui.fill_gauge(parts, .55, 1.05, 1.12, 4.27, fuel, capacity, "#AA8A5E")
+        label(parts, 1.99, 1.32, S("Coal equivalent @1 / @2 lumps (@3%)", ("%.3f"):format(fuel / denom),
+            capacity / denom, percent))
+        label(parts, 1.99, 4.07, S("Level consumption @1 coal per 1,000 nodes", level_use))
+    end
+end
+
 local function show_locomotive(player, viewer, message)
+    local profile = profiles[viewer.stock_id]
+    local model = profile.propulsion.fuel_model
     local context = handle_context(player, viewer)
     local vehicle, group = railway.check_vehicle_access(viewer.vehicle, context, reach)
     if not vehicle then
         if viewer.form then close(player, viewer) end
-        tell(player, reason_text(group))
+        tell(player, reason_text(group, profile))
         return
     end
     local parts = {"formspec_version[8]size[12,8.35]"}
     local route = railway.get_route(group.route, true)
-    label(parts, .55, .52, S("Biofuel Locomotive"))
+    label(parts, .55, .52, profile.description)
     if viewer.page == "route" then
         label(parts, .55, 1.23, S("Route @1", group.route))
         if route then
@@ -458,8 +483,13 @@ local function show_locomotive(player, viewer, message)
         end
         button(parts, .55, 7.47, 2.3, "back", S("Back"))
     elseif viewer.page == "dispose" then
-        label(parts, .55, 1.25, S("Discard @1 L of Ethanol?", ("%.12g"):format(
-            (viewer.confirm.fuel + viewer.confirm.credit) / model.units_per_liter)))
+        if profile.canister then
+            label(parts, .55, 1.25, S("Discard @1 L of Ethanol?", ("%.12g"):format(
+                (viewer.confirm.fuel + viewer.confirm.credit) / profile.display_units)))
+        else
+            label(parts, .55, 1.25, S("Discard @1 units + @2 fractional credit of coal fuel?",
+                viewer.confirm.fuel, ("%.17g"):format(viewer.confirm.credit)))
+        end
         label(parts, .55, 1.9, S("The displayed amount includes fractional fuel credit."))
         button(parts, .55, 2.5, 2.95, "confirm", S("Confirm disposal"))
         button(parts, 3.65, 2.5, 2.35, "back", S("Cancel"))
@@ -467,17 +497,14 @@ local function show_locomotive(player, viewer, message)
         local wagons = #group.vehicles - 1
         local rate = (model.base_units_per_node + wagons * model.wagon_units_per_node) * model.level_multiplier
         local fuel = fuel_total(vehicle)
-        local percent = luantorio.fluids.ui.gauge(parts, .55, 1.05, 1.12, 4.27,
-            {fluid_id = canister.fluid, amount = fuel, capacity = propulsion.capacity})
-        label(parts, 1.99, 1.32, S("Ethanol @1 / @2 L (@3%)", ("%.3f"):format(fuel / model.units_per_liter),
-            propulsion.capacity / model.units_per_liter, percent))
+        show_fuel(parts, profile, fuel, rate)
         label(parts, 1.99, 1.87, S("Speed @1 nodes/s", ("%.2f"):format(group.speed)))
         local state = states[group.state] or S("Unavailable")
-        label(parts, 1.99, 2.42, group.reason and S("@1 · @2", state, reason_text(group.reason)) or state)
+        label(parts, 1.99, 2.42, group.reason and S("@1 · @2", state, reason_text(group.reason, profile)) or state)
         label(parts, 1.99, 2.97, S("Route @1", group.route))
-        label(parts, 1.99, 3.52, S("Destination @1 · Wagons @2", endpoint_name(next_endpoint(group)), wagons))
-        label(parts, 1.99, 4.07, S("Level consumption @1 L per 1,000 nodes",
-            ("%.3f"):format(1000 * rate / model.units_per_liter)))
+        local endpoint = endpoint_name(next_endpoint(group))
+        label(parts, 1.99, 3.52, profile.canister and S("Destination @1 · Wagons @2", endpoint, wagons)
+            or S("Destination @1 · Wagons @2 / @3", endpoint, wagons, profile.max_wagons))
         label(parts, 1.99, 4.62, S("Estimated level range @1 nodes", ("%.0f"):format(fuel / rate)))
         button(parts, .55, 5.57, 2.05, "start", S("Start"))
         button(parts, 2.75, 5.57, 2.05, "stop", S("Stop"))
@@ -486,7 +513,7 @@ local function show_locomotive(player, viewer, message)
         button(parts, 9.35, 5.57, 2.05, "consist", S("Consist"))
         button(parts, .55, 6.43, 2.05, "refuel", S("Refuel"))
         button(parts, 2.75, 6.43, 2.45, "recover", S("Recover Fuel"))
-        if fuel > 0 and vehicle.fuel < canister_units then
+        if fuel > 0 and vehicle.fuel < profile.exchange_units then
             button(parts, 5.35, 6.43, 2.45, "dispose", S("Discard fuel"))
         elseif fuel == 0 and wagons == 0 then
             button(parts, 5.35, 6.43, 2.45, "pickup", S("Retrieve"))
@@ -497,14 +524,11 @@ local function show_locomotive(player, viewer, message)
     open(player, viewer, parts)
 end
 
-assert(railway.register_vehicle_interaction(stock_id, function(player, id, generation)
-    show_locomotive(player, {vehicle = id, generation = generation})
-end))
-
 local function handle_locomotive(player, viewer, fields)
+    local profile = profiles[viewer.stock_id]
     local context = handle_context(player, viewer)
     local vehicle, group = railway.check_vehicle_access(viewer.vehicle, context, reach)
-    if not vehicle then close(player, viewer); tell(player, reason_text(group)); return end
+    if not vehicle then close(player, viewer); tell(player, reason_text(group, profile)); return end
     if viewer.page then
         if fields.back then
             viewer.page, viewer.confirm = nil, nil
@@ -515,13 +539,13 @@ local function handle_locomotive(player, viewer, fields)
             end
             vehicle, group = railway.check_vehicle_access(viewer.vehicle, context, reach, true)
             if not vehicle then
-                show_locomotive(player, viewer, reason_text(group))
+                show_locomotive(player, viewer, reason_text(group, profile))
                 return
             end
-            local ok, reason = railway.discard_residual_fuel(vehicle.id, canister_units, viewer.confirm.fuel,
+            local ok, reason = railway.discard_residual_fuel(vehicle.id, profile.exchange_units, viewer.confirm.fuel,
                 viewer.confirm.credit, context)
             viewer.page, viewer.confirm = nil, nil
-            show_locomotive(player, viewer, not ok and reason_text(reason) or nil)
+            show_locomotive(player, viewer, not ok and reason_text(reason, profile) or nil)
             return
         else
             return
@@ -549,15 +573,15 @@ local function handle_locomotive(player, viewer, fields)
         elseif fields.refuel or fields.recover or fields.dispose or fields.pickup then
             vehicle, group = railway.check_vehicle_access(viewer.vehicle, context, reach, true)
             if not vehicle then
-                show_locomotive(player, viewer, reason_text(group))
+                show_locomotive(player, viewer, reason_text(group, profile))
                 return
             end
             if fields.refuel or fields.recover then
-                ok, reason = exchange(player, context, vehicle, fields.recover ~= nil)
+                ok, reason = exchange(profile, player, context, vehicle, fields.recover ~= nil)
             elseif fields.pickup then
                 ok, reason = pickup(player, context, vehicle, group)
                 if ok then close(player, viewer); return end
-            elseif fuel_total(vehicle) > 0 and vehicle.fuel < canister_units then
+            elseif fuel_total(vehicle) > 0 and vehicle.fuel < profile.exchange_units then
                 viewer.page, viewer.confirm = "dispose", {fuel = vehicle.fuel, credit = vehicle.fuel_credit}
                 ok = true
             else
@@ -566,11 +590,59 @@ local function handle_locomotive(player, viewer, fields)
         else
             return
         end
-        show_locomotive(player, viewer, not ok and reason_text(reason) or nil)
+        show_locomotive(player, viewer, not ok and reason_text(reason, profile) or nil)
         return
     end
     show_locomotive(player, viewer)
 end
+
+local function register(profile)
+    local stock_id = profile.id
+    local supply = profile.fuel_supply
+    if supply.kind == "fluid_container" then
+        local canister = assert(containers.get(supply.container))
+        profile.canister = canister
+        profile.display_units = supply.units_per_liter
+        profile.exchange_units = canister.capacity * supply.units_per_liter
+        profile.plan_exchange = plan_container
+        profile.reasons = {
+            out_of_fuel = S("Insufficient Ethanol"),
+            tank_full = S("A full canister needs 5 L of free space"),
+            insufficient_fuel = S("The tank has less than one full canister"),
+            recover_fuel_first = S("Recover the full canisters first"),
+            missing_canister = S("No Ethanol Canister available"),
+            missing_empty = S("No empty fuel canister available"),
+            vehicle_in_use = S("Retrieve only an isolated locomotive with an empty tank"),
+        }
+    else
+        assert(supply.kind == "solid_item")
+        profile.display_units = supply.units_per_item
+        profile.exchange_units = supply.units_per_item
+        profile.plan_exchange = plan_solid_item
+        profile.reasons = {
+            out_of_fuel = S("Insufficient coal fuel"),
+            tank_full = S("The bunker has no room for a full Coal Lump"),
+            insufficient_fuel = S("The bunker has less than one Coal Lump of fuel"),
+            recover_fuel_first = S("Recover the full Coal Lumps first"),
+            missing_coal = S("No ordinary Coal Lump available"),
+            vehicle_in_use = S("Retrieve only an isolated locomotive with an empty bunker"),
+        }
+    end
+    profiles[stock_id] = profile
+    local function on_place(stack, player, pointed)
+        return place(stock_id, stack, player, pointed)
+    end
+    core.register_craftitem(stock_id, {
+        description = profile.description, inventory_image = profile.inventory_image,
+        stack_max = 1, on_place = on_place, on_secondary_use = on_place,
+    })
+    assert(railway.register_vehicle_interaction(stock_id, function(player, id, generation)
+        show_locomotive(player, {stock_id = stock_id, vehicle = id, generation = generation})
+    end))
+end
+
+register(table.copy(luantorio.biofuel_rolling_stock))
+register(table.copy(luantorio.coal_rolling_stock))
 
 core.register_on_player_receive_fields(function(player, formname, fields)
     if not core.is_player(player) then return end

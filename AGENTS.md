@@ -26,6 +26,7 @@ Luantorio is an industrial and logistics mod for Luanti. Its internal mod ID is 
 - Luanti saves nodes and ModStorage separately. Preserve checkpoint and reconciliation behavior without assuming crash atomicity. Leave unavailable transfers at the source and reject stale identities during reload or retry.
 
 - Railway reservations and consists own track occupation, vehicle resources and passenger claims. Use bounded existing-data loading, validate the full swept consist and keep rolling-stock projections transient. See [railway architecture](docs/architecture/railway.md).
+- Keep Coal and Ethanol denominations in locomotive fuel adapters. Use the common distance-based solver, guarded inventory exchange, and core consist validation for both locomotives.
 
 ## Protection and lifecycle
 

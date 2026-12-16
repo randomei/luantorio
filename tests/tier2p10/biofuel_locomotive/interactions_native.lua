@@ -1,9 +1,11 @@
 local railway = luantorio.railway
-local profile = luantorio.biofuel_rolling_stock
+local coal = core.settings:get_bool("coal_locomotive_fixture", false)
+local profile = coal and luantorio.coal_rolling_stock or luantorio.biofuel_rolling_stock
 local player_name = "biofuel_driver"
 local incline = core.settings:get_bool("biofuel_interaction_incline", false)
 local first, last = vector.new(0, 0, 0), vector.new(0, incline and 16 or 0, 16)
-local full, empty = "luantorio:ethanol_canister", "luantorio:empty_fuel_canister"
+local full = coal and "default:coal_lump" or "luantorio:ethanol_canister"
+local units = coal and 400 or 2000
 local plate, tube = "luantorio:reinforced_plate", "luantorio:brass_tube"
 local gear, bearing = "luantorio:steel_gear", "luantorio:bearing"
 local casing, engine = "luantorio:industrial_casing", "luantorio:ethanol_engine"
@@ -53,19 +55,20 @@ local function controls(player, entity)
     local inv = player:get_inventory()
     inv:set_stack("main", 2, full)
     inv:set_stack("main", 3, full)
-    wait_for(function() return fuel() == 2000 end, function()
+    wait_for(function() return fuel() == units end, function()
         stage("refueled_once")
-        wait_for(function() return fuel() == 4000 end, function()
+        wait_for(function() return fuel() == 2 * units end, function()
             stage("refueled_twice")
-            wait_for(function() return fuel() < 3999.999 and status().speed > .2 end, function()
+            wait_for(function() return fuel() < 2 * units - .001 and status().speed > .2 end, function()
                 stage("moving")
                 wait_for(function() return status().state == "stopped" end, function()
                     stage("stopped")
                     wait_for(function() return status().direction == -1 end, function()
-                        assert(fuel() > 2000 and fuel() < 4000)
+                        assert(fuel() > units and fuel() < 2 * units)
                         stage("reversed")
-                        wait_for(function() return fuel() < 2000 end, function()
-                            assert(inv:contains_item("main", full) and inv:contains_item("main", empty))
+                        wait_for(function() return fuel() < units end, function()
+                            assert(inv:contains_item("main", full))
+                            if not coal then assert(inv:contains_item("main", "luantorio:empty_fuel_canister")) end
                             stage("recovered")
                             wait_for(function() return fuel() == 0 end, function()
                                 stage("discarded")
@@ -109,10 +112,73 @@ local function route(player)
     end)
 end
 
+local function coal_components(done)
+    local generator, cable = vector.new(-5, 0, -2), vector.new(-4, 0, -2)
+    local constructor, forge = vector.new(-3, 0, -2), vector.new(-5, 0, -4)
+    core.set_node(generator, {name = "luantorio:solid_generator"})
+    core.set_node(constructor, {name = "luantorio:constructor"})
+    core.set_node(cable, {name = "luantorio:cable_lv"})
+    core.set_node(forge, {name = "luantorio:forge"})
+    luantorio.energy.on_node_placed(cable)
+    assert(luantorio.energy.get_grid(generator) == luantorio.energy.get_grid(constructor))
+    assert(luantorio.insert_generator_fuel(generator, ItemStack("default:coal_lump 2")):is_empty())
+    core.get_meta(forge):get_inventory():set_stack("fuel", 1, "default:coal_lump 2")
+
+    local jobs = {{forge, "iron_plate", 2}, {forge, "iron_rod", 1}, {forge, "iron_gear", 1},
+        {constructor, "bronze_bushing", 1}}
+    local parts = {}
+    local function produce(index)
+        local job = jobs[index]
+        if not job then
+            local ingot = "default:steel_ingot"
+            local casing_result = core.get_craft_result({method = "normal", width = 3,
+                items = {"", ingot, "", ingot, parts.iron_gear:take_item(), ingot, "", ingot, ""}}).item
+            assert(casing_result:equals(ItemStack(casing .. " 2")))
+            local cobble = "default:cobble"
+            local furnace = core.get_craft_result({method = "normal", width = 3,
+                items = {cobble, cobble, cobble, cobble, "", cobble, cobble, cobble, cobble}}).item
+            assert(furnace:equals(ItemStack("default:furnace")))
+            stage("tier_one_components")
+            done({parts.iron_plate:take_item(), parts.iron_rod:take_item(), parts.iron_plate:take_item(),
+                casing_result:take_item(), furnace, casing_result:take_item(), parts.bronze_bushing:take_item(),
+                parts.iron_gear:take_item(), parts.bronze_bushing:take_item()})
+            return
+        end
+        local pos, id, batches = unpack(job)
+        local recipe = assert(pos == forge and luantorio.recipes.get_forging(id)
+            or luantorio.recipes.get_constructing(id))
+        local output = ItemStack(recipe.output)
+        output:set_count(output:get_count() * batches)
+        local meta = core.get_meta(pos)
+        local inv = meta:get_inventory()
+        inv:set_stack("src", 1, ItemStack(recipe.input .. " " .. recipe.input_count * batches))
+        meta:set_string("recipe_id", id)
+        core.get_node_timer(pos):start(.1)
+        wait_for(function() return inv:get_stack("dst", 1):equals(output) end, function()
+            assert(inv:is_empty("src"))
+            parts[id] = inv:get_stack("dst", 1)
+            inv:set_stack("dst", 1, "")
+            produce(index + 1)
+        end)
+    end
+    produce(1)
+end
+
 local function start(player)
     player:set_pos(vector.offset(first, -2, -.5, 0))
     local inv = player:get_inventory()
     inv:set_list("main", {})
+    if coal then
+        coal_components(function(grid)
+            inv:set_list("craft", grid)
+            stage("craft_locomotive")
+            wait_for(function() return inv:contains_item("main", profile.id) end, function()
+                stage("crafted")
+                route(player)
+            end)
+        end)
+        return
+    end
     inv:set_list("craft", {plate, tube, plate, bearing, "luantorio:steel_shaft", bearing, gear,
         "luantorio:basic_control_circuit", gear})
     stage("craft_engine")
