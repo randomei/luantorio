@@ -21,6 +21,15 @@ The opening ore-processing description records the original starter route. The c
 * The Electric Constructor retains the same basic component recipes and supports Constructor-exclusive recipes, including Warfare ammunition parts.
 * The wrench, belt, lift, and Solid-Fuel Generator each use one Iron Gear per craft. The Crusher and Constructor use two. Splitters and mergers each use one Iron Gear and one Tin Gear. Belt and lift recipes yield four and two blocks per craft respectively. Warfare's Basic Turret uses one Iron Gear.
 
+### Minecart crafting
+
+Both minecart items stack to one. Craft each in the ordinary 3×3 grid. The T1 recipe uses Bronze Bushings from the LV Constructor. The T2 upgrade uses Industrial Steel components and Bearings from the MV Assembler. Retrieve an emptied and uncoupled T1 wagon to use its ordinary item in the upgrade. The native crafting guard rejects a T1 with wear or metadata. [Freight controls](railway.md#minecarts)
+
+| Output | Top row | Middle row | Bottom row |
+| --- | --- | --- | --- |
+| `luantorio:minecart_t1` | `luantorio:iron_plate`, `group:wood`, `luantorio:iron_plate` | `luantorio:iron_plate`, `luantorio:industrial_casing`, `luantorio:iron_plate` | `luantorio:bronze_bushing`, `luantorio:iron_rod`, `luantorio:bronze_bushing` |
+| `luantorio:minecart_t2` | `luantorio:reinforced_plate`, empty, `luantorio:reinforced_plate` | `luantorio:bearing`, `luantorio:minecart_t1`, `luantorio:bearing` | empty, `luantorio:steel_shaft`, empty |
+
 ## 11. Tier 2 materials and components
 
 ### Vanilla Iron display names

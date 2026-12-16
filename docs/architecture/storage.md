@@ -30,3 +30,7 @@ Caches and strongboxes are passive. Their inventories change through player inte
 * Both storage nodes call `luantorio.conveyor.update_adjacent(pos)` after placement and removal.
 
 ---
+
+## Freight minecart inventories
+
+The railway vehicle owns each minecart's ordered ItemStack slots. The detached UI is temporary and uses the native player inventory interactions. Both tiers preserve item counts, wear, metadata and empty positions. The railway name/count adapter accepts and extracts plain stacks only. Cache, Strongbox and conveyor transfers continue to use their existing storage contracts. [Railway cargo API and recovery](railway.md#minecarts)

@@ -45,6 +45,26 @@ shaped("luantorio:coal_locomotive", {
     {industrial_casing, "default:furnace", industrial_casing},
     {"luantorio:bronze_bushing", iron_gear, "luantorio:bronze_bushing"},
 })
+shaped("luantorio:minecart_t1", {
+    {"luantorio:iron_plate", "group:wood", "luantorio:iron_plate"},
+    {"luantorio:iron_plate", "luantorio:industrial_casing", "luantorio:iron_plate"},
+    {"luantorio:bronze_bushing", "luantorio:iron_rod", "luantorio:bronze_bushing"},
+})
+shaped("luantorio:minecart_t2", {
+    {"luantorio:reinforced_plate", "", "luantorio:reinforced_plate"},
+    {"luantorio:bearing", "luantorio:minecart_t1", "luantorio:bearing"},
+    {"", "luantorio:steel_shaft", ""},
+})
+
+core.register_craft_predict(function(output, _, grid)
+    if output:get_name() ~= "luantorio:minecart_t2" then return end
+    for _, stack in ipairs(grid) do
+        if stack:get_name() == "luantorio:minecart_t1" and not luantorio.storage.is_plain_stack(stack) then
+            return ItemStack("")
+        end
+    end
+end)
+
 shaped("luantorio:cable_lv 6", {
     {"", copper_wire, ""},
     {copper_wire, tin_plate, copper_wire},

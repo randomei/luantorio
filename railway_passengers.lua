@@ -10,13 +10,28 @@ return function(api, env)
             pointable = false, static_save = false, use_texture_alpha = true,
             visual_size = vector.new(1, 1, 1),
         },
+        on_activate = function(self)
+            self.object:set_armor_groups({immortal = 1})
+        end,
         on_rightclick = function(self, player)
             if not self.vehicle then return end
             local vehicle, group = env.lookup(self.vehicle)
             if not vehicle or group.id ~= self.consist or group.generation ~= self.generation
                     or (visuals[group.id] or {})[vehicle.id] ~= self.object then return end
+            if luantorio.minecarts and luantorio.minecarts.use_projection(player, vehicle.id, group.generation) then
+                return
+            end
             local callback = defs[vehicle.type].interaction
             if callback then callback(player, vehicle.id, group.generation) end
+        end,
+        on_punch = function(self, player)
+            if self.vehicle and visuals[self.consist] and visuals[self.consist][self.vehicle] == self.object then
+                api.push_vehicle(self.vehicle, {player = player, generation = self.generation})
+            end
+            return true
+        end,
+        on_deactivate = function(self)
+            if self.vehicle then env.hide_cargo(self.vehicle, self.object) end
         end,
     })
 
@@ -154,6 +169,7 @@ return function(api, env)
                 entity.vehicle, entity.consist, entity.generation = v.id, g.id, g.generation
             end
             parts[v.id], visuals[g.id] = parent, parts
+            env.show_cargo(v, parent)
         end
         parent:move_to(pose.position, true)
         parent:set_rotation(pose.rotation)
@@ -165,6 +181,7 @@ return function(api, env)
         local name = env.actor(context)
         if not name or context.player ~= player or player:get_hp() <= 0 then return nil, "access_denied" end
         local v, g = env.lookup(vehicle_id)
+        if g and not g.route then return nil, "route_required" end
         if not v then return nil, "unknown_vehicle" end
         local route, reason = env.guard(g, context, true, true)
         if not route then return nil, reason end
@@ -284,7 +301,7 @@ return function(api, env)
         local claim = riders[name] or recovery[name]
         local parent = player:get_attach()
         if parent and (not claim or parent ~= claim.parent) then return nil, "external_attachment" end
-        local route = g and store.routes[g.route]
+        local route = g and env.path(g)
         if not route or not defs[g.vehicles[1].type] then
             if not ticket.local_only then return nil, "passenger_recovery" end
             g = {id = ticket.consist, distance = 0, vehicles = {}}
@@ -371,7 +388,7 @@ return function(api, env)
     end
 
     local function draw(g, players, poll)
-        local route = store.routes[g.route]
+        local route = env.path(g)
         local visible, parts = {}, visuals[g.id] or {}
         local prev
         for _, v in ipairs(g.vehicles) do
@@ -445,7 +462,7 @@ return function(api, env)
                 release(claim, player)
             elseif live_claim(g, name, ticket) then
                 if ticket.distance ~= g.distance then
-                    local route = store.routes[g.route]
+                    local route = env.path(g)
                     local pose = geometry.pose(route, g.distance + v.offset, defs[v.type], v.orientation)
                     if pose then
                         local anchor = geometry.seat_pose(pose, claim.seat)
@@ -476,7 +493,7 @@ return function(api, env)
         if not poll then return end
         local candidates = {}
         for id, g in pairs(store.groups) do
-            if not quarantine[id] and store.routes[g.route] then candidates[#candidates + 1] = id end
+            if not quarantine[id] and env.path(g) then candidates[#candidates + 1] = id end
         end
         table.sort(candidates)
         if #candidates == 0 then return end
@@ -509,11 +526,11 @@ return function(api, env)
 
     return {
         check = check, occupants = occupants, clear_visuals = clear_visuals, step = step,
-        is_projection = function(entity) return entity.name == body_name end,
-        is_rider = function(player, g)
-            local claim = riders[player:get_player_name()]
-            return claim and claim.consist == g.id and player:get_attach() == claim.parent
+        get_projection = function(group, id)
+            local ref = (visuals[group] or {})[id]
+            if live(ref) then return ref end
         end,
+        is_projection = function(entity) return entity.name == body_name end,
         entity_count = function()
             local total = 0
             for _, parts in pairs(visuals) do

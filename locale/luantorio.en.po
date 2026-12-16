@@ -2771,7 +2771,7 @@ msgstr "Recover Fuel"
 msgid "Discard fuel"
 msgstr "Discard fuel"
 
-#: locomotive.lua
+#: locomotive.lua railway_cargo_ui.lua
 msgid "Retrieve"
 msgstr "Retrieve"
 
@@ -2822,3 +2822,111 @@ msgstr "Discard @1 units + @2 fractional credit of coal fuel?"
 #: locomotive.lua
 msgid "Destination @1 · Wagons @2 / @3"
 msgstr "Destination @1 · Wagons @2 / @3"
+
+#: minecart.lua
+msgid "Minecart T1"
+msgstr "Minecart T1"
+
+#: minecart.lua
+msgid "Minecart T2"
+msgstr "Minecart T2"
+
+#: minecart.lua
+msgid "The held minecart changed"
+msgstr "The held minecart changed"
+
+#: minecart.lua
+msgid "Uncouple front"
+msgstr "Uncouple front"
+
+#: minecart.lua
+msgid "Uncouple rear"
+msgstr "Uncouple rear"
+
+#: minecart.lua
+msgid "Select front coupler"
+msgstr "Select front coupler"
+
+#: minecart.lua
+msgid "Select rear coupler"
+msgstr "Select rear coupler"
+
+#: minecart.lua
+msgid "Coupler selected. Select a facing coupler on the other vehicle"
+msgstr "Coupler selected. Select a facing coupler on the other vehicle"
+
+#: railway_cargo_ui.lua
+msgid "Minecart inventory transfer could not be saved"
+msgstr "Minecart inventory transfer could not be saved"
+
+#: railway_cargo_ui.lua
+msgid "Retrieve only an isolated, empty minecart"
+msgstr "Retrieve only an isolated, empty minecart"
+
+#: locomotive.lua
+msgid "Select a free end of the consist"
+msgstr "Select a free end of the consist"
+
+#: locomotive.lua
+msgid "The couplers are too far apart or misaligned"
+msgstr "The couplers are too far apart or misaligned"
+
+#: locomotive.lua
+msgid "These consists cannot be coupled"
+msgstr "These consists cannot be coupled"
+
+#: locomotive.lua
+msgid "This consist cannot be uncoupled"
+msgstr "This consist cannot be uncoupled"
+
+#: locomotive.lua
+msgid "Select a route before starting the locomotive"
+msgstr "Select a route before starting the locomotive"
+
+#: locomotive.lua
+msgid "The route does not fit the train's current position"
+msgstr "The route does not fit the train's current position"
+
+#: locomotive.lua
+msgid "Stop the train and resolve any passenger or cargo claims first"
+msgstr "Stop the train and resolve any passenger or cargo claims first"
+
+#: locomotive.lua
+msgid "Connect more track before pushing this vehicle"
+msgstr "Connect more track before pushing this vehicle"
+
+#: locomotive.lua
+msgid "@1 to @2"
+msgstr "@1 to @2"
+
+#: locomotive.lua
+msgid "No owned routes use this rail"
+msgstr "No owned routes use this rail"
+
+#: locomotive.lua
+msgid "Remove route"
+msgstr "Remove route"
+
+#: locomotive.lua
+msgid "Choose this route from the locomotive's Route menu."
+msgstr "Choose this route from the locomotive's Route menu."
+
+#: locomotive.lua
+msgid "Route removed"
+msgstr "Route removed"
+
+#: locomotive.lua
+msgid "Selected route @1"
+msgstr "Selected route @1"
+
+#: locomotive.lua
+msgid "No route selected"
+msgstr "No route selected"
+
+#: locomotive.lua
+msgid "Select route"
+msgstr "Select route"
+
+#: locomotive.lua
+msgid "No owned route fits this train"
+msgstr "No owned route fits this train"

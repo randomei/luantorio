@@ -12,6 +12,10 @@ local passenger_only = core.settings:get_bool("railway_core_passenger_only", fal
 local production = (suite == "native" or suite == "faults")
     and core.settings:get_bool("railway_core_production_engine", false)
 local coal = core.settings:get_bool("railway_core_coal_engine", false)
+if suite == "shared" then
+    dofile(path .. "/shared_test.lua")
+    return
+end
 if suite == "geometry" then
     core.after(0, function()
         local profile = coal and luantorio.coal_rolling_stock
@@ -205,8 +209,6 @@ local function make_group(route, player, layout)
     local g = assert(api.get_consist(groups[1]))
     local _, latter = api.uncouple(g.id, #ids - 1, ctx)
     assert(latter and api.get_vehicle(ids[#ids]).consist_id == latter)
-    local ok, reason = api.request_departure(g.id, "end", ctx)
-    assert(not ok and reason == "detached_group", reason)
     assert(api.couple(ids[#ids - 1], "front", ids[#ids], "rear", ctx))
     return ids, groups[1]
 end

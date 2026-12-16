@@ -4,11 +4,26 @@
 
 All recorded runtime checks used Luanti 5.18.1 with Minetest Game release 38214 on disposable singlenode worlds. The repository runner creates the railway fixture, links the current Luantorio mod, and writes its world under the supplied output directory. Set `XVFB=/path/to/Xvfb` for the native-client runs when no display is available. The commands below were run from the repository root. No screenshots were produced for this task.
 
+## Shared tracks and unassigned rolling stock
+
+Verified on Luanti 5.18.1 with Minetest Game release 38214 in disposable SQLite worlds. The shared-track fixture placed both vehicle types without a route, parked a minecart on a single rail and pushed it after connecting more track. An empty-hand locomotive punch moved a physical entity with no damage and no fuel use. A powered locomotive passed through two overlapping parked minecarts. The slower and faster contacts delivered 4 and 11 damage in the final run.
+
+Two commissioned routes used the same starting rail. The fixture selected a route through the locomotive formspec handler, started and stopped the locomotive, and removed the shared route after stopping. Every assigned group kept its position and resources when unassigned. The other route remained available, the deleted route could be commissioned again, and an orderly restart preserved the parked locomotive's position and fuel. The native client click fixture also passed route selection, starting and stopping. Fresh regressions covered both locomotive fuel interfaces, the native minecart workflow, saved cargo quarantine, and the graded passenger route.
+
+```bash
+lua tests/tier2p10/railway_core/routes_test.lua
+bash tests/tier2p10/railway_core/run.sh shared
+BIOFUEL_CLICK_TEST=level bash tests/tier2p10/biofuel_locomotive/run_interactions.sh
+```
+
+The shared fixture measures physical Lua entity impacts. Direct player impacts and third-party rolling-stock integrations were outside the executed coverage. [Railway controls and contracts](../../../docs/architecture/railway.md)
+
+
 ## Results
 
 | Scope | Result |
 | --- | --- |
-| Route module Lua suite | Passed. Standard Carts rails and aliases, missing tracks, grades, turns, reverse discovery, brake limits, live topology and support, seven-node reservation conflicts, restart reservation conflicts, maximum route length, and cancellation. |
+| Route module Lua suite | Passed. Standard Carts rails and aliases, missing tracks, grades, turns, reverse discovery, brake limits, live topology and support, shared positions, parallel routes, overlapping route restoration, maximum route length, and cancellation. |
 | Server geometry suite | Passed 120 longitudinal sweeps, with 2, 5 and 9 vehicles in both travel directions over straight, continuous 45-degree ascent, continuous descent, mixed level/grade transitions, and one widened level bend. The layouts were tested in all four cardinal orientations. Sixteen additional transverse-seat sweeps passed on the experimental profile. These are geometry solver checks against generated node fixtures, not client observations. |
 | Native client at 4 nodes/s | Passed mixed four-vehicle consist, including two attached riders, uphill and downhill movement, reverse travel, seat exclusivity, safe exit, unchanged rider HP, and retained cargo. Peak logged speed was 4.0 nodes/s. |
 | Native client at 8 nodes/s | Passed the same graded route and passenger checks. Peak logged speed was 8.0 nodes/s. |

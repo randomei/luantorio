@@ -2771,7 +2771,7 @@ msgstr "Вернуть топливо"
 msgid "Discard fuel"
 msgstr "Списать остаток"
 
-#: locomotive.lua
+#: locomotive.lua railway_cargo_ui.lua
 msgid "Retrieve"
 msgstr "Забрать"
 
@@ -2822,3 +2822,111 @@ msgstr "Списать запас угля (@1 целых и @2 дробных �
 #: locomotive.lua
 msgid "Destination @1 · Wagons @2 / @3"
 msgstr "Пункт назначения @1 · Вагонов @2 / @3"
+
+#: minecart.lua
+msgid "Minecart T1"
+msgstr "Вагонетка T1"
+
+#: minecart.lua
+msgid "Minecart T2"
+msgstr "Вагонетка T2"
+
+#: minecart.lua
+msgid "The held minecart changed"
+msgstr "Вагонетка в руке изменилась"
+
+#: minecart.lua
+msgid "Uncouple front"
+msgstr "Расцепить спереди"
+
+#: minecart.lua
+msgid "Uncouple rear"
+msgstr "Расцепить сзади"
+
+#: minecart.lua
+msgid "Select front coupler"
+msgstr "Выбрать переднюю сцепку"
+
+#: minecart.lua
+msgid "Select rear coupler"
+msgstr "Выбрать заднюю сцепку"
+
+#: minecart.lua
+msgid "Coupler selected. Select a facing coupler on the other vehicle"
+msgstr "Сцепка выбрана. Выберите ответную сцепку на другом вагоне"
+
+#: railway_cargo_ui.lua
+msgid "Minecart inventory transfer could not be saved"
+msgstr "Не удалось сохранить перенос груза вагонетки"
+
+#: railway_cargo_ui.lua
+msgid "Retrieve only an isolated, empty minecart"
+msgstr "Забрать можно только пустую отцепленную вагонетку"
+
+#: locomotive.lua
+msgid "Select a free end of the consist"
+msgstr "Выберите свободный конец состава"
+
+#: locomotive.lua
+msgid "The couplers are too far apart or misaligned"
+msgstr "Сцепки слишком далеко друг от друга или не совпадают"
+
+#: locomotive.lua
+msgid "These consists cannot be coupled"
+msgstr "Эти составы нельзя сцепить"
+
+#: locomotive.lua
+msgid "This consist cannot be uncoupled"
+msgstr "Этот состав нельзя расцепить"
+
+#: locomotive.lua
+msgid "Select a route before starting the locomotive"
+msgstr "Перед запуском локомотива выберите маршрут"
+
+#: locomotive.lua
+msgid "The route does not fit the train's current position"
+msgstr "Маршрут не подходит к текущему положению состава"
+
+#: locomotive.lua
+msgid "Stop the train and resolve any passenger or cargo claims first"
+msgstr "Сначала остановите состав и завершите операции с пассажирами и грузом"
+
+#: locomotive.lua
+msgid "Connect more track before pushing this vehicle"
+msgstr "Подсоедините рельсы, чтобы толкнуть транспорт"
+
+#: locomotive.lua
+msgid "@1 to @2"
+msgstr "От @1 до @2"
+
+#: locomotive.lua
+msgid "No owned routes use this rail"
+msgstr "Ваши маршруты не проходят по этим рельсам"
+
+#: locomotive.lua
+msgid "Remove route"
+msgstr "Удалить маршрут"
+
+#: locomotive.lua
+msgid "Choose this route from the locomotive's Route menu."
+msgstr "Этот маршрут можно выбрать в меню локомотива «Маршрут»."
+
+#: locomotive.lua
+msgid "Route removed"
+msgstr "Маршрут удалён"
+
+#: locomotive.lua
+msgid "Selected route @1"
+msgstr "Выбранный маршрут @1"
+
+#: locomotive.lua
+msgid "No route selected"
+msgstr "Маршрут не выбран"
+
+#: locomotive.lua
+msgid "Select route"
+msgstr "Выбрать маршрут"
+
+#: locomotive.lua
+msgid "No owned route fits this train"
+msgstr "Ни один ваш маршрут не подходит к положению состава"

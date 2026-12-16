@@ -785,6 +785,34 @@ function geometry.verify_profile(route, from, to, vehicles, definitions, occupie
     return sweep(route, from, to, vehicles, definitions, nil, occupied, budget)
 end
 
+-- Build contacts from the same swept chassis and axle shapes as terrain
+-- checks. Only the entity's world-space collision box is compared here.
+function geometry.contact_probe(route, from, to, vehicle, def)
+    local co = vehicle.offset + (from + to) * .5
+    local vehicle_frame = vehicle_shapes(route, co, math.abs(to - from) * .5, vehicle, def)
+    if not vehicle_frame then return end
+    local pieces, pose = vehicle_frame.pieces, vehicle_frame.pose
+    local low, high
+    for i, original in ipairs(pieces) do
+        local piece = swept_shape(original)
+        pieces[i] = piece
+        local x = projection(piece, world_axes[1]) + piece.pad
+        local y = projection(piece, world_axes[2]) + piece.pad
+        local z = projection(piece, world_axes[3]) + piece.pad
+        local a, b = V.offset(piece.center, -x, -y, -z), V.offset(piece.center, x, y, z)
+        low = low and V.new(math.min(low.x, a.x), math.min(low.y, a.y), math.min(low.z, a.z)) or a
+        high = high and V.new(math.max(high.x, b.x), math.max(high.y, b.y), math.max(high.z, b.z)) or b
+    end
+    return low, high, function(pos, bounds)
+        if not box_values(bounds, 8) then return false end
+        local target = box(pos, world_axes, bounds)
+        for _, piece in ipairs(pieces) do
+            if intersects(piece, target, piece.pad) then return true end
+        end
+        return false
+    end, pose
+end
+
 function geometry.verify_exit(pos, collisionbox, route, distance, vehicles, definitions, reader, occupied, budget)
     if not box_values(collisionbox, 2) then return nil, "invalid_exit_box" end
     budget = budget or {remaining = geometry.default_budget}

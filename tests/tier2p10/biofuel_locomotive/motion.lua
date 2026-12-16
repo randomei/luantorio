@@ -5,6 +5,8 @@ local profile = coal and luantorio.coal_rolling_stock or luantorio.biofuel_rolli
 local fixture = core.get_modpath("biofuel_locomotive_fixture")
 local wagon = dofile(fixture .. "/profiles.lua").freight
 assert(railway.register_vehicle(wagon))
+local minecarts = core.settings:get_bool("minecart_freight_fixture", false)
+local bend = minecarts and core.settings:get_bool("minecart_bend_fixture", false)
 local depth = tonumber(core.settings:get("biofuel_locomotive_test_depth")) or 512
 local saved = storage:get_string("runs")
 local runs = saved ~= "" and assert(core.parse_json(saved)) or {}
@@ -14,6 +16,7 @@ local cargo = "default:steel_ingot"
 local capacity = coal and 8000 or 20000
 local cases = coal and {{1, 0}, {4, 0}, {1, depth}, {4, depth}, {4, depth * 2}}
     or {{1, depth}, {4, depth}, {8, depth * 2}}
+if bend then cases = {{profile.max_wagons, 0}} end
 local forceload, forced_calls = core.forceload_block, 0
 core.forceload_block = function(...)
     forced_calls = forced_calls + 1
@@ -70,6 +73,9 @@ local function layout(index)
     for z = 0, climb + 64 do
         rails[#rails + 1] = vector.new(x, math.max(0, math.min(climb, z - 32)), z)
     end
+    if bend then
+        for dx = 1, 24 do rails[#rails + 1] = vector.new(x + dx, 0, 64) end
+    end
     for i = 1, #rails, 16 do
         local a, b = rails[i], rails[math.min(#rails, i + 15)]
         jobs[#jobs + 1] = {vector.offset(a, -4, -4, -3), vector.offset(b, 4, 4, 3)}
@@ -82,6 +88,40 @@ local function prepare(rails, jobs, done)
     local function step()
         local bounds = jobs[index]
         if not bounds then
+            if minecarts then
+                local solids, openings = {}, {}
+                for i = 2, #rails - 1 do
+                    local p, previous = rails[i], rails[i - 1]
+                    local axis = vector.subtract(p, previous)
+                    local rise = axis.y
+                    local mode = rise == 1 and "tunnel_up" or "tunnel_horizontal"
+                    local start = vector.offset(p, 0, rise == 1 and 0 or 1, 0)
+                    local aim = vector.new(-axis.x, 0, -axis.z)
+                    for _, node in ipairs(luantorio.drills.pattern(start, aim, nil, mode, 2)) do
+                        openings[core.hash_node_position(node)] = true
+                    end
+                    if i > 24 and i < #rails - 5 then
+                        for offset = -2, 2 do
+                            for y = 0, 3 do
+                                local stone = vector.offset(p, -axis.z * offset, y, axis.x * offset)
+                                solids[core.hash_node_position(stone)] = stone
+                            end
+                        end
+                    end
+                    if bend and math.abs(i - 65) <= 2 then
+                        for dx = -1, 1 do
+                            for dz = -1, 1 do
+                                for y = 0, 2 do
+                                    openings[core.hash_node_position(vector.offset(p, dx, y, dz))] = true
+                                end
+                            end
+                        end
+                    end
+                end
+                for hash, node in pairs(solids) do
+                    if not openings[hash] then core.set_node(node, {name = "default:stone"}) end
+                end
+            end
             for i, p in ipairs(rails) do
                 core.set_node(vector.offset(p, 0, -1, 0), {name = "default:stone"})
                 core.set_node(p, {name = i <= 24 and "carts:powerrail" or "carts:rail"})
@@ -97,12 +137,14 @@ local function prepare(rails, jobs, done)
 end
 
 local function consist(player, route, wagons)
-    local ctx, ids, group = {player = player}, {}, nil
+    local ctx, ids, group, cargo_slots = {player = player}, {}, nil, minecarts and {}
     -- Place the engine at opposite ends of different trains. Its visual
     -- orientation is independent of route order and dispatch direction.
     local engine_index = wagons == 4 and wagons + 1 or 1
     for i = 1, wagons + 1 do
-        local id, next_group = railway.create_vehicle(i == engine_index and profile.id or wagon.id, {
+        local kind = i == engine_index and profile.id
+            or minecarts and ("luantorio:minecart_t" .. (i % 2 + 1)) or wagon.id
+        local id, next_group = railway.create_vehicle(kind, {
             route_id = route, distance = .75 + (i - 1) * 1.95, orientation = -1,
         }, ctx)
         assert(id, next_group)
@@ -111,11 +153,30 @@ local function consist(player, route, wagons)
     for i = 2, #ids do assert(railway.couple(ids[i - 1], "rear", ids[i], "front", ctx)) end
     for i, id in ipairs(ids) do
         ctx.generation = assert(railway.get_vehicle(id)).generation
-        if i ~= engine_index then assert(railway.insert_cargo(id, cargo, i, ctx) == i) end
+        if i ~= engine_index then
+            assert(railway.insert_cargo(id, cargo, i, ctx) == i)
+            if minecarts then
+                local tool = ItemStack("default:pick_steel")
+                tool:set_wear(i * 1234)
+                tool:get_meta():set_string("manifest", "wagon " .. i)
+                tool:get_meta():set_string("notes", "Keep\000intact")
+                assert(railway.insert_stack(id, tool, ctx):is_empty())
+                assert(railway.insert_stack(id, ItemStack("luantorio:ethanol_canister"), ctx):is_empty())
+                cargo_slots[id] = railway.get_vehicle(id).cargo
+            end
+        end
     end
     local engine = ids[engine_index]
     assert(read_fuel(engine) == 0)
     assert(railway.change_fuel(engine, capacity, ctx, true) == capacity)
+    if minecarts and wagons == profile.max_wagons then
+        local before = assert(railway.get_consist(group))
+        local rejected, reason = railway.create_coupled_vehicle("luantorio:minecart_t1", ids[#ids], "rear", ctx)
+        assert(not rejected and reason == "consist_limit", reason)
+        local unchanged = assert(railway.get_consist(group))
+        assert(unchanged.distance == before.distance and unchanged.generation == before.generation
+            and #unchanged.vehicles == #before.vehicles)
+    end
     if coal and wagons == 4 then
         local fifth, detached = railway.create_vehicle(wagon.id, {
             route_id = route, distance = .75 + #ids * 1.95, orientation = -1,
@@ -124,19 +185,24 @@ local function consist(player, route, wagons)
         local rejected, reason = railway.couple(ids[#ids], "rear", fifth, "front", {player = player})
         assert(not rejected and reason == "consist_limit", reason)
         assert(#railway.get_consist(group).vehicles == 5 and railway.get_vehicle(fifth).consist_id == detached)
-        rejected, reason = railway.request_departure(group, "end", ctx)
-        assert(not rejected and reason == "detached_group")
         assert(railway.remove_vehicle(fifth, {player = player, generation = railway.get_vehicle(fifth).generation}))
     end
     assert(railway.assign_route(group, route, ctx))
     return {group = group, ids = ids, engine = engine, wagons = wagons, route = route,
-        begin = railway.get_status(group).distance, waiting = 0, elapsed = 0}
+        begin = railway.get_status(group).distance, waiting = 0, elapsed = 0, cargo_slots = cargo_slots}
 end
 
 local function check_resources(run, group, expected)
     close(capacity - read_fuel(run.engine), expected)
     for i, id in ipairs(run.ids) do
-        if id ~= run.engine then assert(railway.get_cargo(id)[cargo] == i) end
+        if id ~= run.engine then
+            assert(railway.get_cargo(id)[cargo] == i)
+            if run.cargo_slots then
+                local current, expected_slots = railway.get_vehicle(id).cargo, run.cargo_slots[id]
+                assert(#current == #expected_slots)
+                for slot, encoded in ipairs(expected_slots) do assert(current[slot] == encoded, "changed cargo slot") end
+            end
+        end
     end
     assert(group and group.speed <= (coal and 4.00001 or 8.00001))
 end
@@ -189,7 +255,7 @@ local function operate(player)
                         -- The explicit dispatch at the endpoint needs its
                         -- existing blocks resident, even though its owner stayed below.
                         local p = route.positions[#route.positions]
-                        core.load_area(vector.offset(p, -4, -4, -22), vector.offset(p, 4, 4, 3))
+                        core.load_area(vector.offset(p, bend and -22 or -4, -4, -22), vector.offset(p, 4, 4, 3))
                         assert(railway.request_reverse(run.group, ctx))
                         assert(railway.request_departure(run.group, "start", ctx))
                     else
@@ -268,7 +334,7 @@ if restoring then
             assert(engine.fuel == run.checkpoint_units and engine.fuel_credit == run.checkpoint_credit,
                 "orderly restart changed exact fuel balance")
         end
-        log("RESTART PASS exact integer balance and fractional credit")
+        log("RESTART PASS exact integer balance and fractional credit" .. (minecarts and " with slot inventories" or ""))
     end)
 end
 

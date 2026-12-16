@@ -34,6 +34,8 @@ disallow_empty_password = false
 enable_damage = false
 biofuel_locomotive_test_depth = $depth
 coal_locomotive_fixture = ${RAIL_TEST_COAL_ENGINE:-false}
+minecart_freight_fixture = ${RAIL_TEST_MINECARTS:-false}
+minecart_bend_fixture = ${RAIL_TEST_MINECART_BEND:-false}
 default_privs = interact, shout
 EOT
 printf 'enable_sound = false\nscreen_w = 720\nscreen_h = 480\nfps_max = 15\n' > "$output/client.conf"

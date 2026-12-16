@@ -1,5 +1,5 @@
--- Dedicated, non-branching routes on registered track. Runtime indexes and
--- compilation jobs are derived state. The railway store owns reservations.
+-- Commissioned paths use registered track. Route indexes and compiler jobs
+-- are derived state. Several routes can reference the same rails.
 local function create_routes(env)
     local routes = {}
     local maploading = luantorio.maploading
@@ -17,9 +17,7 @@ local function create_routes(env)
     local steps = {}
     local statistics = {compiled = 0, rejected = 0, compilation_us = 0,
         track_checks = 0, node_reads = 0, load_requests = 0}
-    -- Both swept envelopes may extend three nodes from their path. The
-    -- nearest end of each cardinal segment adds at most half a node per axis.
-    local radius, bucket_size = 7, 8
+    local bucket_size = 8
 
     for _, direction in ipairs(cardinal) do
         for y = -1, 1 do
@@ -207,12 +205,11 @@ local function create_routes(env)
 
     local function matches_neighbors(positions, index, neighbors)
         local before, after = positions[index - 1], positions[index + 1]
-        local count = (before and 1 or 0) + (after and 1 or 0)
-        if #neighbors ~= count then return false end
         for _, node in ipairs(neighbors) do
-            if not same_position(node, before) and not same_position(node, after) then return false end
+            if same_position(node, before) then before = nil end
+            if same_position(node, after) then after = nil end
         end
-        return true
+        return not before and not after
     end
 
     local function valid_signature(sig)
@@ -260,11 +257,18 @@ local function create_routes(env)
     end
 
     function routes.verify(route, from, to, read_node, owner, checked, offline)
-        local held = routes.is_held(route.id)
+        local held = route.id and routes.is_held(route.id)
         if held then return nil, held end
-        if records[route.id] ~= route or not finite(from) or not finite(to)
+        if (route.id and records[route.id] ~= route) or not finite(from) or not finite(to)
                 or from < -.000001 or to > route.length + .000001 or to < from then
             return nil, "invalid_route"
+        end
+        if route.parking_only then
+            local pos = route.positions[2]
+            local actual, reason = inspect(pos, read_node, owner, offline ~= false)
+            if not actual then return nil, reason end
+            if not matches_signature(route.signatures[2], actual) then return nil, "track_changed" end
+            return true
         end
         local first, last = segment(route, math.max(0, from)), segment(route, math.min(route.length, to)) + 1
         if last - first + 1 > max_verify_positions then return nil, "validation_budget" end
@@ -301,7 +305,8 @@ local function create_routes(env)
         reservation.links[#reservation.links + 1] = entry
     end
 
-    local function visit_neighbors(pos, visit)
+    local function visit_neighbors(pos, visit, radius)
+        radius = radius or 0
         for x = math.floor((pos.x - radius) / bucket_size), math.floor((pos.x + radius) / bucket_size) do
             for y = math.floor((pos.y - radius) / bucket_size), math.floor((pos.y + radius) / bucket_size) do
                 for z = math.floor((pos.z - radius) / bucket_size), math.floor((pos.z + radius) / bucket_size) do
@@ -411,11 +416,6 @@ local function create_routes(env)
                 if not def or def.version ~= sig.version or def.match_param2 ~= (sig.param2 ~= nil) then
                     holds[route.id] = holds[route.id] or "unknown_track"
                 end
-                visit_neighbors(pos, function(entry)
-                    local other = entry.reservation.id
-                    if other ~= route.id then holds[other], holds[route.id] = "route_conflict", "route_conflict" end
-                    return false
-                end)
                 recovery.seen[hash] = true
                 add_position(recovery.reservation, pos)
                 recovery.turns = recovery.turns or is_turn(route.positions[index - 2], prior, pos) == true
@@ -449,35 +449,131 @@ local function create_routes(env)
         return snapshot
     end
 
-    function routes.get_route_at(pos, context)
+    function routes.index(route, pos)
+        if not route.id then
+            for index, point in ipairs(route.positions) do
+                if same_position(point, pos) then return index end
+            end
+        else
+            local index
+            visit_neighbors(pos, function(entry)
+                if entry.reservation.id == route.id then index = entry.index; return true end
+            end)
+            return index
+        end
+    end
+
+    function routes.get_routes_at(pos, context)
         if not valid_position(pos) then return nil, "invalid_position" end
         local owner = env.actor(context)
         if not owner then return nil, "owner_denied" end
         local held = routes.is_held()
         if held then return nil, held end
-        local key = bucket_key(math.floor(pos.x / bucket_size),
-            math.floor(pos.y / bucket_size), math.floor(pos.z / bucket_size))
-        for entry in pairs(buckets[key] or {}) do
-            local route = records[entry.reservation.id]
-            if entry.reservation.live and route and same_position(pos, entry.pos) then
-                if route.owner ~= owner then return nil, "access_denied" end
-                local reason = routes.is_held(route.id)
-                if reason then return nil, reason end
-                local allowed
-                allowed, reason = env.authorized(pos, owner, false)
-                if not allowed then return nil, reason end
-                local current
-                current, reason = routes.get_track(pos)
-                if not current then return nil, reason end
-                if not matches_signature(route.signatures[entry.index], current) then
-                    return nil, "track_changed"
-                end
-                local endpoint = entry.index == 1 and "start" or
-                    (entry.index == #route.positions and "end" or nil)
-                return route.id, entry.index, endpoint
+        local allowed, reason = env.authorized(pos, owner, false)
+        if not allowed then return nil, reason end
+        local current
+        current, reason = routes.get_track(pos)
+        if not current then return nil, reason end
+        local result = {}
+        visit_neighbors(pos, function(entry)
+            local route, index = records[entry.reservation.id], entry.index
+            if route and route.owner == owner and not holds[route.id]
+                    and matches_signature(route.signatures[index], current) then
+                local endpoint = index == 1 and "start" or (index == #route.positions and "end" or nil)
+                result[#result + 1] = {id = route.id, index = index, endpoint = endpoint}
             end
-        end
+        end)
+        table.sort(result, function(a, b)
+            if (a.endpoint ~= nil) ~= (b.endpoint ~= nil) then return a.endpoint ~= nil end
+            return a.id < b.id
+        end)
+        return result
+    end
+
+    function routes.get_route_at(pos, context)
+        local matching, reason = routes.get_routes_at(pos, context)
+        if not matching then return nil, reason end
+        local first = matching[1]
+        if first then return first.id, first.index, first.endpoint end
         return nil, "unknown_route"
+    end
+
+    -- Read only resident rails around a parked vehicle or consist. The window
+    -- can be rebuilt from a shared edge when a hand push reaches its limits.
+    function routes.local_path(start, owner, toward)
+        if not valid_position(start) then return nil, "invalid_position" end
+        local sig, reason, neighbors = inspect(start, read, owner, false)
+        if not sig then return nil, reason end
+        if #neighbors == 0 then
+            local axis = toward and vector.subtract(toward, start) or vector.new(0, 0, 1)
+            if math.abs(axis.x) + math.abs(axis.z) ~= 1 then axis = vector.new(0, 0, 1) end
+            axis.y = 0
+            return {owner = owner, revision = 1, parking_only = true, length = 2,
+                positions = {vector.subtract(start, axis), start, vector.add(start, axis)},
+                signatures = {sig, sig, sig}, distances = {0, 1, 2}}, 2
+        end
+        local forward = neighbors[1]
+        if toward and neighbors[2] and neighbors[2].x == toward.x and neighbors[2].z == toward.z then
+            forward = neighbors[2]
+        end
+        local backward = neighbors[forward == neighbors[1] and 2 or 1]
+        local seen = {[core.hash_node_position(start)] = true}
+        local function collect(first)
+            local positions, signatures = {}, {}
+            local previous, pos = start, first
+            for _ = 1, 24 do
+                if not pos or seen[core.hash_node_position(pos)] then break end
+                local signature, _, adjacent = inspect(pos, read, owner, false)
+                if not signature then break end
+                positions[#positions + 1], signatures[#signatures + 1] = pos, signature
+                seen[core.hash_node_position(pos)] = true
+                local next_pos = same_position(adjacent[1], previous) and adjacent[2] or adjacent[1]
+                if same_position(next_pos, previous) then next_pos = nil end
+                previous, pos = pos, next_pos
+            end
+            return positions, signatures
+        end
+        local lower, lower_sigs = collect(backward)
+        local higher, higher_sigs = collect(forward)
+        local path = {owner = owner, revision = 1, positions = {}, signatures = {}, distances = {}}
+        local function append(pos, signature)
+            local index = #path.positions + 1
+            path.positions[index], path.signatures[index] = pos, signature
+            path.distances[index] = index == 1 and 0
+                or path.distances[index - 1] + distance_increment(path.positions[index - 1], pos)
+        end
+        for i = #lower, 1, -1 do append(lower[i], lower_sigs[i]) end
+        append(start, sig)
+        local index = #path.positions
+        for i, pos in ipairs(higher) do append(pos, higher_sigs[i]) end
+        path.length = path.distances[#path.distances]
+        if #path.positions < 2 then return nil, "missing_connected_rail" end
+        return path, index
+    end
+
+    function routes.valid_local(path, owner)
+        if type(path) ~= "table" or path.owner ~= owner or path.id ~= nil or path.revision ~= 1
+                or type(path.positions) ~= "table" or type(path.signatures) ~= "table"
+                or type(path.distances) ~= "table" or #path.positions < 2 or #path.positions > 49
+                or #path.signatures ~= #path.positions or #path.distances ~= #path.positions
+                or path.distances[1] ~= 0 or path.length ~= path.distances[#path.distances] then return false end
+        if path.parking_only ~= nil and (path.parking_only ~= true or #path.positions ~= 3
+                or path.length ~= 2 or not valid_position(path.positions[2])
+                or not valid_position(path.positions[1]) or not valid_position(path.positions[3])
+                or not same_position(path.positions[2], vector.multiply(
+                    vector.add(path.positions[1], path.positions[3]), .5))
+                or path.positions[1].y ~= path.positions[3].y) then return false end
+        local seen = {}
+        for i, pos in ipairs(path.positions) do
+            local previous = path.positions[i - 1]
+            if not valid_position(pos) or not valid_signature(path.signatures[i]) or not finite(path.distances[i])
+                    or (previous and (not contiguous(previous, pos) or math.abs(path.distances[i]
+                        - path.distances[i - 1] - distance_increment(previous, pos)) > 1e-6)) then return false end
+            local key = core.hash_node_position(pos)
+            if seen[key] then return false end
+            seen[key] = true
+        end
+        return true
     end
 
     local function release_data(job)
@@ -589,22 +685,29 @@ local function create_routes(env)
             local expected = index == 1 and job.expected.start or (is_finish and job.expected.finish)
             if expected and not matches_signature(expected, signature) then return nil, "track_changed" end
         end
-        local following, found_prior
-        for _, candidate in ipairs(neighbors) do
-            if same_position(previous, candidate) then
-                found_prior = true
-            elseif following then
-                return nil, "ambiguous_junction"
-            else
-                following = candidate
+        local following
+        if not previous then
+            following, job.alternate = neighbors[1], neighbors[2]
+            if job.alternate and vector.distance(job.alternate, job.finish) < vector.distance(following, job.finish) then
+                following, job.alternate = job.alternate, following
             end
+        elseif same_position(previous, neighbors[1]) then
+            following = neighbors[2]
+        elseif same_position(previous, neighbors[2]) then
+            following = neighbors[1]
+        else
+            return nil, "track_changed"
         end
-        if previous and not found_prior then return nil, "track_changed" end
-        if is_finish and following then return nil, "not_endpoint" end
-        if not is_finish and not following then return nil, "endpoint_unreachable" end
-        if index > max_positions or (index == max_positions and not is_finish) then
-            return nil, "route_too_long"
+        if not is_finish and not following then
+            if not job.alternate then return nil, "endpoint_unreachable" end
+            for i = 2, #route.positions do
+                route.positions[i], route.signatures[i], route.distances[i] = nil, nil, nil
+            end
+            route.has_turns = false
+            job.seen, job.position, job.alternate = {[core.hash_node_position(job.start)] = true}, job.alternate, nil
+            return true
         end
+        if index > max_positions or (index == max_positions and not is_finish) then return nil, "route_too_long" end
         job.seen[key], job.count = true, index
         route.positions[index], route.signatures[index] = pos, signature
         route.distances[index] = previous and route.distances[index - 1] + distance_increment(previous, pos) or 0
@@ -628,9 +731,6 @@ local function create_routes(env)
         local ok, reason = verify_index(route, index, read_node, job.owner, true)
         if not ok then return nil, reason end
         local pos = route.positions[index]
-        if visit_neighbors(pos, function(entry) return entry.reservation ~= job.reservation end) then
-            return nil, "route_conflict"
-        end
         if index > #job.reservation.links then add_position(job.reservation, pos) end
         job.at = index + 1
         if index < #route.positions then return true end
@@ -712,7 +812,7 @@ local function create_routes(env)
             local job = jobs[reservation.id]
             if job and job.phase == "validating" then job.changed = true end
             return false
-        end)
+        end, 1)
     end
 
     -- A compilation snapshot spans server callbacks. Restart its live check

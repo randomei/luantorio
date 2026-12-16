@@ -109,13 +109,18 @@ rail(pos(0,2,1))
 ok,why=api.verify(route,0,route.length,api.read,"a",{})
 assert(not ok and why=="ambiguous_junction",why)
 set(pos(0,2,1),"air")
-assert(await(request(finish,start)).reason == "route_conflict")
--- Physically independent tracks still conflict when the swept corridors touch.
+local reverse = await(request(finish, start))
+assert(reverse.state == "completed", reverse.reason)
+assert(#assert(api.get_routes_at(start, actor)) == 2)
+assert(api.release_route(reverse.route_id, actor))
+-- Physically independent tracks can occupy nearby corridors.
 for x = 1, 6 do
     rail(pos(x, 2, 8))
     rail(pos(x, 2, 9), "test:rail")
 end
-assert(await(request(pos(1, 2, 8), pos(6, 2, 8))).reason == "route_conflict")
+local parallel = await(request(pos(1, 2, 8), pos(6, 2, 8)))
+assert(parallel.state == "completed", parallel.reason)
+assert(api.release_route(parallel.route_id, actor))
 local separated = await(request(pos(1, 2, 9), pos(6, 2, 9)))
 assert(separated.state == "completed", separated.reason)
 assert(api.release_route(separated.route_id, actor))
@@ -130,8 +135,7 @@ store.routes[duplicate.id]=duplicate
 api=new_api()
 assert(api.is_held(route.id)=="reservation_rebuilding")
 api.step()
-assert(api.is_held(route.id)=="route_conflict")
-assert(api.is_held(duplicate.id)=="route_conflict")
+assert(not api.is_held(route.id) and not api.is_held(duplicate.id))
 assert(api.release_route(route.id,actor))
 assert(api.release_route(duplicate.id,actor))
 

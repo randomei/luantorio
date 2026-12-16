@@ -3,7 +3,7 @@ set -euo pipefail
 fixture=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$fixture/../../.." && pwd)
 suite=${1:-native}
-case "$suite" in native|freight|faults|geometry) ;; *) exit 2 ;; esac
+case "$suite" in native|freight|faults|geometry|shared) ;; *) exit 2 ;; esac
 output=${2:-$(mktemp -d)}
 mkdir -p -- "$output"
 output=$(realpath -- "$output")
@@ -11,7 +11,7 @@ world="$output/world"
 mkdir -- "$world"
 mod="$world/worldmods/railway_fixture"
 mkdir -p "$mod"
-cp "$fixture/"{init,profiles,geometry_test}.lua "$mod/"
+cp "$fixture/"{init,profiles,geometry_test,shared_test}.lua "$mod/"
 ln -s "$repo" "$world/worldmods/luantorio"
 printf 'name = railway_fixture\ndepends = luantorio, carts, player_api\n' > "$mod/mod.conf"
 printf 'gameid = minetest\nbackend = sqlite3\nmod_storage_backend = sqlite3\nauth_backend = sqlite3\nplayer_backend = sqlite3\n' > "$world/world.mt"
@@ -103,6 +103,12 @@ if [[ $suite == freight || $suite == faults ]]; then
         start_client rail_dispatch
     fi
     wait "$server" || { tail -50 "$output/server.log"; exit 1; }
+fi
+if [[ $suite == shared ]]; then
+    kill "$dispatch" 2>/dev/null || true
+    start_server
+    wait "$server" || { tail -50 "$output/server.log"; exit 1; }
+    rg -q "RAILWAY PASS shared_restart" "$output/server.log"
 fi
 if [[ $suite == geometry ]]; then
     rg -q 'GEOMETRY PASS' "$output/server.log"
