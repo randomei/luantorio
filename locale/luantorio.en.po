@@ -2474,3 +2474,303 @@ msgstr "Descending"
 #: railway_passengers.lua
 msgid "No safe railway exit nearby. Clear a local platform and try again."
 msgstr "No safe railway exit nearby. Clear a local platform and try again."
+
+#: components.lua
+msgid "Ethanol Engine"
+msgstr "Ethanol Engine"
+
+#: biofuel_locomotive.lua
+msgid "Biofuel Locomotive"
+msgstr "Biofuel Locomotive"
+
+#: biofuel_locomotive.lua
+msgid "Preparing"
+msgstr "Preparing"
+
+#: biofuel_locomotive.lua
+msgid "Moving"
+msgstr "Moving"
+
+#: biofuel_locomotive.lua
+msgid "Braking"
+msgstr "Braking"
+
+#: biofuel_locomotive.lua
+msgid "Stopped"
+msgstr "Stopped"
+
+#: biofuel_locomotive.lua
+msgid "At endpoint"
+msgstr "At endpoint"
+
+#: biofuel_locomotive.lua
+msgid "Blocked"
+msgstr "Blocked"
+
+#: biofuel_locomotive.lua
+msgid "Pending"
+msgstr "Pending"
+
+#: biofuel_locomotive.lua
+msgid "Discovering track"
+msgstr "Discovering track"
+
+#: biofuel_locomotive.lua
+msgid "Validating route"
+msgstr "Validating route"
+
+#: biofuel_locomotive.lua
+msgid "Completed"
+msgstr "Completed"
+
+#: biofuel_locomotive.lua
+msgid "Rejected"
+msgstr "Rejected"
+
+#: biofuel_locomotive.lua
+msgid "Cancelled"
+msgstr "Cancelled"
+
+#: biofuel_locomotive.lua
+msgid "Only the railway owner can do this"
+msgstr "Only the railway owner can do this"
+
+#: biofuel_locomotive.lua
+msgid "The held locomotive changed"
+msgstr "The held locomotive changed"
+
+#: biofuel_locomotive.lua
+msgid "Move closer to the rail or locomotive"
+msgstr "Move closer to the rail or locomotive"
+
+#: biofuel_locomotive.lua
+msgid "The consist changed. Open the locomotive again"
+msgstr "The consist changed. Open the locomotive again"
+
+#: biofuel_locomotive.lua
+msgid "Stop the locomotive first"
+msgstr "Stop the locomotive first"
+
+#: biofuel_locomotive.lua
+msgid "Railway inventory needs administrator reconciliation"
+msgstr "Railway inventory needs administrator reconciliation"
+
+#: biofuel_locomotive.lua
+msgid "The tank has less than one full canister"
+msgstr "The tank has less than one full canister"
+
+#: biofuel_locomotive.lua
+msgid "The fuel amount changed. Review it before disposing"
+msgstr "The fuel amount changed. Review it before disposing"
+
+#: biofuel_locomotive.lua
+msgid "Recover the full canisters first"
+msgstr "Recover the full canisters first"
+
+#: biofuel_locomotive.lua
+msgid "No compatible rails are registered"
+msgstr "No compatible rails are registered"
+
+#: biofuel_locomotive.lua
+msgid "Point at a compatible rail"
+msgstr "Point at a compatible rail"
+
+#: biofuel_locomotive.lua
+msgid "Commission an owned route with the Factory Wrench first"
+msgstr "Commission an owned route with the Factory Wrench first"
+
+#: biofuel_locomotive.lua
+msgid "The route is too short for the locomotive"
+msgstr "The route is too short for the locomotive"
+
+#: biofuel_locomotive.lua
+msgid "The route overlaps or is too close to another reservation"
+msgstr "The route overlaps or is too close to another reservation"
+
+#: biofuel_locomotive.lua
+msgid "The recorded track has changed"
+msgstr "The recorded track has changed"
+
+#: biofuel_locomotive.lua
+msgid "Another vehicle occupies the placement area"
+msgstr "Another vehicle occupies the placement area"
+
+#: biofuel_locomotive.lua
+msgid "Use an endpoint of the route"
+msgstr "Use an endpoint of the route"
+
+#: biofuel_locomotive.lua
+msgid "No destination in this direction. Reverse to leave the endpoint"
+msgstr "No destination in this direction. Reverse to leave the endpoint"
+
+#: biofuel_locomotive.lua
+msgid "Keep the track clear of players and other vehicles"
+msgstr "Keep the track clear of players and other vehicles"
+
+#: biofuel_locomotive.lua
+msgid "Track clearance is obstructed"
+msgstr "Track clearance is obstructed"
+
+#: biofuel_locomotive.lua
+msgid "Railway validation budget reached"
+msgstr "Railway validation budget reached"
+
+#: biofuel_locomotive.lua
+msgid "The track branches or the selected rail is not an endpoint"
+msgstr "The track branches or the selected rail is not an endpoint"
+
+#: biofuel_locomotive.lua
+msgid "The track does not reach the other selected endpoint"
+msgstr "The track does not reach the other selected endpoint"
+
+#: biofuel_locomotive.lua
+msgid "No room for the returned item"
+msgstr "No room for the returned item"
+
+#: biofuel_locomotive.lua
+msgid "No empty fuel canister available"
+msgstr "No empty fuel canister available"
+
+#: biofuel_locomotive.lua
+msgid "The inventory changed"
+msgstr "The inventory changed"
+
+#: biofuel_locomotive.lua
+msgid "Retrieve only an isolated locomotive with an empty tank"
+msgstr "Retrieve only an isolated locomotive with an empty tank"
+
+#: biofuel_locomotive.lua
+msgid "Railway selection expired. Select the endpoints again"
+msgstr "Railway selection expired. Select the endpoints again"
+
+#: biofuel_locomotive.lua
+msgid "Railway reservations are being restored"
+msgstr "Railway reservations are being restored"
+
+#: biofuel_locomotive.lua
+msgid "Railway operation rejected (@1)"
+msgstr "Railway operation rejected (@1)"
+
+#: biofuel_locomotive.lua
+msgid "Railway route commissioning"
+msgstr "Railway route commissioning"
+
+#: biofuel_locomotive.lua
+msgid "Route @1"
+msgstr "Route @1"
+
+#: biofuel_locomotive.lua
+msgid "Endpoint A @1"
+msgstr "Endpoint A @1"
+
+#: biofuel_locomotive.lua
+msgid "Endpoint B @1"
+msgstr "Endpoint B @1"
+
+#: biofuel_locomotive.lua
+msgid "Length @1 nodes"
+msgstr "Length @1 nodes"
+
+#: biofuel_locomotive.lua
+msgid "Place the locomotive on either endpoint. Sneak to turn it around."
+msgstr "Place the locomotive on either endpoint. Sneak to turn it around."
+
+#: biofuel_locomotive.lua
+msgid "@1 · @2 rails inspected"
+msgstr "@1 · @2 rails inspected"
+
+#: biofuel_locomotive.lua
+msgid "Reset selection"
+msgstr "Reset selection"
+
+#: biofuel_locomotive.lua
+msgid "Compile route"
+msgstr "Compile route"
+
+#: biofuel_locomotive.lua
+msgid "Endpoint A selected at @1. Use the Factory Wrench on the other endpoint."
+msgstr "Endpoint A selected at @1. Use the Factory Wrench on the other endpoint."
+
+#: biofuel_locomotive.lua
+msgid "Hold the same Factory Wrench to compile the route"
+msgstr "Hold the same Factory Wrench to compile the route"
+
+#: biofuel_locomotive.lua
+msgid "Endpoint A"
+msgstr "Endpoint A"
+
+#: biofuel_locomotive.lua
+msgid "Endpoint B"
+msgstr "Endpoint B"
+
+#: biofuel_locomotive.lua
+msgid "Destination @1"
+msgstr "Destination @1"
+
+#: biofuel_locomotive.lua
+msgid "Back"
+msgstr "Back"
+
+#: biofuel_locomotive.lua
+msgid "Consist in route order"
+msgstr "Consist in route order"
+
+#: biofuel_locomotive.lua
+msgid "@1. @2"
+msgstr "@1. @2"
+
+#: biofuel_locomotive.lua
+msgid "Discard @1 L of Ethanol?"
+msgstr "Discard @1 L of Ethanol?"
+
+#: biofuel_locomotive.lua
+msgid "The displayed amount includes fractional fuel credit."
+msgstr "The displayed amount includes fractional fuel credit."
+
+#: biofuel_locomotive.lua
+msgid "Ethanol @1 / @2 L (@3%)"
+msgstr "Ethanol @1 / @2 L (@3%)"
+
+#: biofuel_locomotive.lua
+msgid "Speed @1 nodes/s"
+msgstr "Speed @1 nodes/s"
+
+#: biofuel_locomotive.lua
+msgid "Destination @1 · Wagons @2"
+msgstr "Destination @1 · Wagons @2"
+
+#: biofuel_locomotive.lua
+msgid "Level consumption @1 L per 1,000 nodes"
+msgstr "Level consumption @1 L per 1,000 nodes"
+
+#: biofuel_locomotive.lua
+msgid "Estimated level range @1 nodes"
+msgstr "Estimated level range @1 nodes"
+
+#: biofuel_locomotive.lua
+msgid "Stop"
+msgstr "Stop"
+
+#: biofuel_locomotive.lua
+msgid "Reverse"
+msgstr "Reverse"
+
+#: biofuel_locomotive.lua
+msgid "Route"
+msgstr "Route"
+
+#: biofuel_locomotive.lua
+msgid "Consist"
+msgstr "Consist"
+
+#: biofuel_locomotive.lua
+msgid "Recover Fuel"
+msgstr "Recover Fuel"
+
+#: biofuel_locomotive.lua
+msgid "Discard fuel"
+msgstr "Discard fuel"
+
+#: biofuel_locomotive.lua
+msgid "Retrieve"
+msgstr "Retrieve"

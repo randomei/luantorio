@@ -86,9 +86,10 @@ local function make_route(cardinal, sections, turn)
     end
 end
 
-local function test_matrix()
-    local counts, max_budget = {2, 5, 9}, 0
-    local timing, complete = {[2] = {}, [5] = {}, [9] = {}}, 0
+local function test_matrix(production)
+    local counts, max_budget = production and {1, 2, 5, 9} or {2, 5, 9}, 0
+    local budget_limit = production and geometry.default_budget or 40000
+    local timing, complete = {[1] = {}, [2] = {}, [5] = {}, [9] = {}}, 0
     for _, scenario in ipairs(scenarios) do
         for cardinal = 1, 4 do
             local route, read = make_route(cardinal, scenario.sections, scenario.turn)
@@ -100,17 +101,18 @@ local function test_matrix()
                     if kind == "passenger" then occupied[tostring(i)] = {seat_1 = true} end
                 end
                 for sign = -1, 1, 2 do
+                    if production then cars[1].orientation = sign end
                     local from, to = 0.55, route.length - 0.55 - cars[count].offset
                     if sign < 0 then from, to = to, from end
                     while math.abs(to - from) > 1e-8 do
                         local stop = from + sign * math.min(0.4, math.abs(to - from))
-                        local budget = {remaining = 40000}
+                        local budget = {remaining = budget_limit}
                         local start = core.get_us_time()
                         local ok, reason = geometry.verify(route, from, stop, cars, definitions, read, occupied, budget)
                         timing[count][#timing[count] + 1] = core.get_us_time() - start
                         assert(ok, ("%s cardinal=%d vehicles=%d direction=%d from=%.3f %s")
                             :format(scenario.name, cardinal, count, sign, from, tostring(reason)))
-                        max_budget = math.max(max_budget, 40000 - budget.remaining)
+                        max_budget = math.max(max_budget, budget_limit - budget.remaining)
                         from = stop
                     end
                     complete = complete + 1
@@ -125,6 +127,60 @@ local function test_matrix()
             :format(count, #times, times[math.ceil(#times * 0.5)], times[math.ceil(#times * 0.95)]))
     end
     return complete, max_budget
+end
+
+local function test_production_asset(profile)
+    local g = profile.geometry
+    local half = {g.body_width / 2, g.body_height / 2, g.body_length / 2}
+    local boxes = {{-half[1], -half[2], -half[3], half[1], half[2], half[3]}}
+    for sign = -1, 1, 2 do
+        local origin = {0, -g.wheel_offset_y, sign * g.axle_spacing / 2}
+        local bounds = {}
+        for i = 1, 6 do bounds[i] = g.wheel_box[i] + origin[(i - 1) % 3 + 1] end
+        boxes[#boxes + 1] = bounds
+    end
+    local vertices = 0
+    for line in io.lines(path .. "/models/" .. profile.visuals.mesh) do
+        local x, y, z = line:match("^v (%S+) (%S+) (%S+)$")
+        if x then
+            -- The entity loader uses 10 engine units per node and mirrors OBJ X.
+            local point = {-tonumber(x) / 10, tonumber(y) / 10, tonumber(z) / 10}
+            local contained = false
+            for _, bounds in ipairs(boxes) do
+                local inside = true
+                for i = 1, 3 do
+                    inside = inside and point[i] >= bounds[i] - 1e-5 and point[i] <= bounds[i + 3] + 1e-5
+                end
+                contained = contained or inside
+            end
+            assert(contained, "production locomotive vertex outside registered geometry " .. line)
+            vertices = vertices + 1
+        end
+    end
+    assert(vertices > 0)
+    -- Check axle positions against the actual Luanti raillike quads. At the
+    -- node-center sample on flat track the quad is down half a node, while
+    -- on a sustained grade it climbs through the node center. Both use 1/64.
+    for _, step in ipairs({0, 1, -1}) do
+        for cardinal = 1, 4 do
+            local route = make_route(cardinal, {{20, step}})
+            for facing = -1, 1, 2 do
+                local pose = assert(geometry.pose(route, route.distances[10], profile, facing))
+                local rail_y = route.positions[10].y + 1 / 64 - (step == 0 and 0.5 or 0)
+                local normal = V.direction(V.zero(),
+                    V.new(-directions[cardinal][1] * step, 1, -directions[cardinal][2] * step))
+                local rail_origin = V.new(route.positions[10].x, rail_y, route.positions[10].z)
+                local tread_offset = g.wheel_offset_y - g.wheel_box[2]
+                for _, axle in ipairs({g.axle_spacing / 2, -g.axle_spacing / 2}) do
+                    local tread = V.subtract(V.add(pose.position, V.multiply(pose.axes[3], axle)),
+                        V.multiply(pose.axes[2], tread_offset))
+                    local gap = V.dot(V.subtract(tread, rail_origin), normal)
+                    assert(gap >= 0.024 and gap <= 0.040, "wheel clearance outside production contact band")
+                end
+            end
+        end
+    end
+    core.log("action", ("GEOMETRY PRODUCTION_ASSET vertices=%d contact_cases=24"):format(vertices))
 end
 
 local function test_clearance()
@@ -243,7 +299,16 @@ local function benchmark_profiles()
     assert(geometry.get_statistics().profile_cache_hits > hits)
 end
 
-return function()
+return function(production)
+    if production then
+        local profile = assert(geometry.register(luantorio.biofuel_rolling_stock))
+        profile.visuals = luantorio.biofuel_rolling_stock.visuals
+        definitions.locomotive = profile
+        test_production_asset(profile)
+        local complete, budget = test_matrix(true)
+        core.log("action", ("GEOMETRY PASS production=true full_sweeps=%d peak_budget=%d"):format(complete, budget))
+        return
+    end
     test_clearance()
     local complete, budget = test_matrix()
     test_transverse()

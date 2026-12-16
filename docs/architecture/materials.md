@@ -2,6 +2,12 @@
 
 [Architecture index](README.md)
 
+## Biofuel railway components
+
+The Ethanol Engine is a passive stackable component (99). The standard 3×3 recipe makes one from Reinforced Plate / Brass Tube / Reinforced Plate, Bearing / Steel Shaft / Bearing, and Steel Gear / Basic Control Circuit / Steel Gear.
+
+The Biofuel Locomotive stacks to one and starts empty. Its 3×3 recipe uses Reinforced Plate / Brass Tube / Reinforced Plate, Industrial Casing / Ethanol Engine / Industrial Casing, and Bearing / Steel Gear / Bearing. Industrial Steel and Brass enter through their existing recipes. The Basic Control Circuit is made in the MV Assembler. The progression fixture checks both recipes against the installed production chain. [Railway controls and fuel](railway.md#biofuel-locomotive) · [Verification](../../tests/tier2p10/biofuel_locomotive/README.md)
+
 ## 6. Starter Resources and Construction
 
 The opening ore-processing description records the original starter route. The current Crusher and Sieve route supersedes its direct-to-dust step. [Current recipes and migration](machines.md#22-industrial-sieve-and-ore-processing)

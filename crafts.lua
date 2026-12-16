@@ -147,6 +147,20 @@ local lv_cable = "luantorio:cable_lv"
 local electrum_wire = "luantorio:electrum_wire"
 local insulation = "luantorio:insulating_substrate"
 local reinforced_casing = "luantorio:reinforced_casing"
+local bearing = "luantorio:bearing"
+local steel_gear = "luantorio:steel_gear"
+
+shaped("luantorio:ethanol_engine", {
+    {reinforced_plate, tube, reinforced_plate},
+    {bearing, shaft, bearing},
+    {steel_gear, "luantorio:basic_control_circuit", steel_gear},
+})
+
+shaped("luantorio:biofuel_locomotive", {
+    {reinforced_plate, tube, reinforced_plate},
+    {industrial_casing, "luantorio:ethanol_engine", industrial_casing},
+    {bearing, steel_gear, bearing},
+})
 
 shaped("luantorio:cable_mv 4", {{electrum_wire, insulation, electrum_wire}})
 shaped("luantorio:energy_port_mv", {{electrum_wire, reinforced_casing, electrum_wire}})

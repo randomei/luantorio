@@ -148,6 +148,10 @@ local function create_routes(env)
         return snapshot
     end
 
+    function routes.has_registered_tracks()
+        return next(tracks) ~= nil
+    end
+
     local function has_support(pos, node)
         local def = core.registered_nodes[node.name]
         if not def or not def.walkable then return false end
@@ -292,7 +296,7 @@ local function create_routes(env)
         local key = bucket_key(math.floor(pos.x / bucket_size),
             math.floor(pos.y / bucket_size), math.floor(pos.z / bucket_size))
         local bucket = buckets[key] or {}
-        local entry = {reservation = reservation, pos = pos, key = key}
+        local entry = {reservation = reservation, pos = pos, key = key, index = #reservation.links + 1}
         buckets[key], bucket[entry] = bucket, true
         reservation.links[#reservation.links + 1] = entry
     end
@@ -429,13 +433,51 @@ local function create_routes(env)
         return budget
     end
 
-    function routes.get_route(id)
+    function routes.get_route(id, summary)
         local route = records[id]
         if not route then return nil, "unknown_route" end
-        local snapshot = table.copy(route)
+        local snapshot
+        if summary then
+            if not initial_route_valid(route, id) then return nil, "invalid_route" end
+            snapshot = {id = id, owner = route.owner, length = route.length, revision = route.revision,
+                start = vector.copy(route.positions[1]), finish = vector.copy(route.positions[#route.positions])}
+        else
+            snapshot = table.copy(route)
+        end
         snapshot.reason = routes.is_held(id)
         snapshot.status = snapshot.reason and "held" or "reserved"
         return snapshot
+    end
+
+    function routes.get_route_at(pos, context)
+        if not valid_position(pos) then return nil, "invalid_position" end
+        local owner = env.actor(context)
+        if not owner then return nil, "owner_denied" end
+        local held = routes.is_held()
+        if held then return nil, held end
+        local key = bucket_key(math.floor(pos.x / bucket_size),
+            math.floor(pos.y / bucket_size), math.floor(pos.z / bucket_size))
+        for entry in pairs(buckets[key] or {}) do
+            local route = records[entry.reservation.id]
+            if entry.reservation.live and route and same_position(pos, entry.pos) then
+                if route.owner ~= owner then return nil, "access_denied" end
+                local reason = routes.is_held(route.id)
+                if reason then return nil, reason end
+                local allowed
+                allowed, reason = env.authorized(pos, owner, false)
+                if not allowed then return nil, reason end
+                local current
+                current, reason = routes.get_track(pos)
+                if not current then return nil, reason end
+                if not matches_signature(route.signatures[entry.index], current) then
+                    return nil, "track_changed"
+                end
+                local endpoint = entry.index == 1 and "start" or
+                    (entry.index == #route.positions and "end" or nil)
+                return route.id, entry.index, endpoint
+            end
+        end
+        return nil, "unknown_route"
     end
 
     local function release_data(job)
@@ -460,6 +502,14 @@ local function create_routes(env)
         if not owner then return nil, "owner_denied" end
         if not valid_position(start_pos) or not valid_position(finish_pos)
                 or same_position(start_pos, finish_pos) then return nil, "invalid_position" end
+        local expected = context.endpoint_signatures
+        if expected ~= nil then
+            if type(expected) ~= "table" or not valid_signature(expected.start)
+                    or not valid_signature(expected.finish) then
+                return nil, "invalid_endpoint"
+            end
+            expected = {start = table.copy(expected.start), finish = table.copy(expected.finish)}
+        end
         if rebuilding or invalid_reservation then return nil, "reservation_reconciliation" end
         for _, pos in ipairs({start_pos, finish_pos}) do
             local allowed, reason = env.authorized(pos, owner, false)
@@ -475,6 +525,7 @@ local function create_routes(env)
         if not persisted then return nil, failure or "storage_failure" end
         local job = {id = id, owner = owner, state = "pending", phase = "discovering",
             start = vector.new(start_pos), finish = vector.new(finish_pos), position = vector.new(start_pos),
+            expected = expected,
             route = {owner = owner, access = "owner", revision = 1, geometry_version = geometry_version,
                 positions = {}, distances = {}, signatures = {}, has_turns = false},
             seen = {}, at = 1, count = 0, start_us = core.get_us_time(), load_key = "railway:job:" .. id}
@@ -534,6 +585,10 @@ local function create_routes(env)
         if job.seen[key] then return nil, "route_loop" end
         local previous = route.positions[index - 1]
         local is_finish = same_position(pos, job.finish)
+        if job.expected then
+            local expected = index == 1 and job.expected.start or (is_finish and job.expected.finish)
+            if expected and not matches_signature(expected, signature) then return nil, "track_changed" end
+        end
         local following, found_prior
         for _, candidate in ipairs(neighbors) do
             if same_position(previous, candidate) then

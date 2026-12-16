@@ -10,6 +10,14 @@ return function(api, env)
             pointable = false, static_save = false, use_texture_alpha = true,
             visual_size = vector.new(1, 1, 1),
         },
+        on_rightclick = function(self, player)
+            if not self.vehicle then return end
+            local vehicle, group = env.lookup(self.vehicle)
+            if not vehicle or group.id ~= self.consist or group.generation ~= self.generation
+                    or (visuals[group.id] or {})[vehicle.id] ~= self.object then return end
+            local callback = defs[vehicle.type].interaction
+            if callback then callback(player, vehicle.id, group.generation) end
+        end,
     })
 
     local function live(ref)
@@ -134,10 +142,17 @@ return function(api, env)
             if not core.compare_block_status(vector.round(pose.position), "active") then return nil end
             parent = core.add_entity(pose.position, body_name)
             if not parent then return nil end
+            local geom = def.geometry
+            local w, h, l = geom.body_width * .5, geom.body_height * .5, geom.body_length * .5
             parent:set_properties({
                 visual = "mesh", mesh = def.visuals.mesh or "luantorio_railway_deck.obj",
                 textures = {def.visuals.texture}, visual_size = vector.new(1, 1, 1),
+                pointable = def.interaction ~= nil, selectionbox = {-w, -h, -l, w, h, l, rotate = true},
             })
+            if def.interaction then
+                local entity = parent:get_luaentity()
+                entity.vehicle, entity.consist, entity.generation = v.id, g.id, g.generation
+            end
             parts[v.id], visuals[g.id] = parent, parts
         end
         parent:move_to(pose.position, true)
@@ -375,7 +390,7 @@ return function(api, env)
             if show or held then
                 local geom, texture = def.geometry, def.visuals.texture
                 local id = v.id
-                if next(def.seats) then
+                if def.visuals.mesh or next(def.seats) then
                     if parts[id] or poll or held then
                         visuals[g.id] = parts
                         parts[id] = wagon(g, v, def, pose)
@@ -385,14 +400,16 @@ return function(api, env)
                     parts[id] = project(parts[id], pose.position, pose.rotation, size, texture)
                 end
                 visible[id] = true
-                for index, axle in ipairs({pose.front_axle, pose.rear_axle}) do
-                    local axle_id = id .. ":axle" .. index
-                    local axle_pos = vector.offset(axle, 0, geom.wheel_offset_y, 0)
-                    if parts[axle_id] or poll then
-                        parts[axle_id] = project(parts[axle_id], axle_pos, pose.rotation,
-                            vector.new(.66, .18, .14), texture)
+                if not def.visuals.integrated_wheels then
+                    for index, axle in ipairs({pose.front_axle, pose.rear_axle}) do
+                        local axle_id = id .. ":axle" .. index
+                        local axle_pos = vector.offset(axle, 0, geom.wheel_offset_y, 0)
+                        if parts[axle_id] or poll then
+                            parts[axle_id] = project(parts[axle_id], axle_pos, pose.rotation,
+                                vector.new(.66, .18, .14), texture)
+                        end
+                        visible[axle_id] = true
                     end
-                    visible[axle_id] = true
                 end
                 if prev then
                     local pivot = v.orientation == 1 and pose.rear_coupler or pose.front_coupler

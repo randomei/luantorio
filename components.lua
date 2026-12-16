@@ -105,3 +105,9 @@ for id, description in pairs(assembly_components) do
         inventory_image = "luantorio_" .. id .. ".png",
     })
 end
+
+core.register_craftitem("luantorio:ethanol_engine", {
+    description = S("Ethanol Engine"),
+    inventory_image = "luantorio_ethanol_engine.png",
+    stack_max = 99,
+})

@@ -8,9 +8,11 @@ local layout = core.settings:get("railway_core_layout") or "grades"
 local speed = tonumber(core.settings:get("railway_core_speed")) or 8
 local grade_speed = tonumber(core.settings:get("railway_core_grade_speed")) or 4
 local passenger_faults = core.settings:get_bool("railway_core_passenger_faults", false)
+local production = (suite == "native" or suite == "faults")
+    and core.settings:get_bool("railway_core_production_engine", false)
 if suite == "geometry" then
     core.after(0, function()
-        dofile(path .. "/geometry_test.lua")()
+        dofile(path .. "/geometry_test.lua")(core.settings:get_bool("railway_core_production_engine", false))
         core.request_shutdown("geometry test complete", false, 0)
     end)
     return
@@ -23,6 +25,7 @@ if suite == "native" then
     if speed == 16 then profiles.locomotive.propulsion.acceleration = 8 end
 end
 for _, def in pairs(profiles) do assert(api.register_vehicle(def)) end
+if production then profiles.locomotive = luantorio.biofuel_rolling_stock end
 assert(not api.register_vehicle({id = "railway_fixture:invalid", version = 1, role = "wagon"}))
 
 local function log(fmt, ...)
@@ -102,6 +105,7 @@ local x = -17
 local z0, z1 = -12, suite == "native" and (speed == 16 and 104 or 77) or 163
 local corner = 48
 local function elev(z)
+    if suite == "faults" and layout == "uphill" then return math.min(28, z - z0) end
     if suite ~= "native" or layout ~= "grades" then return 0 end
     return math.max(0, math.min(13, z - 14) - math.max(0, math.min(13, z - 35)))
 end
@@ -276,12 +280,28 @@ local function native(route, a, b)
                     assert(not a:get_attach() and not b:get_attach())
                     assert(a:get_properties().collisionbox[5] > 1)
                     local engine, stats = api.get_vehicle(ids[1]), api.get_statistics()
-                    assert(math.abs(engine.fuel + engine.fuel_credit - (500 - 2 * (total - .55 - 3 * 1.95 - .55))) < 1e-5)
+                    local end_distance = total - .55 - 3 * 1.95
+                    local used = 2 * (end_distance - .55)
+                    if production then
+                        local record, group_record = api.get_route(route), api.get_consist(group)
+                        used = 0
+                        for _, vehicle in ipairs(group_record.vehicles) do
+                            local rate = vehicle.id == ids[1] and .20 or .05
+                            for i = 1, #record.positions - 1 do
+                                local lower = math.max(record.distances[i], .55 + vehicle.offset)
+                                local upper = math.min(record.distances[i + 1], end_distance + vehicle.offset)
+                                local round_trip = record.positions[i].y == record.positions[i + 1].y and 2 or 2.5
+                                used = used + math.max(0, upper - lower) * rate * round_trip
+                            end
+                        end
+                    end
+                    assert(math.abs(engine.fuel + engine.fuel_credit - (500 - used)) < 1e-5)
                     if layout == "grades" then assert(max_pitch > .7) end
                     assert(math.max(forward.max_speed, reverse.max_speed) >= speed * .95)
                     log("PASS native layout=%s requested=%d peak=%.3f grade_peak=%.3f pitch_deg=%.2f hp=%d/%d cargo=93 p95_us=%d entities=%d",
                         layout, speed, math.max(forward.max_speed, reverse.max_speed), max_grade_speed, math.deg(max_pitch),
                         hp_a, hp_b, stats.p95_us, stats.entity_count)
+                    if production then log("PRODUCTION FUEL used=%.9f credit=%.9f", used, engine.fuel_credit) end
                     core.request_shutdown("railway test complete", false, 0)
                 end
                 if not passenger_faults then finish(); return end
@@ -360,6 +380,8 @@ end
 
 local function faults(route, a)
     local ctx = {player = a}
+    local rate = production and .25 or 1
+    if production and layout == "uphill" then rate = .50 end
     local ids, group = make_group(route, a, {profiles.locomotive, profiles.freight})
     load_resources(ids, a)
     a:set_pos(V.new(x + 3, -.48, z0 + 1))
@@ -384,27 +406,39 @@ local function faults(route, a)
             end, function(g)
                 assert(g.distance > .55 and g.speed == 0)
                 ctx.generation = g.generation
-                local fuel = api.get_vehicle(ids[1]).fuel
+                local engine = api.get_vehicle(ids[1])
+                local fuel, prepaid = engine.fuel, engine.fuel_credit
                 assert(api.change_fuel(ids[1], -fuel, ctx) == -fuel)
                 assert(api.change_fuel(ids[1], 1, ctx) == 1)
                 assert(api.request_departure(group, "end", ctx))
                 wait_for(function()
                     local state = api.get_status(group)
                     if state.state ~= "blocked" then return nil end
-                    assert(state.reason == "out_of_fuel" and state.distance > g.distance and state.distance - g.distance <= 2)
-                    assert(api.get_vehicle(ids[1]).fuel == 0)
+                    local travelled = state.distance - g.distance
+                    assert(state.reason == "out_of_fuel" and travelled > 0)
+                    local empty = api.get_vehicle(ids[1])
+                    assert(empty.fuel == 0 and empty.fuel_credit < 1e-8)
+                    assert(math.abs(travelled * rate - (1 + prepaid)) < 1e-8)
                     return state
                 end, function(state)
-                    local pos = V.new(x + 2, 0, z0 + math.floor(state.distance + 1.95))
-                    local intent, reason = api.transfer_cargo(ids[2], endpoint_name, pos, cargo_item, 20, ctx)
-                    assert(intent and reason == "checkpoint_pending", reason)
-                    assert(not api.get_cargo(ids[2]) and endpoint_state().lock == intent)
-                    local ok
-                    ok, reason = api.reconcile_transfer(intent, "deliver", ctx)
-                    assert(not ok and reason == "checkpoint_pending" and endpoint_state().amount == 4800, reason)
-                    storage:set_string("faults", core.write_json({ids = ids, group = group, intent = intent, pos = pos}))
-                    log("CHECKPOINT faults missing_support service_brake fuel_exhaustion transfer_fence")
-                    core.request_shutdown("restart transfer fixture", false, 0)
+                    core.after(.5, function()
+                        local stopped = api.get_status(group)
+                        assert(stopped.distance == state.distance and stopped.speed == 0
+                            and stopped.reason == "out_of_fuel")
+                        local snapshot = api.get_route(route)
+                        local rail = 1
+                        while snapshot.distances[rail + 1] <= state.distance + 1.95 do rail = rail + 1 end
+                        local pos = V.offset(snapshot.positions[rail], 2, 0, 0)
+                        local intent, reason = api.transfer_cargo(ids[2], endpoint_name, pos, cargo_item, 20, ctx)
+                        assert(intent and reason == "checkpoint_pending", reason)
+                        assert(not api.get_cargo(ids[2]) and endpoint_state().lock == intent)
+                        local ok
+                        ok, reason = api.reconcile_transfer(intent, "deliver", ctx)
+                        assert(not ok and reason == "checkpoint_pending" and endpoint_state().amount == 4800, reason)
+                        storage:set_string("faults", core.write_json({ids = ids, group = group, intent = intent, pos = pos}))
+                        log("CHECKPOINT faults missing_support service_brake fuel_exhaustion transfer_fence")
+                        core.request_shutdown("restart transfer fixture", false, 0)
+                    end)
                 end)
             end)
         end)

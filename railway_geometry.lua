@@ -6,6 +6,10 @@ local world_axes = {V.new(1, 0, 0), up, V.new(0, 0, 1)}
 local epsilon = 1e-8
 local terrain_margin = 0.04
 local passenger_margin = 0.005
+local rail_quad_lift = 1 / 64
+local grade_transition_lift = 0.065
+local grade_transition_fade = 0.55
+local grade_transition_range = 1.10
 local max_registered_seats = 8
 local corridor_radius = 3
 
@@ -78,6 +82,7 @@ function geometry.register(def)
             or not number(g.body_width, 0.1, 1.3) or not number(g.body_height, 0.1, 1.3)
             or not number(g.axle_spacing, 0.2, 1.5) or not number(g.body_offset_y, 0.2, 0.85)
             or not number(g.preferred_pitch, 0.5, 4)
+            or (g.rail_surface ~= nil and type(g.rail_surface) ~= "boolean")
             or not number(g.endpoint_reserve, g.axle_spacing * 0.5, 2) then
         return nil, "invalid_geometry"
     end
@@ -95,6 +100,14 @@ function geometry.register(def)
     -- datum. Wheels are based on the centerline directly. The dimension caps
     -- above bound both primary boxes to the three-node reserved corridor.
     local body_base = g.axle_spacing * 0.5 + g.body_offset_y + terrain_margin
+    if g.rail_surface then
+        body_base = body_base + 0.5 + rail_quad_lift + grade_transition_lift
+        local body_radius = V.length(V.new(g.body_width, g.body_height, g.body_length)) * 0.5
+        local wheel_radius = box_radius(wheel) + V.length(V.new(0, wheel_offset_y, g.axle_spacing * 0.5))
+        if body_base + math.max(body_radius, wheel_radius, V.length(front), V.length(rear)) > corridor_radius then
+            return nil, "invalid_geometry"
+        end
+    end
     for _, bounds in ipairs(extra_boxes) do
         if body_base + box_radius(bounds) > corridor_radius then return nil, "invalid_geometry" end
     end
@@ -130,6 +143,7 @@ function geometry.register(def)
             preferred_pitch = g.preferred_pitch, endpoint_reserve = g.endpoint_reserve,
             front_coupler = V.new(front), rear_coupler = V.new(rear),
             wheel_box = copy_array(wheel, 6), wheel_offset_y = wheel_offset_y, extra_boxes = extra_boxes,
+            rail_surface = g.rail_surface == true,
         },
         seats = seats,
     }
@@ -150,6 +164,62 @@ local function sample(route, distance)
     return V.add(route.positions[i], V.multiply(V.subtract(route.positions[i + 1], route.positions[i]), f))
 end
 
+local function rail_center_y(positions, i)
+    local pos = positions[i]
+    local before, after = positions[i - 1], positions[i + 1]
+    local slopes = (before and before.y > pos.y) or (after and after.y > pos.y)
+    return pos.y - (slopes and 0 or 0.5)
+end
+
+local function rail_seam_y(a, b)
+    return (a.y + b.y) * 0.5 - (a.y == b.y and 0.5 or 0)
+end
+
+-- Luanti raillike quads lie at the base of a flat tile or climb one node
+-- across a sloped tile. The renderer lifts the quad by 1/64 of a node.
+-- Keep the route parameter in geometric distance between node centers.
+local function sample_rail_surface(route, distance)
+    local i = segment(route, distance)
+    local positions, distances = route.positions, route.distances
+    local a, b = positions[i], positions[i + 1]
+    local f = (distance - distances[i]) / (distances[i + 1] - distances[i])
+    local seam = rail_seam_y(a, b)
+    local y = f <= 0.5 and rail_center_y(positions, i) * (1 - 2 * f) + 2 * f * seam
+        or seam * (2 - 2 * f) + (2 * f - 1) * rail_center_y(positions, i + 1)
+    return V.new(a.x + (b.x - a.x) * f, y + rail_quad_lift, a.z + (b.z - a.z) * f)
+end
+
+local function transition_lift(route, distance, span)
+    local positions, distances = route.positions, route.distances
+    local radius = grade_transition_range + span
+    local nearest = radius
+    local first = segment(route, math.max(0, distance - radius))
+    for i = first, #positions - 1 do
+        if distances[i] > distance + radius then break end
+        local center = rail_center_y(positions, i)
+        local seam = rail_seam_y(positions[i], positions[i + 1])
+        if i > 1 then
+            local previous = rail_seam_y(positions[i - 1], positions[i])
+            if center - previous ~= seam - center then
+                nearest = math.min(nearest, math.abs(distance - distances[i]))
+            end
+        end
+        if seam - center ~= rail_center_y(positions, i + 1) - seam then
+            nearest = math.min(nearest, math.abs(distance - (distances[i] + distances[i + 1]) * 0.5))
+        end
+    end
+    -- The fixed wheelbase needs extra tread clearance while its two axles
+    -- span a pitch break. Fade it out continuously on the uniform track.
+    local function lift(d)
+        local factor = (grade_transition_range - d) / grade_transition_fade
+        return grade_transition_lift * math.max(0, math.min(1, factor))
+    end
+    local amount = lift(nearest)
+    -- Distance to the nearest breakpoint is 1-Lipschitz. Its capped lift
+    -- therefore stays within these endpoint bounds over the sweep.
+    return amount, math.max(lift(nearest - span) - amount, amount - lift(nearest + span))
+end
+
 local function frame(forward)
     local right = V.normalize(V.cross(up, forward))
     return {right, V.cross(forward, right), forward}
@@ -160,7 +230,7 @@ local function local_position(origin, axes, offset)
         V.add(V.multiply(axes[2], offset.y), V.multiply(axes[3], offset.z))))
 end
 
-function geometry.pose(route, distance, def, orientation)
+function geometry.pose(route, distance, def, orientation, span)
     local g = def.geometry
     local half = g.axle_spacing * 0.5
     if not number(distance - half, -epsilon, route.length)
@@ -168,15 +238,21 @@ function geometry.pose(route, distance, def, orientation)
         return nil, "outside_route"
     end
     orientation = orientation or 1
-    local front = sample(route, distance + half * orientation)
-    local rear = sample(route, distance - half * orientation)
+    local sample_axle = g.rail_surface and sample_rail_surface or sample
+    local front = sample_axle(route, distance + half * orientation)
+    local rear = sample_axle(route, distance - half * orientation)
     local chord = V.subtract(front, rear)
     if chord.x * chord.x + chord.z * chord.z < epsilon then return nil, "invalid_axle_pose" end
     local axes = frame(V.normalize(chord))
-    local center = V.offset(V.multiply(V.add(front, rear), 0.5), 0, g.body_offset_y, 0)
+    local rise = g.rail_surface and axes[2] or up
+    local lift, lift_change = 0, 0
+    if g.rail_surface then lift, lift_change = transition_lift(route, distance, span or 0) end
+    local body_offset = g.body_offset_y + lift
+    local center = V.add(V.multiply(V.add(front, rear), 0.5), V.multiply(rise, body_offset))
     return {
         position = center, axes = axes, rotation = V.dir_to_rotation(axes[3], axes[2]),
         front_axle = front, rear_axle = rear, chord = chord,
+        body_offset = body_offset, lift_change = lift_change,
         front_coupler = local_position(center, axes, g.front_coupler),
         rear_coupler = local_position(center, axes, g.rear_coupler),
     }
@@ -242,50 +318,122 @@ local function axis_change(change, length)
     return 2 * math.sin(math.asin(change / length) * 0.5)
 end
 
-local function motion(route, distance, span, chord, half, orientation)
-    if span == 0 then return V.zero() end
+local function motion(route, distance, span, pose, half, orientation, rail_surface)
+    if span == 0 then return V.zero(), V.zero(), false end
     local lo, hi = distance - span, distance + span
-    local function difference(d)
-        local new_chord = V.subtract(sample(route, d + half * orientation), sample(route, d - half * orientation))
-        return V.distance(new_chord, chord)
+    local chord, axes = pose.chord, pose.axes
+    local sample_axle = rail_surface and sample_rail_surface or sample
+    local raw_change, side_change, forward_change = 0, 0, 0
+    local forward = rail_surface and V.normalize(chord)
+    local flat = rail_surface and V.normalize(V.new(chord.x, 0, chord.z))
+    local axle_center = rail_surface and V.multiply(V.add(pose.front_axle, pose.rear_axle), 0.5)
+    local translation = V.zero()
+    local yaw_only = rail_surface and chord.y == 0
+    local function include(d)
+        local front = sample_axle(route, d + half * orientation)
+        local rear = sample_axle(route, d - half * orientation)
+        local new_chord = V.subtract(front, rear)
+        if not rail_surface then
+            raw_change = math.max(raw_change, V.distance(new_chord, chord))
+            return
+        end
+        local function cone_bound(direction, reference)
+            -- A chord is affine until the next sample breakpoint. A cone
+            -- narrower than 90 degrees is convex, so its endpoint chords
+            -- also bound every normalized direction between them.
+            if V.dot(direction, reference) <= 0 then return 2 end
+            return V.distance(V.normalize(direction), reference)
+        end
+        side_change = math.max(side_change, cone_bound(V.new(new_chord.x, 0, new_chord.z), flat))
+        forward_change = math.max(forward_change, cone_bound(new_chord, forward))
+        yaw_only = yaw_only and new_chord.y == 0
+        local delta = V.subtract(V.multiply(V.add(front, rear), 0.5), axle_center)
+        translation.x = math.max(translation.x, math.abs(V.dot(delta, axes[1])))
+        translation.y = math.max(translation.y, math.abs(V.dot(delta, axes[2])))
+        translation.z = math.max(translation.z, math.abs(V.dot(delta, axes[3])))
     end
-    local change = math.max(difference(lo), difference(hi))
+    include(lo)
+    include(hi)
     -- Each axle is affine between rail nodes. The chord norm difference
     -- reaches its maximum at an endpoint or when either axle changes segment.
     for sign = -1, 1, 2 do
         local offset = sign * half
-        local start = segment(route, lo + offset) + 1
+        local start = segment(route, lo + offset) + (rail_surface and 0 or 1)
         for i = start, #route.distances do
             local d = route.distances[i] - offset
             if d >= hi then break end
-            if d > lo then change = math.max(change, difference(d)) end
+            if d > lo then include(d) end
+            if rail_surface and route.distances[i + 1] then
+                local seam = (route.distances[i] + route.distances[i + 1]) * 0.5 - offset
+                if seam > lo and seam < hi then include(seam) end
+            end
         end
     end
-    local forward = axis_change(change, V.length(chord))
-    local side = axis_change(change, math.sqrt(chord.x * chord.x + chord.z * chord.z))
-    return V.new(side, math.min(2, forward + side), forward)
+    if not rail_surface then
+        forward_change = axis_change(raw_change, V.length(chord))
+        side_change = axis_change(raw_change, math.sqrt(chord.x * chord.x + chord.z * chord.z))
+    end
+    local up_change = yaw_only and 0 or math.min(2, forward_change + side_change)
+    return V.new(side_change, up_change, forward_change), translation, yaw_only
 end
 
 local function vehicle_shapes(route, distance, span, vehicle, def, occupied)
     local g = def.geometry
     local orientation = vehicle.orientation or 1
-    local pose, reason = geometry.pose(route, distance, def, orientation)
+    local pose, reason = geometry.pose(route, distance, def, orientation, span)
     if not pose then return nil, reason end
-    local change = motion(route, distance, span, pose.chord, g.axle_spacing * 0.5, orientation)
+    local half_axle = g.axle_spacing * 0.5
+    local change, travel, yaw_only = motion(route, distance, span, pose, half_axle, orientation, g.rail_surface)
     local half = V.new(g.body_width * 0.5, g.body_height * 0.5, g.body_length * 0.5)
-    local pieces = {shape(pose.position, pose.axes, half, span + V.dot(half, change))}
-    for _, axle in ipairs({pose.front_axle, pose.rear_axle}) do
-        pieces[#pieces + 1] = box(V.offset(axle, 0, g.wheel_offset_y, 0),
-            pose.axes, g.wheel_box, span, change)
+    -- Center displacement follows the affine axle samples. Add movement
+    -- from the rotating normal and the bounded pitch-break lift separately.
+    local body_translation = span
+    local pose_pad = span
+    if g.rail_surface then
+        local lift_change = pose.lift_change
+        pose_pad = (pose.body_offset + lift_change) * change.y
+        if yaw_only then
+            travel.y = travel.y + lift_change
+        else
+            pose_pad = pose_pad + lift_change
+        end
+        body_translation = V.length(travel) + pose_pad
+    end
+    local function body_piece(piece)
+        if g.rail_surface and span > 0 then
+            if yaw_only then
+                local pad = piece.pad
+                piece.sweep = V.offset(travel, pad, 0, pad)
+                piece.pad = 0
+            else
+                piece.sweep = travel
+            end
+        end
+        return piece
+    end
+    local pieces = {body_piece(shape(pose.position, pose.axes, half, pose_pad + V.dot(half, change)))}
+    if g.rail_surface then
+        local wheel = g.wheel_box
+        for _, z in ipairs({half_axle, -half_axle}) do
+            pieces[#pieces + 1] = body_piece(box(pose.position, pose.axes, {
+                wheel[1], wheel[2] - g.wheel_offset_y, wheel[3] + z,
+                wheel[4], wheel[5] - g.wheel_offset_y, wheel[6] + z,
+            }, pose_pad, change))
+        end
+    else
+        for _, axle in ipairs({pose.front_axle, pose.rear_axle}) do
+            pieces[#pieces + 1] = box(V.offset(axle, 0, g.wheel_offset_y, 0),
+                pose.axes, g.wheel_box, span, change)
+        end
     end
     for _, bounds in ipairs(g.extra_boxes) do
-        pieces[#pieces + 1] = box(pose.position, pose.axes, bounds, span, change)
+        pieces[#pieces + 1] = body_piece(box(pose.position, pose.axes, bounds, pose_pad, change))
     end
     local seats = {}
     local radius = 0
     for id, seat in pairs(def.seats) do
         local anchor, axes = seat_frame(pose, seat)
-        local translation = span + V.dot(V.abs(seat.origin), change)
+        local translation = body_translation + V.dot(V.abs(seat.origin), change)
         local yaw = math.rad(seat.yaw)
         local cosine, sine = math.abs(math.cos(yaw)), math.abs(math.sin(yaw))
         local seat_change = V.new(cosine * change.x + sine * change.z, change.y,
@@ -304,20 +452,22 @@ local function vehicle_shapes(route, distance, span, vehicle, def, occupied)
             -- AABB at the parent position remains a conservative hazard probe.
             -- The camera also uses the parent position, while the visible
             -- avatar follows the full seat transform.
-            local seated = box(pose.position, world_axes, seated_collisionbox, span)
+            local seated = box(pose.position, world_axes, seated_collisionbox, body_translation)
             seated.hazards_only = true
             add(seated, true)
-            add(shape(V.offset(pose.position, 0, eye_height, 0), world_axes, V.new(0.055, 0.055, 0.055), span), true)
+            add(shape(V.offset(pose.position, 0, eye_height, 0), world_axes,
+                V.new(0.055, 0.055, 0.055), body_translation), true)
             add(shape(V.add(anchor, V.multiply(axes[2], eye_height)), world_axes, V.new(0.055, 0.055, 0.055),
                 translation + eye_height * change.y), true)
         end
         seats[#seats + 1] = seat_pieces
     end
     for _, piece in ipairs(pieces) do
-        radius = math.max(radius, V.distance(pose.position, piece.center) + V.length(piece.half) + piece.pad)
+        radius = math.max(radius, V.distance(pose.position, piece.center)
+            + V.length(piece.sweep and V.add(piece.half, piece.sweep) or piece.half) + piece.pad)
     end
     local function pivot(local_pivot, position)
-        return {position = position, pad = span + V.dot(V.abs(local_pivot), change)}
+        return {position = position, pad = body_translation + V.dot(V.abs(local_pivot), change)}
     end
     local plus = pivot(g.front_coupler, pose.front_coupler)
     local minus = pivot(g.rear_coupler, pose.rear_coupler)
@@ -449,10 +599,15 @@ local function compare(a, b, margin, budget)
     return not intersects(a, b, margin)
 end
 
+local function swept_shape(piece)
+    if not piece.sweep then return piece end
+    return shape(piece.center, piece.axes, V.add(piece.half, piece.sweep), piece.pad)
+end
+
 local function check_pair(a, b, budget)
     if a.hazards_only or b.hazards_only then return true end
     local margin = passenger_margin + (a.radius or 0) + (b.radius or 0)
-    local safe, reason = compare(a, b, margin + a.pad + b.pad, budget)
+    local safe, reason = compare(swept_shape(a), swept_shape(b), margin + a.pad + b.pad, budget)
     if safe ~= false then return safe, reason end
     local clear, failure = compare(a, b, margin, budget)
     if clear == nil then return nil, failure end
@@ -460,23 +615,30 @@ local function check_pair(a, b, budget)
     return false
 end
 
-local function validate_interval(route, lo, hi, vehicles, definitions, clear, occupied, budget, depth, check_static)
+local function validate_interval(route, lo, hi, vehicles, definitions, clear, occupied, budget, depth, check_static,
+        covered)
     local ok, reason = spend(budget)
     if not ok then return nil, reason end
     local midpoint, span = (lo + hi) * 0.5, (hi - lo) * 0.5
     local cars, certain = {}, true
-    local function terrain_check(piece)
-        if not clear then return true end
+    local coverage = clear and {}
+    local function terrain_check(piece, pieces, index)
+        if not clear or pieces[index] then return true end
         local margin = terrain_margin + (piece.radius or 0)
-        local safe, why = clear(piece, margin + piece.pad, piece.rider)
-        if safe ~= false then return safe, why end
-        if piece.pad > 0 then
+        local safe, why = clear(swept_shape(piece), margin + piece.pad, piece.rider)
+        if safe then pieces[index] = true; return true end
+        if safe == nil then return nil, why end
+        if piece.pad > 0 or piece.sweep then
             safe, why = clear(piece, margin, piece.rider)
             if safe then return false end
         end
         return nil, why
     end
     for i, vehicle in ipairs(vehicles) do
+        -- A child sweep only needs to retry terrain envelopes the parent
+        -- could not certify. Both children inherit the same parent proof.
+        local terrain_pieces = coverage and (covered and table.copy(covered[i]) or {})
+        if coverage then coverage[i] = terrain_pieces end
         local assigned = occupied == true or (occupied and occupied[vehicle.id])
         local car, failure = vehicle_shapes(route, midpoint + vehicle.offset,
             span, vehicle, definitions[vehicle.type], assigned)
@@ -488,12 +650,12 @@ local function validate_interval(route, lo, hi, vehicles, definitions, clear, oc
             local deviation = link_deviation(route, previous, car, link)
             if deviation > corridor_radius then return nil, "corridor_clearance" end
             certain = certain and deviation + link.pad <= corridor_radius
-            local safe, why = terrain_check(link)
+            local safe, why = terrain_check(link, terrain_pieces, 0)
             if safe == nil then return nil, why end
             certain = certain and safe
         end
-        for _, piece in ipairs(car.pieces) do
-            local safe, why = terrain_check(piece)
+        for index, piece in ipairs(car.pieces) do
+            local safe, why = terrain_check(piece, terrain_pieces, index)
             if safe == nil then return nil, why end
             certain = certain and safe
         end
@@ -532,10 +694,10 @@ local function validate_interval(route, lo, hi, vehicles, definitions, clear, oc
     if certain then return true end
     if depth >= 12 or span < 0.00002 then return nil, "unverified_clearance" end
     ok, reason = validate_interval(route, lo, midpoint, vehicles, definitions, clear, occupied, budget, depth + 1,
-        check_static)
+        check_static, coverage)
     if not ok then return nil, reason end
     return validate_interval(route, midpoint, hi, vehicles, definitions, clear, occupied, budget, depth + 1,
-        check_static)
+        check_static, coverage)
 end
 
 local cache_limit = 512

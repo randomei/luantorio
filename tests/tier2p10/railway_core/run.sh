@@ -20,7 +20,7 @@ cat > "$output/server.conf" <<EOT
 bind_address = 127.0.0.1
 server_announce = false
 mg_name = singlenode
-dedicated_server_step = .05
+dedicated_server_step = ${RAIL_TEST_SERVER_STEP:-.05}
 active_block_mgmt_interval = .2
 active_block_range = 1
 server_unload_unused_data_timeout = 4
@@ -32,6 +32,7 @@ railway_core_layout = ${RAIL_TEST_LAYOUT:-grades}
 railway_core_speed = ${RAIL_TEST_SPEED:-8}
 railway_core_grade_speed = ${RAIL_TEST_GRADE_SPEED:-4}
 railway_core_passenger_faults = ${RAIL_TEST_PASSENGER_FAULTS:-false}
+railway_core_production_engine = ${RAIL_TEST_PRODUCTION_ENGINE:-false}
 EOT
 pids=()
 cleanup() {

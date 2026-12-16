@@ -140,6 +140,7 @@ return function()
         {P .. "rotor", P .. "stator", P .. "basic_control_circuit"},
         {P .. "conveyor_t2", P .. "conveyor_lift_t2"},
         {P .. "drill_t1", P .. "drill_t2", P .. "chainsaw_t1", P .. "chainsaw_t2", "@biofuel_tools"},
+        {P .. "ethanol_engine", P .. "biofuel_locomotive"},
         {"@refractory_furnace"}, {P .. "molybdenum_steel_ingot", P .. "cemented_carbide"},
         {P .. "carbide_drill_head"}, {"@mv_quarry", P .. "industrial_drill_bit"},
         {P .. "filter_splitter"}, {P .. "mulched_dirt", P .. "fertilized_dirt", P .. "enriched_dirt"},

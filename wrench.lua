@@ -40,6 +40,9 @@ core.register_tool("luantorio:wrench", {
     end,
 
     on_place = function(stack, user, pointed)
+        if luantorio.biofuel_locomotive and luantorio.biofuel_locomotive.use_wrench(user, pointed) then
+            return stack
+        end
         local pos, node, name = target(user, pointed)
         if not pos then return stack end
         if luantorio.quarry_regions and luantorio.quarry_regions.is_marker(node.name) then
