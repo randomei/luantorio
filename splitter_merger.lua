@@ -1,7 +1,7 @@
 local S = core.get_translator("luantorio")
 local conveyor = luantorio.conveyor
 local storage = core.get_mod_storage()
-local logistics = {mergers = {}, inserters = {}}
+local logistics = {mergers = {}, inserters = {}, extractors = {}}
 luantorio.logistics = logistics
 
 local SPLITTER = "luantorio:splitter"

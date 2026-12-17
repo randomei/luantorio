@@ -3697,3 +3697,78 @@ msgstr "Данные карты оставались недоступны. Пр�
 #: railway_timetable_ui.lua
 msgid "Station #@1"
 msgstr "Станция №@1"
+
+msgid "Minecart Loader"
+msgstr "Погрузчик вагонеток"
+
+msgid "Minecart Unloader"
+msgstr "Разгрузчик вагонеток"
+
+msgid "Freight device placement could not be saved"
+msgstr "Не удалось сохранить установку грузового устройства"
+
+msgid "Any Item"
+msgstr "Любой предмет"
+
+msgid "Selected Item"
+msgstr "Выбранный предмет"
+
+msgid "Apply filter"
+msgstr "Применить фильтр"
+
+msgid "Enter an item ID, such as default:iron_lump"
+msgstr "Введите ID предмета, например default:iron_lump"
+
+msgid "Buffer"
+msgstr "Буфер"
+
+msgid "Deposit held stack"
+msgstr "Вложить предметы в руке"
+
+msgid "Filter by held item"
+msgstr "Фильтр по предмету в руке"
+
+msgid "Click a buffer slot to withdraw it"
+msgstr "Нажмите на ячейку буфера, чтобы забрать предметы"
+
+msgid "Select a registered item ID for Selected Item mode"
+msgstr "Укажите ID существующего предмета для режима «Выбранный предмет»"
+
+msgid "Buffer exchange unavailable. Check your inventory and refresh"
+msgstr "Обмен с буфером недоступен. Проверьте инвентарь и обновите окно"
+
+msgid "Recover cargo from a removed freight device near you"
+msgstr "Вернуть груз из снятого грузового устройства поблизости"
+
+msgid "No removed freight buffers nearby"
+msgstr "Поблизости нет снятых устройств с грузом"
+
+msgid "Use /recover_minecart_buffer with a device ID: @1"
+msgstr "Укажите ID устройства в команде /recover_minecart_buffer: @1"
+
+msgid "Freight buffer unavailable"
+msgstr "Грузовой буфер недоступен"
+
+msgid "Recovered cargo into your inventory"
+msgstr "Груз возвращён в ваш инвентарь"
+
+msgid "Could not recover cargo. Make room in your inventory"
+msgstr "Не удалось вернуть груз. Освободите место в инвентаре"
+
+msgid "Place an eligible freight device"
+msgstr "Установите подходящее грузовое устройство"
+
+msgid "Check the freight device filter"
+msgstr "Проверьте фильтр грузового устройства"
+
+msgid "Remove worn or marked cargo manually"
+msgstr "Уберите предметы с износом или метаданными вручную"
+
+msgid "Supply compatible cargo to the loader"
+msgstr "Подайте подходящие предметы в погрузчик"
+
+msgid "Make room in the unloader buffer"
+msgstr "Освободите место в буфере разгрузчика"
+
+msgid "Cart @1 (@2): @3"
+msgstr "Вагонетка @1 (@2): @3"

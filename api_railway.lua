@@ -31,7 +31,7 @@ if type(store) ~= "table" or store.version ~= 1 or not integer(store.serial, 0, 
     failure, store = "invalid_store", {}
     core.log("error", "[Luantorio] Railway store quarantined")
 end
-for _, field in ipairs({"routes", "groups", "tickets", "intents", "stations", "timetables"}) do
+for _, field in ipairs({"routes", "groups", "tickets", "intents", "stations", "timetables", "freight_devices"}) do
     if store[field] == nil then store[field] = {} end
     if type(store[field]) ~= "table" then failure, store[field] = "invalid_store", {} end
 end
@@ -1210,6 +1210,13 @@ local function forward_limit(g, path)
     return destination(g, path, g.direction == 1 and "end" or "start")
 end
 
+local freight = dofile(modpath .. "/railway_freight.lua")(api, {
+    records = store.freight_devices, actor = actor, authorized = authorized, allocate = allocate, commit = commit,
+    failure = function() return failure end,
+    routes = routes, coordinate_index = coordinate_index, cargo_slots = cargo_slots,
+    player_inventory = luantorio.railway_player_inventory,
+}, inventory)
+
 stations = dofile(modpath .. "/railway_stations.lua")(api, {
     records = store.stations, groups = store.groups, definitions = definitions,
     actor = actor, authorized = authorized, allocate = allocate, commit = commit,
@@ -1217,7 +1224,7 @@ stations = dofile(modpath .. "/railway_stations.lua")(api, {
     routes = routes, path = group_path, extent = extent, destination = destination,
     group_guard = group_guard, stationary = stationary, quarantined = function(g) return quarantine[g.id] end,
     verify = verify, coordinate_index = coordinate_index, propulsion = propulsion, fuel_space = fuel.space,
-    inventory = luantorio.railway_player_inventory,
+    inventory = luantorio.railway_player_inventory, freight = freight,
 })
 
 local function depart(g, route, target, direction, execution, fence)
@@ -1298,6 +1305,7 @@ timetables = dofile(modpath .. "/railway_timetables.lua")(api, {
     changed = function() dirty = true end,
     available = timetable_available, stationary = stationary, guard = group_guard,
     propulsion = propulsion, cargo_slots = cargo_slots, decode = inventory.decode, fuel_space = fuel.space,
+    freight_reason = freight.reason,
     path_in_use = path_in_use, replace = change_group,
     safe = function(g, offline, reader)
         local ok, reason = timetable_available(g)
@@ -1840,6 +1848,12 @@ local function restore()
             dirty = true
         end
     end
+    valid, reason = freight.restore()
+    if not valid then
+        failure = reason
+        core.log("error", "[Luantorio] Freight devices held: " .. failure)
+        return
+    end
     valid, reason = stations.restore()
     if not valid then
         failure = reason
@@ -1895,6 +1909,7 @@ core.register_globalstep(function(dt)
         end
     end
     stations.step(sim_time)
+    if not failure then freight.step(sim_time) end
     if not failure then timetables.step(sim_time) end
     passengers.step(visible_time >= .2, quarantine)
     minecart_projection.step(step)

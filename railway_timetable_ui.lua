@@ -87,6 +87,14 @@ local function describe(reason)
     return reasons[reason] or railway.describe_station_error(reason)
 end
 
+local cargo_reasons = {
+    no_device = S("Place an eligible freight device"),
+    filter_mismatch = S("Check the freight device filter"),
+    special_stack = S("Remove worn or marked cargo manually"),
+    no_input = S("Supply compatible cargo to the loader"),
+    output_full = S("Make room in the unloader buffer"),
+}
+
 function railway.timetable_status_lines(status)
     if not status then return {} end
     local state = states[status.phase]
@@ -97,7 +105,10 @@ function railway.timetable_status_lines(status)
         state = S("@1 · @2 s remaining", state, math.ceil(status.seconds))
     end
     local stops = S("Current @1 · Next @2", status.current_station or "—", status.next_station or "—")
-    return {S("@1 · @2", status.name, state), stops, status.reason and describe(status.reason)}
+    local detail = status.cargo_wait
+    local reason = detail and S("Cart @1 (@2): @3", detail.index, ItemStack(detail.type):get_description(),
+        cargo_reasons[detail.reason]) or status.reason and describe(status.reason)
+    return {S("@1 · @2", status.name, state), stops, reason}
 end
 
 local function label(parts, x, y, value)

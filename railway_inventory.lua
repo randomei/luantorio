@@ -120,16 +120,18 @@ function inventory.extract_plain(slots, item, amount)
 end
 
 function inventory.counts(slots, plain_only)
-    local counts, names = {}, {}
+    local counts, names, special = {}, {}, false
     for _, encoded in ipairs(slots) do
         local stack = decode(encoded)
         if not stack:is_empty() and (not plain_only or luantorio.storage.is_plain_stack(stack)) then
             local name = stack:get_name()
             if not counts[name] then names[#names + 1] = name end
             counts[name] = (counts[name] or 0) + stack:get_count()
+        elseif not stack:is_empty() then
+            special = true
         end
     end
-    return counts, names
+    return counts, names, special
 end
 
 return inventory

@@ -38,3 +38,9 @@ The railway vehicle owns each minecart's ordered ItemStack slots. The detached U
 ## Station coal
 
 Railway Station T1 registers a rear `machine_input` and a custom Storage inserter. Automation passes the adjacent rear source position and a plain `default:coal_lump` count. The station revalidates the placement, source, owner and protection, accepts up to the free part of its 99-lump buffer and returns the exact remainder. Conveyor admission and delivery keep their existing timing. The station never exports coal into logistics. Its formspec deposits ordinary coal from the player's main inventory and recovers as much as fits. The railway checkpoint owns the balance and can transfer it to a docked locomotive in one logical write. Player inventory and conveyor queue persistence remain separate engine save domains. [Station ownership and recovery](railway.md#stations)
+
+## Minecart Loaders and Unloaders
+
+The conveyor scheduler uses the rear machine input or output. The Loader's Storage inserter returns the rejected count. The Unloader's Storage extractor returns the item name and count for one conveyor admission. Both validate the current device ID, owner permissions and conveyor direction at the rear face.
+
+Direct Cache and Strongbox exchanges use `prepare_container_transfer(pos, item, select, authorized)`. When `item` is set, the selector receives the item's available capacity. Without an item, the selector receives a candidate plain stack or Cache balance. The plan reports the actual count and exact before and after values. The caller verifies and applies the plan and can restore it while the external owner still matches the expected state. Connected caches are individually authorized. The railway checkpoint owns the four-slot buffer, and the engine saves the external container and conveyor independently. [Freight device ownership and reconciliation](railway.md#freight-devices)

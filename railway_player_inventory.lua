@@ -8,7 +8,7 @@ end
 
 local function quarantine(name, context, operation, changes, detail, cargo, hold)
     conflicts[name] = true
-    local record = {operation = operation, vehicle = context.vehicle, station = context.station,
+    local record = {operation = operation, vehicle = context.vehicle, station = context.station, device = context.device,
         generation = context.generation,
         route = context.route, placement = context.placement, fuel_before = context.fuel_before,
         fuel_after = context.fuel_after, cargo = cargo, detail = tostring(detail), slots = {}}
@@ -53,7 +53,7 @@ end
 
 -- Lua callbacks are synchronous. Writes are verified separately for the two
 -- owners because the engine can persist their state at different times.
-local function commit_inventory(player, inv, changes, context, operation, mutate)
+local function commit_inventory(player, inv, changes, context, operation, mutate, cargo)
     local name = player:get_player_name()
     if busy[name] or player_conflict(name) then return nil, "inventory_conflict" end
     if not matching_slots(inv, changes, "before") then return nil, "inventory_changed" end
@@ -73,7 +73,7 @@ local function commit_inventory(player, inv, changes, context, operation, mutate
     end
     local ok, result, reason = pcall(run)
     if not ok then
-        quarantine(name, context, operation, changes, result)
+        quarantine(name, context, operation, changes, result, cargo)
         result, reason = nil, "inventory_conflict"
     end
     busy[name] = nil

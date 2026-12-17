@@ -287,7 +287,11 @@ function luantorio.storage.extract_any(pos, max_count, target_pos)
     local node = core.get_node(pos)
     if node.name == "ignore" then return nil, 0 end
 
-    if luantorio.multiblock and luantorio.multiblock.node_kind(node.name) == "port" then
+    local extractors = luantorio.logistics and luantorio.logistics.extractors
+    local extractor = extractors and extractors[node.name]
+    if extractor then
+        return extractor(pos, node, max_count, target_pos)
+    elseif luantorio.multiblock and luantorio.multiblock.node_kind(node.name) == "port" then
         local stack = luantorio.multiblock.extract_stack(pos, max_count, target_pos, nil, true)
         if not stack:is_empty() then return stack:get_name(), stack:get_count() end
     elseif is_cache(node.name) then
@@ -329,4 +333,97 @@ function luantorio.storage.extract_any(pos, max_count, target_pos)
     end
 
     return nil, 0
+end
+
+-- Prepare a direct plain-item exchange and expose both sides for verification.
+-- With an item name, select(name, space) chooses the deposit count. Otherwise
+-- select(name, available) chooses a withdrawal from a compatible stack.
+function luantorio.storage.prepare_container_transfer(pos, item, select, authorized)
+    local node = core.get_node(pos)
+    local function plan(name, amount, changes, read, write)
+        if amount == 0 then return end
+        local function matches(side)
+            for _, change in ipairs(changes) do
+                if not authorized(change.pos) or read(change) ~= change[side] then return false end
+            end
+            return true
+        end
+        return {
+            item = name, amount = amount, changes = changes, matches = matches,
+            write = function(side, expected)
+                if not matches(expected) then return false end
+                for _, change in ipairs(changes) do write(change, change[side]) end
+                return matches(side)
+            end,
+        }
+    end
+    if is_cache(node.name) then
+        local net, name, total, capacity = luantorio.storage.get_cache_network(pos, item)
+        name = item or name
+        if #net == 0 or name == "" then return end
+        local amount = select(name, item and capacity - total or total)
+        if amount == 0 then return end
+        local remaining, changes = total + (item and amount or -amount), {}
+        for _, member in ipairs(net) do
+            if not authorized(member) then return end
+            local meta = core.get_meta(member)
+            local after = math.min(remaining, luantorio.CACHE_CAPACITY)
+            changes[#changes + 1] = {pos = member, name = core.get_node(member).name,
+                before = meta:get_string("item_name") .. " " .. meta:get_int("item_count"),
+                after = (after > 0 and name or "") .. " " .. after}
+            remaining = remaining - after
+        end
+        return plan(name, amount, changes, function(change)
+            if core.get_node(change.pos).name ~= change.name then return end
+            local meta = core.get_meta(change.pos)
+            return meta:get_string("item_name") .. " " .. meta:get_int("item_count")
+        end, function(change, value)
+            local stored, count = value:match("^(.*) (%d+)$")
+            luantorio.storage.set_cache_network({change.pos}, stored, tonumber(count))
+        end)
+    elseif node.name == "luantorio:strongbox" then
+        local inv = core.get_meta(pos):get_inventory()
+        local function get_plan(name, amount, changes)
+            return plan(name, amount, changes, function(change)
+                if core.get_node(pos).name ~= node.name then return end
+                return inv:get_stack("main", change.index):to_string()
+            end, function(change, value)
+                inv:set_stack("main", change.index, value)
+            end)
+        end
+        if not item then
+            for index, stack in ipairs(inv:get_list("main") or {}) do
+                if not stack:is_empty() and is_plain_stack(stack) then
+                    local name, before = stack:get_name(), stack:to_string()
+                    local amount = select(name, stack:get_count())
+                    if amount > 0 then
+                        stack:take_item(amount)
+                        return get_plan(name, amount,
+                            {{pos = pos, index = index, before = before, after = stack:to_string()}})
+                    end
+                end
+            end
+            return
+        end
+        local source = ItemStack(item)
+        local amount = select(item, source:get_stack_max())
+        local left, changes = amount, {}
+        local stacks = inv:get_list("main") or {}
+        for _, empty_pass in ipairs({false, true}) do
+            for index, stack in ipairs(stacks) do
+                if stack:is_empty() == empty_pass and
+                        (empty_pass or (stack:get_name() == item and is_plain_stack(stack))) then
+                    source:set_count(left)
+                    local before = stack:to_string()
+                    local remainder = stack:add_item(source):get_count()
+                    if remainder < left then
+                        changes[#changes + 1] = {pos = pos, index = index, before = before, after = stack:to_string()}
+                        left = remainder
+                        if left == 0 then return get_plan(item, amount, changes) end
+                    end
+                end
+            end
+        end
+        return get_plan(item, amount - left, changes)
+    end
 end

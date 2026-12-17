@@ -650,29 +650,35 @@ return function(api, env)
         return left == 0, "timetable_time"
     end
 
-    local function cargo_condition(g, full)
-        local has_freight = false
-        for _, vehicle in ipairs(g.vehicles) do
+    local function cargo_condition(g, full, claim, now)
+        local has_freight, waiting, detail = false, false
+        for index, vehicle in ipairs(g.vehicles) do
             local size = env.cargo_slots(vehicle)
             if size then
                 has_freight = true
                 local slots = env.decode(vehicle.cargo, size)
                 if not slots then return nil, "invalid_resources" end
                 for _, stack in ipairs(slots) do
-                    if full and (stack:is_empty() or stack:get_count() ~= stack:get_stack_max()) then
-                        return false, "timetable_cargo_full"
-                    elseif not full and not stack:is_empty() then
-                        return false, "timetable_cargo_empty"
+                    if (full and (stack:is_empty() or stack:get_count() ~= stack:get_stack_max()))
+                            or (not full and not stack:is_empty()) then
+                        waiting = true
+                        local problem = env.freight_reason(claim, vehicle, full, now)
+                        if problem and problem ~= "working"
+                                and (not detail or (detail.reason == "no_device" and problem ~= "no_device")) then
+                            detail = {reason = problem, index = index, type = vehicle.type, vehicle = vehicle.id}
+                        end
+                        break
                     end
                 end
             end
         end
         if not has_freight then return nil, "timetable_no_freight" end
+        if waiting then return false, full and "timetable_cargo_full" or "timetable_cargo_empty", detail end
         return true
     end
 
-    function conditions.full_cargo(g) return cargo_condition(g, true) end
-    function conditions.empty_cargo(g) return cargo_condition(g, false) end
+    function conditions.full_cargo(g, _, _, _, now, claim) return cargo_condition(g, true, claim, now) end
+    function conditions.empty_cargo(g, _, _, _, now, claim) return cargo_condition(g, false, claim, now) end
     function conditions.manual() return false, "timetable_manual" end
 
     function conditions.refuel(g, x, condition, runtime, now, claim, service)
@@ -789,11 +795,12 @@ return function(api, env)
         end
         if runtime.override == x then return depart_stop(g, x, record, route, refs) end
         local condition = record.stops[x.index].condition
-        local ready
-        ready, reason = conditions[condition.kind](g, x, condition, runtime, now, claim, service)
+        local ready, detail
+        ready, reason, detail = conditions[condition.kind](g, x, condition, runtime, now, claim, service)
         if ready then return depart_stop(g, x, record, route, refs) end
         if ready == nil then return nil, reason end
         runtime.reason = reason
+        runtime.cargo_wait = detail
         return true
     end
 
@@ -876,7 +883,7 @@ return function(api, env)
                 loading.cancel_data("railway:timetable:" .. id)
             elseif now >= (runtime.retry_at or 0) then
                 runtime.retry_at = now + .2
-                runtime.reason = nil
+                runtime.reason, runtime.cargo_wait = nil, nil
                 statistics.visits = statistics.visits + 1
                 local ok, reason = tick(g, runtime, now)
                 -- Active motion owns its map wait. The stationary queue
@@ -1002,6 +1009,7 @@ return function(api, env)
         result.current_station, result.next_station = station_label(current), station_label(following)
         local runtime = running[id]
         result.reason = x.reason or (runtime and (runtime.travel_reason or runtime.reason)) or g.reason
+        if runtime and result.reason == runtime.reason then result.cargo_wait = table.copy(runtime.cargo_wait) end
         return result
     end
 

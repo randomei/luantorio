@@ -87,6 +87,7 @@ return function(api, env)
         if claims[entry.station] == entry then claims[entry.station] = nil end
         if waiting[entry.station] == entry then waiting[entry.station] = nil end
         entry.last, entry.credit, entry.status = nil, 0, nil
+        entry.freight = nil
         loading.cancel_data(entry.load_key)
     end
 
@@ -406,11 +407,14 @@ return function(api, env)
                 if (not incumbent or incumbent == entry) and now >= (entry.retry_at or 0) then
                     local ok, reason = docked(entry, s, g, station_reader(entry))
                     if ok then
-                        loading.cancel_data(entry.load_key)
                         waiting[s.id] = nil
                         if claims[s.id] ~= entry then entry.epoch = (entry.epoch or 0) + 1 end
                         claims[s.id] = entry
                         entry.status = refuel(entry, s, g, now)
+                        local pending_map = env.freight.visit(g, env.path(g), entry, function()
+                            return stations.service(g, s.id, entry.arrival.index) == entry
+                        end)
+                        if not pending_map then loading.cancel_data(entry.load_key) end
                     elseif reason == "waiting_for_map" then
                         -- Retain the pending data request for the loader, but
                         -- require a fresh live validation before another debit.

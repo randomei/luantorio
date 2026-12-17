@@ -3697,3 +3697,78 @@ msgstr "Map data stayed unavailable. Resume to retry"
 #: railway_timetable_ui.lua
 msgid "Station #@1"
 msgstr "Station #@1"
+
+msgid "Minecart Loader"
+msgstr "Minecart Loader"
+
+msgid "Minecart Unloader"
+msgstr "Minecart Unloader"
+
+msgid "Freight device placement could not be saved"
+msgstr "Freight device placement could not be saved"
+
+msgid "Any Item"
+msgstr "Any Item"
+
+msgid "Selected Item"
+msgstr "Selected Item"
+
+msgid "Apply filter"
+msgstr "Apply filter"
+
+msgid "Enter an item ID, such as default:iron_lump"
+msgstr "Enter an item ID, such as default:iron_lump"
+
+msgid "Buffer"
+msgstr "Buffer"
+
+msgid "Deposit held stack"
+msgstr "Deposit held stack"
+
+msgid "Filter by held item"
+msgstr "Filter by held item"
+
+msgid "Click a buffer slot to withdraw it"
+msgstr "Click a buffer slot to withdraw it"
+
+msgid "Select a registered item ID for Selected Item mode"
+msgstr "Select a registered item ID for Selected Item mode"
+
+msgid "Buffer exchange unavailable. Check your inventory and refresh"
+msgstr "Buffer exchange unavailable. Check your inventory and refresh"
+
+msgid "Recover cargo from a removed freight device near you"
+msgstr "Recover cargo from a removed freight device near you"
+
+msgid "No removed freight buffers nearby"
+msgstr "No removed freight buffers nearby"
+
+msgid "Use /recover_minecart_buffer with a device ID: @1"
+msgstr "Use /recover_minecart_buffer with a device ID: @1"
+
+msgid "Freight buffer unavailable"
+msgstr "Freight buffer unavailable"
+
+msgid "Recovered cargo into your inventory"
+msgstr "Recovered cargo into your inventory"
+
+msgid "Could not recover cargo. Make room in your inventory"
+msgstr "Could not recover cargo. Make room in your inventory"
+
+msgid "Place an eligible freight device"
+msgstr "Place an eligible freight device"
+
+msgid "Check the freight device filter"
+msgstr "Check the freight device filter"
+
+msgid "Remove worn or marked cargo manually"
+msgstr "Remove worn or marked cargo manually"
+
+msgid "Supply compatible cargo to the loader"
+msgstr "Supply compatible cargo to the loader"
+
+msgid "Make room in the unloader buffer"
+msgstr "Make room in the unloader buffer"
+
+msgid "Cart @1 (@2): @3"
+msgstr "Cart @1 (@2): @3"
