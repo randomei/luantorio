@@ -98,11 +98,8 @@ click(3)
 wait_for("COUPLED")
 time.sleep(.35)
 click(3)
-click(pos=(448 if "UNCOUPLE_FRONT" in log.read_text() else 652, 411))
-wait_for("RETRIEVE")
+click(pos=(448 if "UNCOUPLE_FRONT" in log.read_text() else 652, 381))
+wait_for("TAKE")
 time.sleep(.35)
 click(3)
-for y in (202, 189, 215):
-    if "MINECART PASS" in log.read_text():
-        break
-    click(pos=(746, y))
+click(pos=(448, 439))

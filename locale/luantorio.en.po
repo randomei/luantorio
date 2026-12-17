@@ -2544,8 +2544,8 @@ msgid "Move closer to the rail or locomotive"
 msgstr "Move closer to the rail or locomotive"
 
 #: locomotive.lua
-msgid "The consist changed. Open the locomotive again"
-msgstr "The consist changed. Open the locomotive again"
+msgid "The consist changed. Open the vehicle again"
+msgstr "The consist changed. Open the vehicle again"
 
 #: locomotive.lua
 msgid "Stop the locomotive first"
@@ -2606,6 +2606,10 @@ msgstr "No destination in this direction. Reverse to leave the endpoint"
 #: locomotive.lua
 msgid "Keep the track clear of players and other vehicles"
 msgstr "Keep the track clear of players and other vehicles"
+
+#: locomotive.lua
+msgid "Step beside the rail before placing the vehicle"
+msgstr "Step beside the rail before placing the vehicle"
 
 #: locomotive.lua
 msgid "Track clearance is obstructed"
@@ -2712,6 +2716,17 @@ msgid "Back"
 msgstr "Back"
 
 #: locomotive.lua
+msgid "Locomotive"
+msgstr "Locomotive"
+
+#: locomotive.lua
+msgid "Passenger menu"
+msgstr "Passenger menu"
+
+msgid "Exit the passenger cart before changing routes"
+msgstr "Exit the passenger cart before changing routes"
+
+#: locomotive.lua
 msgid "Consist in route order"
 msgstr "Consist in route order"
 
@@ -2775,6 +2790,10 @@ msgstr "Discard fuel"
 msgid "Retrieve"
 msgstr "Retrieve"
 
+#: minecart.lua
+msgid "Take"
+msgstr "Take"
+
 #: coal_rolling_stock.lua
 msgid "Coal Locomotive"
 msgstr "Coal Locomotive"
@@ -2836,6 +2855,10 @@ msgid "The held minecart changed"
 msgstr "The held minecart changed"
 
 #: minecart.lua
+msgid "Passenger Minecart"
+msgstr "Passenger Minecart"
+
+#: minecart.lua
 msgid "Uncouple front"
 msgstr "Uncouple front"
 
@@ -2880,8 +2903,12 @@ msgid "This consist cannot be uncoupled"
 msgstr "This consist cannot be uncoupled"
 
 #: locomotive.lua
-msgid "Select a route before starting the locomotive"
-msgstr "Select a route before starting the locomotive"
+msgid "Select a route for this operation"
+msgstr "Select a route for this operation"
+
+#: locomotive.lua
+msgid "The track behind the train is too short"
+msgstr "The track behind the train is too short"
 
 #: locomotive.lua
 msgid "The route does not fit the train's current position"
@@ -2892,8 +2919,8 @@ msgid "Stop the train and resolve any passenger or cargo claims first"
 msgstr "Stop the train and resolve any passenger or cargo claims first"
 
 #: locomotive.lua
-msgid "Connect more track before pushing this vehicle"
-msgstr "Connect more track before pushing this vehicle"
+msgid "Connect more track before moving this vehicle"
+msgstr "Connect more track before moving this vehicle"
 
 #: locomotive.lua
 msgid "@1 to @2"
@@ -2906,6 +2933,10 @@ msgstr "No owned routes use this rail"
 #: locomotive.lua
 msgid "Remove route"
 msgstr "Remove route"
+
+#: locomotive.lua
+msgid "Select rail for route"
+msgstr "Select rail for route"
 
 #: locomotive.lua
 msgid "Choose this route from the locomotive's Route menu."
@@ -2924,9 +2955,129 @@ msgid "No route selected"
 msgstr "No route selected"
 
 #: locomotive.lua
+msgid "Local track"
+msgstr "Local track"
+
+#: locomotive.lua
 msgid "Select route"
 msgstr "Select route"
 
 #: locomotive.lua
 msgid "No owned route fits this train"
 msgstr "No owned route fits this train"
+
+#: locomotive.lua
+msgid "Restoring passenger"
+msgstr "Restoring passenger"
+
+#: locomotive.lua
+msgid "No railway seat is available to you"
+msgstr "No railway seat is available to you"
+
+#: locomotive.lua
+msgid "No clear railway exit nearby"
+msgstr "No clear railway exit nearby"
+
+#: locomotive.lua
+msgid "This seat is reserved or you already have a railway seat"
+msgstr "This seat is reserved or you already have a railway seat"
+
+#: locomotive.lua
+msgid "Retrieve only an isolated vehicle with no resources or seat reservation"
+msgstr "Retrieve only an isolated vehicle with no resources or seat reservation"
+
+#: locomotive.lua
+msgid "Move closer to the seat and check protection"
+msgstr "Move closer to the seat and check protection"
+
+#: locomotive.lua
+msgid "An attached passenger must exit first"
+msgstr "An attached passenger must exit first"
+
+#: locomotive.lua
+msgid "The wagon projection is loading"
+msgstr "The wagon projection is loading"
+
+#: locomotive.lua
+msgid "Leave your current attachment first"
+msgstr "Leave your current attachment first"
+
+#: locomotive.lua
+msgid "Only an offline reserved seat can be released"
+msgstr "Only an offline reserved seat can be released"
+
+#: locomotive.lua
+msgid "Enter a valid player name"
+msgstr "Enter a valid player name"
+
+#: locomotive.lua
+msgid "The passenger access list is full"
+msgstr "The passenger access list is full"
+
+#: locomotive.lua minecart.lua
+msgid "Passenger Access"
+msgstr "Passenger Access"
+
+#: locomotive.lua
+msgid "Players allowed to board"
+msgstr "Players allowed to board"
+
+#: locomotive.lua
+msgid "Player name"
+msgstr "Player name"
+
+#: locomotive.lua
+msgid "Grant access"
+msgstr "Grant access"
+
+#: locomotive.lua
+msgid "Revoke access"
+msgstr "Revoke access"
+
+#: locomotive.lua
+msgid "Release offline reservation"
+msgstr "Release offline reservation"
+
+#: locomotive.lua
+msgid "Hold Aux1 + Jump for 0.5 seconds to exit"
+msgstr "Hold Aux1 + Jump for 0.5 seconds to exit"
+
+#: railway_passengers.lua
+msgid "Your railway seat is unavailable. Use /rail_exit to release it."
+msgstr "Your railway seat is unavailable. Use /rail_exit to release it."
+
+#: railway_passengers.lua
+msgid "Railway seat restoration was interrupted."
+msgstr "Railway seat restoration was interrupted."
+
+#: railway_passengers.lua
+msgid "Railway seat restoration timed out. Reconnect to retry or use /rail_exit."
+msgstr "Railway seat restoration timed out. Reconnect to retry or use /rail_exit."
+
+#: railway_passengers.lua
+msgid "This command takes no arguments."
+msgstr "This command takes no arguments."
+
+#: railway_passengers.lua
+msgid "Open the passenger menu"
+msgstr "Open the passenger menu"
+
+#: railway_passengers.lua
+msgid "Leave your railway seat"
+msgstr "Leave your railway seat"
+
+#: locomotive.lua
+msgid "Route distance @1 nodes"
+msgstr "Route distance @1 nodes"
+
+#: locomotive.lua
+msgid "Ethanol @1 L"
+msgstr "Ethanol @1 L"
+
+#: locomotive.lua
+msgid "Coal equivalent @1 lumps"
+msgstr "Coal equivalent @1 lumps"
+
+#: locomotive.lua
+msgid "Exit"
+msgstr "Exit"

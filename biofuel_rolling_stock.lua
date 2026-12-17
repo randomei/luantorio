@@ -20,6 +20,11 @@ local definition = {
         rail_surface = true,
         wheel_offset_y = 0.205,
         wheel_box = {-0.36, -0.10, -0.10, 0.36, 0.10, 0.10},
+        extra_boxes = {
+            {-.453, -.069, -.47, .453, -.035, .47},
+            {-.420, -.057, -.452, .420, .384, .452},
+            {-.248, .384, -.275, -.157, .425, -.198},
+        },
     },
     fuel_supply = {kind = "fluid_container", container = "ethanol_canister", units_per_liter = 400},
     visuals = {

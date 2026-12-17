@@ -1,6 +1,11 @@
 return function(api, env)
     local geometry, store, defs = env.geometry, env.store, env.definitions
-    local riders, seats, visuals, recovery = {}, {}, {}, {}
+    local riders, seats, visuals = {}, {}, {}
+    local pending, paused, handoffs = {}, {}, {}
+    local total = 0
+    local statistics = {attachment_checks = 0, restore_attempts = 0, restored = 0, activation_requests = 0}
+    local loading = luantorio.maploading
+    local exits = dofile(core.get_modpath("luantorio") .. "/railway_passenger_exit.lua")
     local S = core.get_translator("luantorio")
     local body_name = "luantorio:railway_projection"
     local mtg = rawget(_G, "player_api")
@@ -18,7 +23,10 @@ return function(api, env)
             local vehicle, group = env.lookup(self.vehicle)
             if not vehicle or group.id ~= self.consist or group.generation ~= self.generation
                     or (visuals[group.id] or {})[vehicle.id] ~= self.object then return end
-            if luantorio.minecarts and luantorio.minecarts.use_projection(player, vehicle.id, group.generation) then
+            if core.is_player(player) and player:get_attach() == self.object
+                    and luantorio.locomotive.open_passenger(player) then return end
+            if luantorio.minecarts
+                    and luantorio.minecarts.use_projection(player, vehicle.id, group.generation, self.object) then
                 return
             end
             local callback = defs[vehicle.type].interaction
@@ -47,326 +55,35 @@ return function(api, env)
         return vehicle .. ":" .. seat
     end
 
-    local function box_equal(a, b)
-        if type(a) ~= "table" or type(b) ~= "table" then return false end
-        for i = 1, 6 do
-            if type(a[i]) ~= "number" or type(b[i]) ~= "number" or math.abs(a[i] - b[i]) > 1e-5 then return false end
-        end
-        return true
-    end
-
-    local function audited_mesh(player, props, seat)
-        local size = props.visual_size
-        local first, third, front = player:get_eye_offset()
-        return props.visual == "mesh" and props.mesh == seat.mesh and size and
-            size.x == 1 and size.y == 1 and size.z == 1 and next(player:get_bone_overrides()) == nil and
-            vector.length(first) == 0 and vector.length(third) == 0 and (not front or vector.length(front) == 0)
-    end
-
-    local function seated(claim, player)
-        if not player or not live(claim.parent) or player:get_hp() <= 0 then return false end
-        local parent, bone, offset, rotation = player:get_attach()
-        if parent ~= claim.parent or bone ~= "" or vector.distance(offset, claim.offset) > 1e-5
-                or vector.distance(rotation, claim.rotation) > 1e-5 then
-            return false
-        end
-        local parent_size = parent:get_properties().visual_size
-        if parent_size.x ~= 1 or parent_size.y ~= 1 or parent_size.z ~= 1 or parent:get_attach() then return false end
-        local props, frames = player:get_properties(), player:get_animation()
-        return audited_mesh(player, props, claim.seat) and frames and frames.x == claim.seat.frame and
-            frames.y == claim.seat.frame and box_equal(props.collisionbox, claim.seat.collisionbox) and
-            math.abs(props.eye_height - claim.seat.eye_height) < 1e-5
-    end
-
-    local function restore_player(claim, player)
-        local parent = player:get_attach()
-        if parent and parent ~= claim.parent then return end
-        if parent then player:set_detach() end
-        if mtg.player_attached[claim.name] == true then mtg.player_attached[claim.name] = claim.old_attached end
-        local props, frames = player:get_properties(), player:get_animation()
-        local box_owned = box_equal(props.collisionbox, claim.seat.collisionbox)
-        local eye_owned = math.abs(props.eye_height - claim.seat.eye_height) < 1e-5
-        local anim = mtg.get_animation(player)
-        if anim.animation == "sit" and frames and frames.x == claim.seat.frame and frames.y == claim.seat.frame then
-            mtg.set_animation(player, claim.old_animation, claim.old_speed, claim.old_loop)
-            -- The MTG animation API also sets these properties. Preserve
-            -- any field the attachment no longer owns.
-            player:set_properties({
-                collisionbox = box_owned and claim.old_box or props.collisionbox,
-                eye_height = eye_owned and claim.old_eye or props.eye_height,
-            })
-        else
-            local change = {}
-            if box_owned then change.collisionbox = claim.old_box end
-            if eye_owned then change.eye_height = claim.old_eye end
-            player:set_properties(change)
-        end
-    end
-
-    local function release(claim, player)
-        if player then restore_player(claim, player) end
-        riders[claim.name], seats[claim.key] = nil, nil
-    end
-
-    local function occupants(g, omit)
-        local result = {}
-        for _, v in ipairs(g.vehicles) do
-            local def = defs[v.type]
-            for id in pairs(def and def.seats or {}) do
-                local claim = seats[key(v.id, id)]
-                if claim and claim ~= omit then
-                    result[v.id] = result[v.id] or {}
-                    result[v.id][id] = true
-                end
-            end
-        end
-        return result
-    end
-
-    local function live_claim(g, name, ticket)
-        local claim = riders[name]
-        return claim and seats[claim.key] == claim and claim.consist == g.id and
-            g.generation == ticket.generation and g.route == ticket.route and g.revision == ticket.revision and
-            claim.vehicle == ticket.vehicle and claim.seat.id == ticket.seat and seated(claim, core.get_player_by_name(name))
-    end
-
-    local function check(g)
-        for name, ticket in pairs(store.tickets) do
-            if ticket.consist == g.id and not ticket.local_only and not live_claim(g, name, ticket) then
-                local claim, player = riders[name], core.get_player_by_name(name)
-                local foreign = claim and player and player:get_attach() and player:get_attach() ~= claim.parent
-                if foreign then
-                    release(claim, nil)
-                    recovery[name] = claim
-                    ticket.local_only = true
-                    env.commit()
-                end
-                return nil, claim and "attachment_lost" or "passenger_recovery"
-            end
-        end
-        return occupants(g)
-    end
-
     local function wagon(g, v, def, pose)
         local parts = visuals[g.id] or {}
         local parent = parts[v.id]
         if not live(parent) then
-            for id in pairs(def.seats) do
-                if seats[key(v.id, id)] then return nil end
-            end
             if not core.compare_block_status(vector.round(pose.position), "active") then return nil end
             parent = core.add_entity(pose.position, body_name)
             if not parent then return nil end
             local geom = def.geometry
             local w, h, l = geom.body_width * .5, geom.body_height * .5, geom.body_length * .5
+            local selection = {-w, -h, -l, w, h, l, rotate = true}
+            for _, bounds in ipairs(geom.extra_boxes) do
+                for axis = 1, 3 do
+                    selection[axis] = math.min(selection[axis], bounds[axis])
+                    selection[axis + 3] = math.max(selection[axis + 3], bounds[axis + 3])
+                end
+            end
             parent:set_properties({
                 visual = "mesh", mesh = def.visuals.mesh or "luantorio_railway_deck.obj",
                 textures = {def.visuals.texture}, visual_size = vector.new(1, 1, 1),
-                pointable = def.interaction ~= nil, selectionbox = {-w, -h, -l, w, h, l, rotate = true},
+                pointable = def.interaction ~= nil, selectionbox = selection,
             })
-            if def.interaction then
-                local entity = parent:get_luaentity()
-                entity.vehicle, entity.consist, entity.generation = v.id, g.id, g.generation
-            end
+            local entity = parent:get_luaentity()
+            entity.vehicle, entity.consist, entity.generation = v.id, g.id, g.generation
             parts[v.id], visuals[g.id] = parent, parts
             env.show_cargo(v, parent)
         end
         parent:move_to(pose.position, true)
         parent:set_rotation(pose.rotation)
         return parent
-    end
-
-    function api.board(player, vehicle_id, seat_id, context)
-        if not mtg then return nil, "passenger_model_unavailable" end
-        local name = env.actor(context)
-        if not name or context.player ~= player or player:get_hp() <= 0 then return nil, "access_denied" end
-        local v, g = env.lookup(vehicle_id)
-        if g and not g.route then return nil, "route_required" end
-        if not v then return nil, "unknown_vehicle" end
-        local route, reason = env.guard(g, context, true, true)
-        if not route then return nil, reason end
-        local def = defs[v.type]
-        local seat = def.seats[seat_id]
-        if not seat then return nil, "unknown_seat" end
-        local seat_key = key(v.id, seat.id)
-        if seats[seat_key] or riders[name] or player:get_attach() or mtg.player_attached[name] then
-            return nil, "seat_claimed"
-        end
-        local ticket = store.tickets[name]
-        if ticket and (ticket.local_only or ticket.consist ~= g.id or ticket.generation ~= g.generation or
-                ticket.vehicle ~= v.id or ticket.seat ~= seat.id or ticket.route ~= g.route or
-                ticket.revision ~= g.revision or math.abs(ticket.distance - g.distance) > .05) then
-            return nil, "stale_ticket"
-        end
-        if not ticket then
-            local n = 0
-            for _ in pairs(store.tickets) do n = n + 1 end
-            if n >= 256 then return nil, "passenger_limit" end
-        end
-        for other, pending in pairs(store.tickets) do
-            if other ~= name and not pending.local_only and pending.vehicle == v.id and pending.seat == seat.id then
-                return nil, "seat_claimed"
-            end
-        end
-        local pose
-        pose, reason = geometry.pose(route, g.distance + v.offset, def, v.orientation)
-        if not pose then return nil, reason end
-        local anchor = geometry.seat_pose(pose, seat)
-        if vector.distance(player:get_pos(), anchor) > 3.2 or
-                (ticket and vector.distance(player:get_pos(), ticket.anchor) > 3.2) or
-                not env.authorized(vector.round(anchor), name, false) then return nil, "boarding_range" end
-        if not core.compare_block_status(vector.round(anchor), "active") then return nil, "station_loading" end
-        local props, anim = player:get_properties(), mtg.get_animation(player)
-        if not anim.animation or not audited_mesh(player, props, seat) then return nil, "unaudited_player_model" end
-        local assigned = occupants(g)
-        assigned[v.id] = assigned[v.id] or {}
-        assigned[v.id][seat.id] = true
-        local ok
-        ok, reason = env.verify_placement(g, route, assigned)
-        if not ok then return nil, reason end
-        local parent = wagon(g, v, def, pose)
-        if not parent then return nil, "station_loading" end
-        local offset = vector.multiply(seat.origin, 10)
-        local rotation = vector.new(0, seat.yaw, 0)
-        local claim = {name = name, key = seat_key, vehicle = v.id, consist = g.id, seat = seat, parent = parent,
-            offset = offset, rotation = rotation,
-            old_box = props.collisionbox, old_eye = props.eye_height, old_animation = anim.animation,
-            old_speed = anim.animation_speed, old_loop = anim.animation_loop, old_attached = mtg.player_attached[name]}
-        player:set_attach(parent, "", offset, rotation)
-        if player:get_attach() ~= parent then return nil, "attachment_failed" end
-        mtg.player_attached[name] = true
-        mtg.set_animation(player, "sit")
-        player:set_animation({x = seat.frame, y = seat.frame}, 1, 0, false)
-        if not seated(claim, player) then release(claim, player); return nil, "unsupported_sit" end
-        store.tickets[name] = {player = name, consist = g.id, generation = g.generation, route = g.route,
-            revision = g.revision, vehicle = v.id, seat = seat.id, distance = g.distance, anchor = anchor,
-            standing_box = props.collisionbox}
-        ok, reason = env.commit()
-        if not ok then store.tickets[name] = ticket; release(claim, player); return nil, reason end
-        riders[name], seats[seat_key], recovery[name] = claim, claim, nil
-        return true
-    end
-
-    local function exit_position(g, route, anchor, box, name, omitted, player)
-        local base = vector.round(anchor)
-        local candidates = {}
-        for x = -2, 2 do
-            for z = -2, 2 do
-                for _, y in ipairs({0, -1, 1}) do
-                    local pos = vector.offset(base, x, y - .5 - box[2], z)
-                    local distance = vector.distance(pos, anchor)
-                    if distance <= 3.1 then candidates[#candidates + 1] = {pos = pos, distance = distance} end
-                end
-            end
-        end
-        table.sort(candidates, function(a, b) return a.distance < b.distance end)
-        local assigned = occupants(g, omitted)
-        local read = env.reader(g, true)
-        local budget = {remaining = geometry.default_budget}
-        for _, candidate in ipairs(candidates) do
-            local pos = candidate.pos
-            local low = vector.offset(pos, box[1], box[2], box[3])
-            local high = vector.offset(pos, box[4], box[5], box[6])
-            local allowed = vector.distance(pos, player:get_pos()) <= 3.2
-            for x = math.floor(low.x + .5), math.floor(high.x + .5) do
-                for y = math.floor(low.y - .1 + .5), math.floor(high.y + .5) do
-                    for z = math.floor(low.z + .5), math.floor(high.z + .5) do
-                        allowed = allowed and env.authorized(vector.new(x, y, z), name, false)
-                    end
-                end
-            end
-            if allowed then
-                for object in core.objects_in_area(vector.offset(low, -.5, -.8, -.5), vector.offset(high, .5, .5, .5)) do
-                    local ent = object:get_luaentity()
-                    if object ~= player and (object:is_player() or (ent and object:get_properties().physical)) then
-                        allowed = false
-                        break
-                    end
-                end
-            end
-            if allowed and geometry.verify_exit(pos, box, route, g.distance, g.vehicles, defs, read, assigned, budget)
-                    and env.other_exit_clear(g, pos, box, budget) then
-                return pos
-            end
-        end
-    end
-
-    function api.request_exit(player, context)
-        local name = env.actor(context)
-        if not name or context.player ~= player then return nil, "access_denied" end
-        local ticket = store.tickets[name]
-        if not ticket then return nil, "no_passenger_claim" end
-        local g = store.groups[ticket.consist]
-        if not ticket.local_only and (not g or not env.stationary(g)) then return nil, "stop_required" end
-        local claim = riders[name] or recovery[name]
-        local parent = player:get_attach()
-        if parent and (not claim or parent ~= claim.parent) then return nil, "external_attachment" end
-        local route = g and env.path(g)
-        if not route or not defs[g.vehicles[1].type] then
-            if not ticket.local_only then return nil, "passenger_recovery" end
-            g = {id = ticket.consist, distance = 0, vehicles = {}}
-        end
-        local current_box = player:get_properties().collisionbox
-        local box = current_box
-        if claim and box_equal(current_box, claim.seat.collisionbox) then
-            box = claim.old_box
-        elseif not claim and ticket.standing_box and current_box[5] < ticket.standing_box[5] then
-            box = ticket.standing_box
-        end
-        if type(box) ~= "table" or #box ~= 6 then return nil, "invalid_exit_box" end
-        for _, n in ipairs(box) do
-            if type(n) ~= "number" or n ~= n or math.abs(n) > 2 then return nil, "invalid_exit_box" end
-        end
-        if vector.distance(player:get_pos(), ticket.anchor) > 3.3 then return nil, "recovery_range" end
-        local pos = exit_position(g, route, ticket.anchor, box, name, claim, player)
-        if not pos then
-            if store.groups[g.id] == g and env.stationary(g) then
-                env.stopped(g, "recovery", "no_safe_exit")
-                env.commit()
-            end
-            core.chat_send_player(name, S("No safe railway exit nearby. Clear a local platform and try again."))
-            return nil, "no_safe_exit"
-        end
-        store.tickets[name] = nil
-        local ok, reason = env.commit()
-        if not ok then store.tickets[name] = ticket; return nil, reason end
-        if claim then release(claim, player) end
-        recovery[name] = nil
-        player:set_pos(pos)
-        return true
-    end
-
-    function api.set_rider_access(id, name, allow, context)
-        local g = store.groups[id]
-        local route, reason = env.guard(g, context, true)
-        if not route then return nil, reason end
-        if type(name) ~= "string" or #name > 32 or not name:match("^[%w_-]+$") or type(allow) ~= "boolean" then
-            return nil, "invalid_player"
-        end
-        local access = g.rider_access or {}
-        local entries = 0
-        for _ in pairs(access) do entries = entries + 1 end
-        if allow and not access[name] and entries >= 32 then return nil, "access_limit" end
-        local previous = access[name]
-        access[name], g.rider_access = allow or nil, access
-        local ok
-        ok, reason = env.commit()
-        if not ok then access[name] = previous; return nil, reason end
-        return true
-    end
-
-    function api.abandon_passenger(id, name, context)
-        local g, ticket = store.groups[id], store.tickets[name]
-        local route, reason = env.guard(g, context, true)
-        if not route then return nil, reason end
-        if not ticket or ticket.consist ~= id or core.get_player_by_name(name) or riders[name] then
-            return nil, "passenger_present"
-        end
-        ticket.local_only = true
-        local ok
-        ok, reason = env.commit()
-        if not ok then ticket.local_only = nil; return nil, reason end
-        return true
     end
 
     local function project(ref, pos, rotation, size, texture)
@@ -402,7 +119,8 @@ return function(api, env)
             end
             local held = false
             for id in pairs(def.seats) do
-                if seats[key(v.id, id)] then held = true; break end
+                local ticket = seats[key(v.id, id)]
+                if ticket and riders[ticket.player] then held = true; break end
             end
             if show or held then
                 local geom, texture = def.geometry, def.visuals.texture
@@ -452,35 +170,8 @@ return function(api, env)
         visuals[g.id] = next(parts) and parts or nil
     end
 
-    local function update_claims()
-        for name, claim in pairs(riders) do
-            local ticket = store.tickets[name]
-            local v, g = env.lookup(claim.vehicle)
-            if not g or not ticket then
-                local player = core.get_player_by_name(name)
-                if player and player:get_attach() == claim.parent then player:set_detach() end
-                release(claim, player)
-            elseif live_claim(g, name, ticket) then
-                if ticket.distance ~= g.distance then
-                    local route = env.path(g)
-                    local pose = geometry.pose(route, g.distance + v.offset, defs[v.type], v.orientation)
-                    if pose then
-                        local anchor = geometry.seat_pose(pose, claim.seat)
-                        claim.parent:move_to(pose.position, true)
-                        claim.parent:set_rotation(pose.rotation)
-                        ticket.anchor, ticket.distance = anchor, g.distance
-                    end
-                end
-            elseif g.state ~= "recovery" then
-                env.stopped(g, "recovery", "attachment_lost")
-                env.commit()
-            end
-        end
-    end
-
     local visible_cursor = ""
     local function step(poll, quarantine)
-        update_claims()
         local players = core.get_connected_players()
         if #players == 0 then
             for id in pairs(visuals) do clear_visuals({id = id}) end
@@ -506,37 +197,553 @@ return function(api, env)
         end
     end
 
-    local function interrupted(player, death)
-        local name = player:get_player_name()
-        local claim = riders[name]
-        local ticket = store.tickets[name]
-        recovery[name] = nil
-        if death then store.tickets[name] = nil end
-        if claim then
-            local g = store.groups[claim.consist]
-            if g then env.stopped(g, "recovery", death and "passenger_death" or "passenger_recovery") end
-            release(claim, death and player or nil)
-        end
-        if ticket and (death or claim) then env.commit() end
+    local function resolve(ticket)
+        local v, g = env.lookup(ticket.vehicle)
+        local def = v and defs[v.type]
+        local seat = def and def.seats[ticket.seat]
+        return v, g, def, seat
     end
 
+    local function pose_for(v, g, def)
+        local path = env.path(g)
+        if path and def then return geometry.pose(path, g.distance + v.offset, def, v.orientation) end
+    end
+
+    local function index(ticket)
+        if not ticket.local_only then seats[key(ticket.vehicle, ticket.seat)] = ticket end
+    end
+
+    local function unindex(ticket)
+        local seat_key = key(ticket.vehicle, ticket.seat)
+        if seats[seat_key] == ticket then seats[seat_key] = nil end
+    end
+
+    local function change_ticket(name, replacement)
+        local previous = store.tickets[name]
+        store.tickets[name] = replacement
+        local ok, reason = env.commit()
+        if not ok then store.tickets[name] = previous; return nil, reason end
+        if previous then unindex(previous); total = total - 1 end
+        if replacement then index(replacement); total = total + 1 end
+        return true
+    end
+
+    local function load_reservations()
+        local migrated = false
+        for name, old in pairs(store.tickets) do
+            if type(name) ~= "string" or not name:match("^[%w_-]+$") or #name > 32
+                    or type(old) ~= "table" or old.player ~= name or type(old.vehicle) ~= "string"
+                    or not old.vehicle:match("^[%w_]+$") or type(old.seat) ~= "string"
+                    or #old.seat > 48 or not old.seat:match("^[%w_]+$")
+                    or (old.local_only ~= nil and type(old.local_only) ~= "boolean") then
+                return nil, "invalid_passenger_reservation"
+            end
+            local fallback = old.fallback or old.anchor
+            if fallback then
+                if type(fallback) ~= "table" then return nil, "invalid_passenger_reservation" end
+                for _, axis in ipairs({"x", "y", "z"}) do
+                    local n = fallback[axis]
+                    if not (type(n) == "number" and n >= -30915 and n <= 30915) then
+                        return nil, "invalid_passenger_reservation"
+                    end
+                end
+            end
+            if not old.local_only and seats[key(old.vehicle, old.seat)] then
+                return nil, "duplicate_passenger_seat"
+            end
+            local ticket = {player = name, vehicle = old.vehicle, seat = old.seat,
+                local_only = old.local_only or nil, fallback = fallback and vector.new(fallback)}
+            store.tickets[name] = ticket
+            index(ticket)
+            total = total + 1
+            if old.consist or old.anchor then migrated = true end
+        end
+        return true, migrated
+    end
+
+    local function animation(player)
+        local frames, speed, blend, loop = player:get_animation()
+        return {frames = frames, speed = speed, blend = blend, loop = loop}
+    end
+
+    local function same_animation(a, b)
+        return a.frames and b.frames and a.frames.x == b.frames.x and a.frames.y == b.frames.y
+            and a.speed == b.speed and a.blend == b.blend and a.loop == b.loop
+    end
+
+    local function same_local_animation(a, b)
+        for i = 1, 4 do
+            if a[i].x ~= b[i].x or a[i].y ~= b[i].y then return false end
+        end
+        return a[5] == b[5]
+    end
+
+    local function same_box(a, b)
+        for i = 1, 6 do
+            if a[i] ~= b[i] then return false end
+        end
+        return true
+    end
+
+    local function foreign(player, name)
+        return player:get_attach() or (mtg and mtg.player_attached[name])
+    end
+
+    local function attach(player, ticket, g, seat, parent)
+        local name = ticket.player
+        if foreign(player, name) then return nil, "external_attachment" end
+        player:set_attach(parent, "", vector.multiply(seat.origin, 10), vector.new(0, seat.yaw, 0))
+        if player:get_attach() ~= parent then return nil, "attachment_failed" end
+        local claim = {ticket = ticket, parent = parent, group = g.id, input = {}}
+        if mtg then
+            claim.old_attached = mtg.player_attached[name]
+            mtg.player_attached[name] = true
+            local anim = mtg.get_animation(player)
+            local model = anim and mtg.registered_models[anim.model]
+            if model and model.animations.sit then
+                claim.before = player:get_properties()
+                claim.model = anim.model
+                mtg.set_animation(player, "sit")
+                claim.sitting = player:get_properties()
+                claim.animation = animation(player)
+                claim.local_animation = {player:get_local_animation()}
+            end
+        end
+        riders[name] = claim
+        return true
+    end
+
+    local function restore_player(name, claim, player, leaving)
+        if not player then return true end
+        local parent = player:get_attach()
+        if parent and parent ~= claim.parent then return false end
+        if parent then player:set_detach() end
+        if not mtg then return true end
+        if mtg.player_attached[name] == true then mtg.player_attached[name] = claim.old_attached end
+        if leaving or not claim.sitting then return true end
+        local props, anim = player:get_properties(), mtg.get_animation(player)
+        local change = {
+            collisionbox = same_box(props.collisionbox, claim.sitting.collisionbox)
+                and claim.before.collisionbox or props.collisionbox,
+            eye_height = props.eye_height == claim.sitting.eye_height and claim.before.eye_height or props.eye_height,
+        }
+        if anim and anim.model == claim.model and anim.animation == "sit"
+                and same_animation(animation(player), claim.animation) then
+            local local_animation = {player:get_local_animation()}
+            mtg.set_animation(player, "stand")
+            if not same_local_animation(local_animation, claim.local_animation) then
+                player:set_local_animation(unpack(local_animation))
+            end
+        end
+        player:set_properties(change)
+        return true
+    end
+
+    local function release_runtime(name, player, leaving)
+        local claim = riders[name]
+        riders[name] = nil
+        local ui = luantorio.locomotive
+        if ui then ui.close_passenger(name) end
+        if claim and not restore_player(name, claim, player, leaving) and not leaving then
+            -- Let a foreign attachment keep control until it detaches.
+            handoffs[name] = claim
+        end
+    end
+
+    local function finish_handoffs()
+        for name, claim in pairs(handoffs) do
+            if restore_player(name, claim, core.get_player_by_name(name)) then handoffs[name] = nil end
+        end
+    end
+
+    local function current(player, claim)
+        return player and player:get_hp() > 0 and live(claim.parent)
+            and player:get_attach() == claim.parent
+            and (visuals[claim.group] or {})[claim.ticket.vehicle] == claim.parent
+    end
+
+    local function live_seat(player, name)
+        local claim = riders[name]
+        if not claim or store.tickets[name] ~= claim.ticket or not current(player, claim) then return end
+        local v, g, def, seat = resolve(claim.ticket)
+        if seat and g.id == claim.group then return claim, v, g, def, seat end
+    end
+
+    local function connected_name(player)
+        if not core.is_player(player) then return end
+        local name = player:get_player_name()
+        if core.get_player_by_name(name) == player then return name end
+    end
+
+    function api.get_passenger_seat(player)
+        local name = connected_name(player)
+        if not name or not env.available() then return nil, "access_denied" end
+        local _, v, g = live_seat(player, name)
+        if v then return v.id, api.get_consist(g.id) end
+        return nil, "no_passenger_claim"
+    end
+
+    function api.board(player, vehicle_id, seat_id, context)
+        local name = env.actor(context)
+        if not name or context.player ~= player or player:get_hp() <= 0 then return nil, "access_denied" end
+        local v, g = env.lookup(vehicle_id)
+        if not v then return nil, "unknown_vehicle" end
+        local route, reason = env.guard(g, context, true, true)
+        if not route then return nil, reason end
+        local def = defs[v.type]
+        local seat = def.seats[seat_id]
+        if not seat then return nil, "unknown_seat" end
+        if store.tickets[name] or seats[key(v.id, seat_id)] then return nil, "seat_claimed" end
+        if foreign(player, name) then return nil, "external_attachment" end
+        if total >= 256 then return nil, "passenger_limit" end
+        local pose
+        pose, reason = pose_for(v, g, def)
+        if not pose then return nil, reason end
+        local anchor = geometry.seat_pose(pose, seat)
+        if vector.distance(player:get_pos(), anchor) > 3.2
+                or not env.authorized(vector.round(anchor), name, false) then return nil, "boarding_range" end
+        local parent = wagon(g, v, def, pose)
+        if not parent then return nil, "station_loading" end
+        local ticket = {player = name, vehicle = v.id, seat = seat_id}
+        local ok
+        ok, reason = attach(player, ticket, g, seat, parent)
+        if not ok then return nil, reason end
+        ok, reason = change_ticket(name, ticket)
+        if not ok then release_runtime(name, player); return nil, reason end
+        return true
+    end
+
+    local function authorization(name)
+        return function(pos) return loading.valid_position(pos) and not core.is_protected(pos, name) end
+    end
+
+    local frozen = {speed = 0, jump = 0, gravity = 0}
+    local function finish_restore(name, request, player, message, keep_position)
+        pending[name] = nil
+        local id = request.group.id
+        local pause = paused[id]
+        pause.count = pause.count - 1
+        if pause.count == 0 then
+            paused[id] = nil
+            env.reset_clock(request.group)
+        end
+        loading.cancel_data(request.key)
+        loading.release_all(request.key)
+        if not player then return end
+        if request.physics then
+            local current_physics = player:get_physics_override()
+            local restore = {}
+            for field in pairs(frozen) do
+                if current_physics[field] == 0 then restore[field] = request.physics[field] end
+            end
+            player:set_physics_override(restore)
+        end
+        local current_pos = request.origin and player:get_pos()
+        if current_pos and not keep_position and player:get_hp() > 0 and not player:get_attach()
+                and vector.distance(current_pos, request.staging) < 1
+                and exits.standing(request.origin, player:get_properties().collisionbox, authorization(name)) then
+            player:set_pos(request.origin)
+        end
+        if message then core.chat_send_player(name, message) end
+    end
+
+    local function start_restore(player)
+        local name = player:get_player_name()
+        local ticket = store.tickets[name]
+        if not env.available() or not ticket or ticket.local_only or pending[name] then return end
+        local v, g, def, seat = resolve(ticket)
+        if not (seat and env.restorable(g) and env.actor({player = player})) then
+            core.chat_send_player(name, S("Your railway seat is unavailable. Use /rail_exit to release it."))
+            return
+        end
+        local pose = pose_for(v, g, def)
+        if not pose then
+            core.chat_send_player(name, S("Your railway seat is unavailable. Use /rail_exit to release it."))
+            return
+        end
+        local now = core.get_us_time()
+        local pause = paused[g.id] or {count = 0, deadline = now + 8000000}
+        pause.count = pause.count + 1
+        paused[g.id] = pause
+        pending[name] = {player = player, ticket = ticket, group = g, block = vector.round(pose.position),
+            key = "railway-rider:" .. name, deadline = pause.deadline, lease_after = now + 1000000, next_poll = now}
+        g.speed = 0
+        statistics.restore_attempts = statistics.restore_attempts + 1
+    end
+
+    local function restore_step(name, request, now)
+        local player = core.get_player_by_name(name)
+        if player ~= request.player then finish_restore(name, request); return end
+        if player:get_hp() <= 0 or store.tickets[name] ~= request.ticket then
+            finish_restore(name, request, player)
+            return
+        end
+        local v, g, def, seat = resolve(request.ticket)
+        if not seat or g ~= request.group or not env.restorable(g) or foreign(player, name)
+                or not env.actor({player = player}) then
+            finish_restore(name, request, player, S("Railway seat restoration was interrupted."))
+            return
+        end
+        if now >= request.deadline then
+            finish_restore(name, request, player, S("Railway seat restoration timed out. Reconnect to retry or use /rail_exit."))
+            return
+        end
+        if now < request.next_poll then return end
+        request.next_poll = now + 100000
+        if loading.request_data(request.key, request.block) ~= "readable" then return end
+        loading.cancel_data(request.key)
+        local pose = pose_for(v, g, def)
+        if not pose or not vector.equals(vector.round(pose.position), request.block) then
+            finish_restore(name, request, player, S("Railway seat restoration was interrupted."))
+            return
+        end
+        local anchor = geometry.seat_pose(pose, seat)
+        if not env.authorized(vector.round(anchor), name, false) then
+            finish_restore(name, request, player, S("Your railway seat is unavailable. Use /rail_exit to release it."))
+            return
+        end
+        if not request.relocated then
+            request.relocated = true
+            -- Ordinary activation can begin from a nearby standing position.
+            -- If the wagon is in a tight tunnel, wait for the lease instead.
+            local box = player:get_properties().collisionbox
+            local allow = authorization(name)
+            local pos = exits.standing(pose.position, box, allow) and pose.position or exits.beside(pose, box, allow)
+            if pos then
+                request.origin, request.staging = player:get_pos(), pos
+                request.physics = player:get_physics_override()
+                player:set_physics_override(frozen)
+                player:set_pos(pos)
+                player:add_velocity(vector.multiply(player:get_velocity(), -1))
+                return
+            end
+        end
+        if not core.compare_block_status(request.block, "active") then
+            if now >= request.lease_after and not request.leased then
+                loading.request(request.key, {request.block})
+                request.leased = true
+                statistics.activation_requests = statistics.activation_requests + 1
+            end
+            return
+        end
+        local parent = wagon(g, v, def, pose)
+        if not parent then return end
+        if attach(player, request.ticket, g, seat, parent) then
+            statistics.restored = statistics.restored + 1
+            finish_restore(name, request, player, nil, true)
+        end
+    end
+
+    function api.request_exit(player, context)
+        local name = connected_name(player)
+        if not name or type(context) ~= "table" or context.player ~= player
+                or player:get_hp() <= 0 or not env.available() then
+            return nil, "access_denied"
+        end
+        local ticket = store.tickets[name]
+        if not ticket then return nil, "no_passenger_claim" end
+        local claim, v, g, def = live_seat(player, name)
+        if player:get_attach() and not claim then return nil, "external_attachment" end
+        if handoffs[name] and restore_player(name, handoffs[name], player) then handoffs[name] = nil end
+        local box = player:get_properties().collisionbox
+        if claim and claim.sitting and same_box(box, claim.sitting.collisionbox) then box = claim.before.collisionbox end
+        local allow, pos = authorization(name)
+        if claim then
+            local pose = pose_for(v, g, def)
+            pos = pose and exits.beside(pose, box, allow)
+        else
+            local here = player:get_pos()
+            v, g, def = resolve(ticket)
+            local pose = not ticket.local_only and v and env.restorable(g) and pose_for(v, g, def)
+            if pose and vector.distance(here, pose.position) <= 3.2 then
+                pos = exits.beside(pose, box, allow)
+            end
+            if not pos and ticket.fallback and vector.distance(here, ticket.fallback) <= 3.2
+                    and exits.standing(ticket.fallback, box, allow) then pos = ticket.fallback end
+            if not pos and exits.standing(here, box, allow) then pos = here end
+        end
+        if not pos then return nil, "no_safe_exit" end
+        if claim and live_seat(player, name) ~= claim then return nil, "attachment_lost" end
+        local ok, reason = change_ticket(name, nil)
+        if not ok then return nil, reason end
+        if pending[name] then
+            finish_restore(name, pending[name], player, nil, true)
+        end
+        release_runtime(name, player)
+        player:set_pos(pos)
+        return true
+    end
+
+    function api.set_rider_access(id, name, allow, context)
+        local g = store.groups[id]
+        local route, reason = env.guard(g, context, true)
+        if not route then return nil, reason end
+        if type(name) ~= "string" or #name > 32 or not name:match("^[%w_-]+$") or type(allow) ~= "boolean" then
+            return nil, "invalid_player"
+        end
+        local access = g.rider_access or {}
+        local entries = 0
+        for _ in pairs(access) do entries = entries + 1 end
+        if allow and not access[name] and entries >= 32 then return nil, "access_limit" end
+        local previous = access[name]
+        access[name], g.rider_access = allow or nil, access
+        local ok
+        ok, reason = env.commit()
+        if not ok then access[name] = previous; return nil, reason end
+        return true
+    end
+
+    function api.abandon_passenger(id, name, context)
+        local g, ticket = store.groups[id], store.tickets[name]
+        local route, reason = env.guard(g, context, true)
+        if not route then return nil, reason end
+        if not ticket or ticket.local_only or core.get_player_by_name(name) or riders[name] or pending[name] then
+            return nil, "passenger_present"
+        end
+        local v, group, def = resolve(ticket)
+        if group ~= g then return nil, "no_passenger_claim" end
+        local pose = pose_for(v, g, def)
+        return change_ticket(name, {player = name, vehicle = ticket.vehicle, seat = ticket.seat,
+            local_only = true, fallback = pose and pose.position or ticket.fallback})
+    end
+
+    local function handle_controls(player, claim, now)
+        local control, input = player:get_player_control(), claim.input
+        if control.aux1 then
+            input.aux = true
+            if control.jump then
+                input.combined = true
+                if not input.attempted then
+                    input.held = input.held or now
+                    if now - input.held >= 500000 then
+                        input.attempted = true
+                        local ok, reason = api.request_exit(player, {player = player})
+                        if not ok then
+                            core.chat_send_player(claim.ticket.player, luantorio.locomotive.reason_text(reason))
+                        end
+                    end
+                end
+            else
+                input.held = nil
+            end
+        else
+            if input.aux and not input.combined then luantorio.locomotive.open_passenger(player) end
+            input.aux, input.held, input.combined = nil, nil, nil
+            if not control.jump then input.attempted = nil end
+        end
+    end
+
+    local function update()
+        finish_handoffs()
+        local now = core.get_us_time()
+        for name, request in pairs(pending) do restore_step(name, request, now) end
+        for name, claim in pairs(riders) do
+            local player = core.get_player_by_name(name)
+            statistics.attachment_checks = statistics.attachment_checks + 1
+            local _, _, g = live_seat(player, name)
+            if g then
+                handle_controls(player, claim, now)
+            else
+                release_runtime(name, player)
+                if player and player:get_hp() > 0 then
+                    local _, group = resolve(claim.ticket)
+                    if group then env.stopped(group, "recovery", "attachment_lost"); env.commit() end
+                end
+            end
+        end
+    end
+
+    local function interrupted(player, death)
+        local name = player:get_player_name()
+        if pending[name] then finish_restore(name, pending[name], player) end
+        local claim = riders[name]
+        release_runtime(name, player, not death)
+        if not death then handoffs[name] = nil end
+        local ticket = store.tickets[name]
+        if death and ticket then
+            if claim then
+                local _, g = resolve(ticket)
+                if g then env.stopped(g, "recovery", "passenger_death") end
+            end
+            unindex(ticket)
+            store.tickets[name] = nil
+            total = total - 1
+            env.changed()
+            env.commit()
+        end
+    end
+
+    core.register_on_joinplayer(start_restore)
     core.register_on_leaveplayer(function(player) interrupted(player, false) end)
     core.register_on_dieplayer(function(player) interrupted(player, true) end)
     core.register_on_respawnplayer(function(player) interrupted(player, true) end)
 
+    local function cleanup()
+        for name, request in pairs(pending) do finish_restore(name, request, core.get_player_by_name(name)) end
+        for name in pairs(riders) do release_runtime(name, core.get_player_by_name(name)) end
+        finish_handoffs()
+    end
+    core.register_on_shutdown(cleanup)
+
+    local function command(name, param, run)
+        if param ~= "" then return false, S("This command takes no arguments.") end
+        local player = core.get_player_by_name(name)
+        if not player then return false end
+        local ok, reason = run(player)
+        return ok == true, not ok and luantorio.locomotive.reason_text(reason) or nil
+    end
+
+    if not core.registered_chatcommands.train then
+        core.register_chatcommand("train", {description = S("Open the passenger menu"), func = function(name, param)
+            return command(name, param, luantorio.locomotive.open_passenger)
+        end})
+    end
+    if not core.registered_chatcommands.rail_exit then
+        core.register_chatcommand("rail_exit", {description = S("Leave your railway seat"), func = function(name, param)
+            return command(name, param, function(player) return api.request_exit(player, {player = player}) end)
+        end})
+    end
+
     return {
-        check = check, occupants = occupants, clear_visuals = clear_visuals, step = step,
+        load = load_reservations, update = update, cleanup = cleanup, step = step, clear_visuals = clear_visuals,
+        paused = function(id) return paused[id] ~= nil end,
+        seated_in = function(player, wagon, group)
+            local _, vehicle, consist = live_seat(player, player:get_player_name())
+            return vehicle and vehicle.id == wagon and consist == group
+        end,
+        reserved = function(v)
+            for seat in pairs(defs[v.type].seats) do
+                if seats[key(v.id, seat)] then return true end
+            end
+            return false
+        end,
+        occupied = function(g)
+            if paused[g.id] then return true end
+            for _, v in ipairs(g.vehicles) do
+                for seat in pairs(defs[v.type].seats) do
+                    local ticket = seats[key(v.id, seat)]
+                    if ticket and riders[ticket.player] then return true end
+                end
+            end
+            return false
+        end,
         get_projection = function(group, id)
             local ref = (visuals[group] or {})[id]
             if live(ref) then return ref end
         end,
         is_projection = function(entity) return entity.name == body_name end,
         entity_count = function()
-            local total = 0
+            local count = 0
             for _, parts in pairs(visuals) do
-                for _, ref in pairs(parts) do if live(ref) then total = total + 1 end end
+                for _, ref in pairs(parts) do if live(ref) then count = count + 1 end end
             end
-            return total
+            return count
+        end,
+        statistics = function()
+            local copy = table.copy(statistics)
+            copy.reservations, copy.restoring = total, 0
+            for _ in pairs(pending) do copy.restoring = copy.restoring + 1 end
+            return copy
         end,
     }
 end

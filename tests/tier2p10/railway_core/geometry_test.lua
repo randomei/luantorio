@@ -2,7 +2,6 @@
 local path = core.get_modpath("luantorio")
 local geometry = dofile(path .. "/railway_geometry.lua")
 local profiles = dofile(path .. "/tests/tier2p10/railway_core/profiles.lua")
-local research = path .. "/tests/railway_research/prototype/"
 local V = vector
 
 local definitions = {}
@@ -95,21 +94,25 @@ local function test_matrix(production)
             local route, read = make_route(cardinal, scenario.sections, scenario.turn)
             for _, count in ipairs(counts) do
                 if production and count - 1 > production.max_wagons then break end
-                local cars, occupied = {}, {}
+                local cars = {}
                 for i = 1, count do
-                    local kind = i == 1 and "locomotive" or i < count - 1 and "freight" or "passenger"
+                    local kind = i == 1 and (count == 1 and "production_passenger" or "locomotive")
+                        or i < count - 1 and (production and "production_freight" or "freight")
+                        or (production and "production_passenger" or "passenger")
                     cars[i] = {id = tostring(i), type = kind, offset = (i - 1) * 1.95}
-                    if kind == "passenger" then occupied[tostring(i)] = {seat_1 = true} end
                 end
                 for sign = -1, 1, 2 do
-                    if production then cars[1].orientation = sign end
+                    if production then
+                        cars[1].orientation = sign
+                        for i = 2, count do cars[i].orientation = sign end
+                    end
                     local from, to = 0.55, route.length - 0.55 - cars[count].offset
                     if sign < 0 then from, to = to, from end
                     while math.abs(to - from) > 1e-8 do
                         local stop = from + sign * math.min(0.4, math.abs(to - from))
                         local budget = {remaining = budget_limit}
                         local start = core.get_us_time()
-                        local ok, reason = geometry.verify(route, from, stop, cars, definitions, read, occupied, budget)
+                        local ok, reason = geometry.verify(route, from, stop, cars, definitions, read, budget)
                         timing[count][#timing[count] + 1] = core.get_us_time() - start
                         assert(ok, ("%s cardinal=%d vehicles=%d direction=%d from=%.3f %s")
                             :format(scenario.name, cardinal, count, sign, from, tostring(reason)))
@@ -131,17 +134,18 @@ local function test_matrix(production)
     return complete, max_budget
 end
 
-local function test_production_asset(profile)
+local function test_production_asset(profile, expected_top)
     local g = profile.geometry
     local half = {g.body_width / 2, g.body_height / 2, g.body_length / 2}
     local boxes = {{-half[1], -half[2], -half[3], half[1], half[2], half[3]}}
+    for _, extra in ipairs(g.extra_boxes or {}) do boxes[#boxes + 1] = extra end
     for sign = -1, 1, 2 do
         local origin = {0, -g.wheel_offset_y, sign * g.axle_spacing / 2}
         local bounds = {}
         for i = 1, 6 do bounds[i] = g.wheel_box[i] + origin[(i - 1) % 3 + 1] end
         boxes[#boxes + 1] = bounds
     end
-    local vertices = 0
+    local vertices, half_width, top, tail, nose = 0, 0, -math.huge, math.huge, -math.huge
     for line in io.lines(path .. "/models/" .. profile.visuals.mesh) do
         local x, y, z = line:match("^v (%S+) (%S+) (%S+)$")
         if x then
@@ -155,11 +159,18 @@ local function test_production_asset(profile)
                 end
                 contained = contained or inside
             end
-            assert(contained, "production locomotive vertex outside registered geometry " .. line)
+            assert(contained, profile.visuals.mesh .. " vertex outside registered geometry " .. line)
+            half_width = math.max(half_width, math.abs(point[1]))
+            local height = point[2] + g.body_offset_y
+            top = math.max(top, height)
+            if height > .29 then tail, nose = math.min(tail, point[3]), math.max(nose, point[3]) end
             vertices = vertices + 1
         end
     end
     assert(vertices > 0)
+    assert(math.abs(half_width - .453) < .001 and math.abs(nose - tail - .94) < .002,
+        profile.visuals.mesh .. " has a mismatched body footprint")
+    assert(math.abs(top - expected_top) < .001, profile.visuals.mesh .. " has a mismatched rail-relative height")
     -- Check axle positions against the actual Luanti raillike quads. At the
     -- node-center sample on flat track the quad is down half a node, while
     -- on a sustained grade it climbs through the node center. Both use 1/64.
@@ -188,9 +199,9 @@ end
 local function test_clearance()
     local route, read = make_route(1, {{30, 0}})
     local car = {{id = "passenger", type = "passenger", offset = 0}}
-    local ok, reason = geometry.verify(route, 3, 3.4, car, definitions, read, true, {remaining = 1})
+    local ok, reason = geometry.verify(route, 3, 3.4, car, definitions, read, {remaining = 1})
     assert(not ok and reason == "geometry_budget")
-    assert(geometry.verify(route, 3, 4, car, definitions, read, true))
+    assert(geometry.verify(route, 3, 4, car, definitions, read))
     local function blocked(pos)
         if pos.x == 4 and pos.y == 1 and pos.z == 0 then return {name = "default:stone", param2 = 0} end
         return read(pos)
@@ -199,8 +210,8 @@ local function test_clearance()
         if pos.x == 4 and pos.y == 1 and pos.z == 0 then return nil, "map_unavailable" end
         return read(pos)
     end
-    assert(not geometry.verify(route, 3, 4, car, definitions, blocked, true))
-    assert(not geometry.verify(route, 3, 4, car, definitions, unavailable, true))
+    assert(not geometry.verify(route, 3, 4, car, definitions, blocked))
+    assert(not geometry.verify(route, 3, 4, car, definitions, unavailable))
 
     local tight = table.copy(definitions.freight)
     tight.geometry.preferred_pitch = 0.6
@@ -208,21 +219,20 @@ local function test_clearance()
     local touching = {{id = "a", type = "tight", offset = 0}, {id = "b", type = "tight", offset = 0.6}}
     assert(geometry.verify(route, 3, 3.4, touching, {tight = tight}, read))
     touching[1].type = "passenger"
-    assert(not geometry.verify(route, 3, 3.4, touching, {tight = tight, passenger = definitions.passenger}, read, true))
+    assert(geometry.verify(route, 3, 3.4, touching, {tight = tight, passenger = definitions.passenger}, read))
+    assert(geometry.verify_profile(route, 3, 3.4, touching, {tight = tight, passenger = definitions.passenger}))
 
-    local standing = {-0.3, 0, -0.3, 0.3, 1.7, 0.3}
-    local exit = V.new(4, -0.5, -1)
-    assert(geometry.verify_exit(exit, standing, route, 10, car, definitions, read))
-    assert(not geometry.verify_exit(V.new(4, -0.5, 0), standing, route, 4, car, definitions, read))
-    local function unsafe_exit(pos)
-        if pos.x == 4 and pos.y == 0 and pos.z == -1 then return {name = "default:lava_source", param2 = 0} end
+    local wagon = definitions.production_passenger
+    local low_roof = function(pos)
+        if pos.x >= 2 and pos.x <= 6 and pos.y == 1 then return {name = "default:stone", param2 = 0} end
         return read(pos)
     end
-    assert(not geometry.verify_exit(exit, standing, route, 10, car, definitions, unsafe_exit))
+    local stock = {{id = "passenger", type = "production_passenger", offset = 0}}
+    assert(geometry.verify(route, 3, 4, stock, definitions, low_roof))
+    local pose = assert(geometry.pose(route, 3.5, wagon, 1))
+    local seated = geometry.seat_pose(pose, wagon.seats.main)
+    assert(seated.y + 1.1 > .5, "the native rider head should protrude into the controlled roof")
 
-    local compact = {{id = "cab", type = "passenger", offset = 0}, {id = "car", type = "freight", offset = 1.40}}
-    local valid, failure = geometry.verify(route, 3, 3.4, compact, definitions, read, true)
-    core.log("action", ("GEOMETRY EXPERIMENT pitch=1.40 flat_window=%s"):format(valid and "clear" or failure))
 end
 
 local function test_transverse()
@@ -240,7 +250,7 @@ local function test_transverse()
                 local from = 0.55
                 while from < finish do
                     local to = math.min(from + 0.4, finish)
-                    assert(geometry.verify(route, from, to, cars, types, read, true))
+                    assert(geometry.verify(route, from, to, cars, types, read))
                     from = to
                 end
                 complete = complete + 1
@@ -250,70 +260,44 @@ local function test_transverse()
     core.log("action", ("GEOMETRY TRANSVERSE yaw=90 full_sweeps=%d"):format(complete))
 end
 
-local function benchmark_profiles()
-    local envelope_available, research_envelope = pcall(dofile, research .. "envelope.lua")
-    local couplers_available, research_couplers = pcall(dofile, research .. "couplers.lua")
-    local seat_available, research_seat = pcall(dofile, research .. "seat_geometry.lua")
-    if not envelope_available or not couplers_available or not seat_available then
-        core.log("warning", "GEOMETRY strict comparison skipped because railway research sources are unavailable")
-        return
-    end
-    local route = make_route(1, {{30, 0}})
-    local stock, strict_times, relaxed_times = {}, {}, {}
-    local research_track = {
-        sample = function(_, distance) return V.new(distance, 0, 0) end,
-        segment = function(r, distance)
-            return math.max(1, math.min(#r.positions - 1, math.floor(distance) + 1))
-        end,
-    }
-    local old_envelope = research_envelope(research_track)
-    local old_solver = research_couplers(research_track, old_envelope)
-    local old_seat = research_seat(old_envelope)
-    route.stations = route.distances
-    local profile = old_seat.optimized
-    for i = 1, 9 do
-        stock[i] = {id = tostring(i), type = i >= 8 and "passenger" or "freight", offset = (i - 1) * 1.95}
-    end
-    local occupied = {["8"] = {seat_1 = true}, ["9"] = {seat_1 = true}}
-    local strict = old_solver.context(profile, {max_interval = 0.25, passengers = {
-        old_seat.compact_spec(profile, true), old_seat.compact_spec(profile, true),
-    }})
-    local anchor = 8 * 1.95
-    for i = 1, 50 do
-        local distance = 0.6 + i * 0.2
-        local start = core.get_us_time()
-        assert(strict(route, 9, distance + anchor, distance + anchor + 0.4))
-        strict_times[i] = core.get_us_time() - start
-        start = core.get_us_time()
-        assert(geometry.verify_profile(route, distance, distance + 0.4, stock, definitions, occupied))
-        relaxed_times[i] = core.get_us_time() - start
-    end
-    local function report(name, timings)
-        table.sort(timings)
-        core.log("action", ("GEOMETRY %s n=9 samples=%d median_us=%d p95_us=%d")
-            :format(name, #timings, timings[25], timings[48]))
-    end
-    report("STRICT_PROFILE", strict_times)
-    report("RELAXED_PROFILE", relaxed_times)
-    local hits = geometry.get_statistics().profile_cache_hits
-    local last = 0.6 + 50 * 0.2
-    assert(geometry.verify_profile(route, last, last + 0.4, stock, definitions, occupied))
-    assert(geometry.get_statistics().profile_cache_hits > hits)
-end
+-- Snapshot of the passenger wagon registration. Native motion fixtures also
+-- exercise its live registration, including the same grade and bend transitions.
+local passenger = {
+    geometry = {
+        body_length = .90, body_width = .72, body_height = .44,
+        axle_spacing = .80, body_offset_y = .38, preferred_pitch = 1.95, endpoint_reserve = .55,
+        front_coupler = {x = 0, y = -.127, z = .445}, rear_coupler = {x = 0, y = -.127, z = -.445},
+        rail_surface = true, wheel_offset_y = .245, wheel_box = {-.36, -.10, -.10, .36, .10, .10},
+        extra_boxes = {{-.453, -.105, -.442, .453, .325, .499}, {-.265, .325, -.37, .265, .385, -.318}},
+    },
+    seats = {main = {origin = {x = 0, y = -.095, z = -.20}, yaw = 0, profile = "mtg_sit_v1"}},
+    visuals = {mesh = "luantorio_passenger_minecart.obj", integrated_wheels = true},
+}
+definitions.production_passenger = assert(geometry.register(passenger))
+
+local freight = table.copy(passenger)
+freight.seats = nil
+freight.geometry.body_height = .50
+freight.geometry.extra_boxes = {{-.453, .02, -.47, .453, .325, .47}}
+definitions.production_freight = assert(geometry.register(freight))
 
 return function(production)
+    test_production_asset(passenger, .765)
+    for tier = 1, 2 do
+        freight.visuals.mesh = "luantorio_minecart_t" .. tier .. ".obj"
+        test_production_asset(freight, .705)
+    end
+    test_clearance()
     if production then
         local profile = assert(geometry.register(production))
         profile.visuals = production.visuals
         definitions.locomotive = profile
-        test_production_asset(profile)
+        test_production_asset(profile, .765)
         local complete, budget = test_matrix(production)
         core.log("action", ("GEOMETRY PASS production=true full_sweeps=%d peak_budget=%d"):format(complete, budget))
         return
     end
-    test_clearance()
     local complete, budget = test_matrix()
     test_transverse()
-    benchmark_profiles()
     core.log("action", ("GEOMETRY PASS full_sweeps=%d peak_budget=%d"):format(complete, budget))
 end

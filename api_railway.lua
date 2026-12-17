@@ -47,6 +47,7 @@ local dirty = false
 local statistics = {steps = 0, substeps = 0, checkpoints = 0, checkpoint_bytes = 0,
     callback_us = 0, worst_callback_us = 0, validation = 0, samples_us = {}}
 local frozen = false
+local passengers, minecart_projection, cargo_ui
 local boot_nonce = core.sha1(SecureRandom():next_bytes(32)):sub(1, 32)
 
 local function commit()
@@ -214,7 +215,7 @@ local function group_path(g)
 end
 
 local function stationary(g)
-    return not active[g.id] and g.speed == 0
+    return not active[g.id] and g.speed == 0 and not passengers.paused(g.id)
 end
 
 local function extent(g)
@@ -280,13 +281,6 @@ local function group_guard(g, context, require_stationary, allow_rider)
     return route
 end
 
-local function ticket_for_group(g)
-    for _, ticket in pairs(store.tickets) do
-        if ticket.consist == g.id and not ticket.local_only then return true end
-    end
-    return false
-end
-
 local function reader_for(g, resident)
     local cache = {}
     local load_key = not resident and "railway:" .. g.id or nil
@@ -302,46 +296,36 @@ local function reader_for(g, resident)
     end
 end
 
-local passengers, minecart_projection, cargo_ui
-
-local function verify(g, route, from, to, occupied, read, checked, budget, offline)
+local function verify(g, route, from, to, read, checked, budget, offline, active_only)
     local front, back = extent(g)
     local ok, reason = routes.verify(route, math.max(0, math.min(from, to) - front),
         math.min(route.length, math.max(from, to) + back),
-        read, g.owner, checked, offline)
+        read, g.owner, checked, offline, active_only)
     if not ok then return nil, reason end
-    return geometry.verify(route, from, to, g.vehicles, definitions, read, occupied, budget)
+    return geometry.verify(route, from, to, g.vehicles, definitions, read, budget)
 end
 
-local function live_guard(g, route, occupied)
-    local ok, reason = verify(g, route, g.distance, g.distance, occupied, reader_for(g, true), {},
+local function live_guard(g, route)
+    local ok, reason = verify(g, route, g.distance, g.distance, reader_for(g, true), {},
         {remaining = 40000}, false)
     return ok, reason
-end
-
-local function other_exit_clear(g, pos, box, budget)
-    for id, other in pairs(store.groups) do
-        if id ~= g.id then
-            local route = group_path(other)
-            local rail = type(route) == "table" and route.positions and route.distances and
-                route.positions[coordinate_index(route, other.distance)]
-            if rail and vector.distance(pos, rail) <= 42 then
-                if quarantine[id] then return false end
-                local ok = geometry.verify_exit(pos, box, route, other.distance, other.vehicles, definitions,
-                    reader_for(g, true), passengers.occupants(other), budget)
-                if not ok then return false end
-            end
-        end
-    end
-    return true
 end
 
 -- Separate presentation and native attachment from logical movement.
 passengers = dofile(modpath .. "/railway_passengers.lua")(api, {
     store = store, definitions = definitions, geometry = geometry, lookup = lookup, actor = actor,
     path = group_path,
-    authorized = authorized, stationary = stationary, guard = group_guard, stopped = stopped,
-    commit = commit, reader = reader_for, verify_placement = live_guard, other_exit_clear = other_exit_clear,
+    authorized = authorized, guard = group_guard, stopped = stopped,
+    commit = commit, changed = function() dirty = true end,
+    available = function() return frozen and not failure end,
+    restorable = function(g)
+        local route = group_path(g)
+        return not failure and not quarantine[g.id] and not g.intent and route and g.revision == route.revision
+    end,
+    reset_clock = function(g)
+        local run = active[g.id]
+        if run then run.last = nil end
+    end,
     show_cargo = function(v, ref) minecart_projection.show(v, ref) end,
     hide_cargo = function(id, ref) minecart_projection.hide(id, ref) end,
 })
@@ -399,6 +383,26 @@ local function validate_group(g, route)
     return true
 end
 
+local function placement_clear(result, route, vehicle, player)
+    local center, overlaps = geometry.static_overlap_probe(route, result.distance, vehicle, definitions[vehicle.type])
+    if not center then return nil, "route_occupied" end
+    for id, saved in pairs(store.groups) do
+        local group = id == result.id and result or saved
+        local path = group_path(group)
+        if path and not quarantine[id] and (not path.id or not routes.is_held(path.id)) then
+            for _, member in ipairs(group.vehicles) do
+                local rail = path.positions[coordinate_index(path, group.distance + member.offset)]
+                -- Rail frames and their clearance shapes stay within the reserved rail corridor.
+                if member ~= vehicle and vector.distance(center, rail) <= 2 * geometry.corridor_radius
+                        and overlaps(path, group.distance, member, definitions[member.type]) then
+                    return nil, "route_occupied"
+                end
+            end
+        end
+    end
+    return contact.placement_clear(route, result, vehicle, player)
+end
+
 function api.create_vehicle(type_id, placement, context)
     local name = actor(context)
     if failure then return nil, failure end
@@ -421,7 +425,8 @@ function api.create_vehicle(type_id, placement, context)
         if reserve < shape.axle_spacing / 2 then return nil, "route_extent" end
         distance = math.max(reserve, math.min(route.length - reserve, route.distances[index]))
         direction = index == #route.positions and -1 or 1
-        orientation = direction * (placement.reverse and -1 or 1)
+        if placement.reverse then direction = -direction end
+        orientation = direction
     end
     local v = new_vehicle(type_id, orientation or 1)
     local g = {id = allocate("train"), generation = 1, owner = name, route = route.id,
@@ -432,7 +437,8 @@ function api.create_vehicle(type_id, placement, context)
     if not ok then return nil, reason end
     ok, reason = live_guard(g, route)
     if not ok then return nil, reason end
-    if not contact.placement_clear(route, g, v) then return nil, "external_object" end
+    ok, reason = placement_clear(g, route, v, context.player)
+    if not ok then return nil, reason end
     add_group(g)
     ok, reason = commit()
     if not ok then remove_group(g); return nil, reason end
@@ -489,16 +495,54 @@ local function rebase(g, source, target, align_endpoint)
     return result, nil, shift
 end
 
-local function verify_alignment(g, path, shift)
+-- An isolated rail has no real axis until it is connected.
+local function rebase_for_travel(g, source, target, align_endpoint)
+    if not source.parking_only then return rebase(g, source, target, align_endpoint) end
+    local index = not target.parking_only and routes.index(target, source.positions[2])
+    if not index then return nil, "route_alignment" end
+
+    local result = table.copy(g)
+    result.route, result.path, result.revision = target.id, not target.id and target or nil, target.revision
+    local distance = target.distances[index]
+    local left, right = extent(result)
+    result.distance = math.max(left, math.min(target.length - right, distance))
+    local before = target.positions[index - 1] or target.positions[index]
+    local after = target.positions[index + 1] or target.positions[index]
+    local old_axis = vector.subtract(source.positions[3], source.positions[2])
+    local alignment = vector.dot(old_axis, vector.subtract(after, before))
+    local sign = 1
+    if alignment < 0 then
+        sign = -1
+    elseif alignment == 0 and (index == 1 or index == #target.positions) then
+        sign = g.direction * (index == 1 and 1 or -1)
+    end
+    result.direction = g.direction * sign
+    result.vehicles[1].orientation = g.vehicles[1].orientation * sign
+    local ok, reason = validate_group(result, target)
+    if not ok then return nil, reason end
+    return result, nil, result.distance - distance
+end
+
+local function verify_alignment(g, path, shift, result)
+    if path.parking_only then
+        local ok, reason = live_guard(g, path)
+        if not ok then return nil, reason end
+        local target = group_path(result)
+        local half_axle = definitions[result.vehicles[1].type].geometry.axle_spacing * .5
+        local entry = math.max(half_axle, math.min(target.length - half_axle, result.distance - shift))
+        return verify(result, target, entry, result.distance, reader_for(result, true), {},
+            {remaining = 40000}, false)
+    end
     if shift == 0 then return true end
-    return verify(g, path, g.distance, g.distance + shift, nil, reader_for(g, true), {},
+    return verify(g, path, g.distance, g.distance + shift, reader_for(g, true), {},
         {remaining = 40000}, false)
 end
 
-local function local_window(g, path)
-    local index = math.min(#path.positions - 1, coordinate_index(path, g.distance))
+local function local_window(g, path, active_only, extension)
+    local midpoint = g.distance + (g.vehicles[#g.vehicles].offset + (extension or 0)) * .5
+    local index = math.min(#path.positions - 1, coordinate_index(path, midpoint))
     if path.parking_only then index = 2 end
-    return routes.local_path(path.positions[index], g.owner, path.positions[index + 1])
+    return routes.local_path(path.positions[index], g.owner, path.positions[index + 1], active_only)
 end
 
 local function change_group(g, replacement)
@@ -509,6 +553,13 @@ local function change_group(g, replacement)
     return true
 end
 
+local function tail_is_high(g)
+    for _, member in ipairs(g.vehicles) do
+        if definitions[member.type].role == "locomotive" then return member.orientation == -1 end
+    end
+    return g.direction == -1
+end
+
 -- Attach at an exact terminal pitch while preserving every existing center.
 function api.create_coupled_vehicle(type_id, anchor_id, anchor_end, context)
     local anchor, g, index = lookup(anchor_id)
@@ -517,19 +568,40 @@ function api.create_coupled_vehicle(type_id, anchor_id, anchor_end, context)
     if context.generation ~= g.generation then return nil, "stale_generation" end
     if #g.vehicles >= max_vehicles then return nil, "consist_limit" end
     local def = definitions[type_id]
-    if not def or def.role ~= "wagon" or ticket_for_group(g) then return nil, "coupling_denied" end
-    if anchor_end ~= "front" and anchor_end ~= "rear" then return nil, "incompatible_ends" end
-    local high = (anchor_end == "front") == (anchor.orientation == 1)
-    if index ~= (high and #g.vehicles or 1) then return nil, "incompatible_ends" end
+    if not def or def.role ~= "wagon" or passengers.occupied(g) then return nil, "coupling_denied" end
+    local tail = anchor_end == "tail"
+    local result, high
+    if tail then
+        if g.path then
+            local rear_high = tail_is_high(g)
+            local rear = g.vehicles[rear_high and #g.vehicles or 1]
+            local pitch = math.max(def.geometry.preferred_pitch, definitions[rear.type].geometry.preferred_pitch)
+            local fresh = local_window(g, route, false, rear_high and pitch or -pitch)
+            result = fresh and rebase(g, route, fresh)
+            if result then route = fresh end
+        end
+        result = result or table.copy(g)
+        high = tail_is_high(result)
+        anchor = result.vehicles[high and #result.vehicles or 1]
+    else
+        if anchor_end ~= "front" and anchor_end ~= "rear" then return nil, "incompatible_ends" end
+        high = (anchor_end == "front") == (anchor.orientation == 1)
+        if index ~= (high and #g.vehicles or 1) then return nil, "incompatible_ends" end
+        result = table.copy(g)
+    end
     local pitch = math.max(def.geometry.preferred_pitch, definitions[anchor.type].geometry.preferred_pitch)
+    local center = result.distance + anchor.offset + (high and pitch or -pitch)
+    local reserve = math.max(def.geometry.endpoint_reserve, def.geometry.axle_spacing / 2)
+    if center < reserve - 1e-8 or center + reserve > route.length + 1e-8 then
+        return nil, tail and "tail_track_short" or "route_extent"
+    end
     local v = new_vehicle(type_id, anchor.orientation)
     if not v.id then return nil, "identity_limit" end
-    local result = table.copy(g)
     if high then
         v.offset = anchor.offset + pitch
         result.vehicles[#result.vehicles + 1] = v
     else
-        result.distance = g.distance - pitch
+        result.distance = result.distance - pitch
         for _, member in ipairs(result.vehicles) do member.offset = member.offset + pitch end
         table.insert(result.vehicles, 1, v)
     end
@@ -540,7 +612,8 @@ function api.create_coupled_vehicle(type_id, anchor_id, anchor_end, context)
     if not ok then return nil, reason end
     ok, reason = live_guard(result, route)
     if not ok then return nil, reason end
-    if not contact.placement_clear(route, result, v) then return nil, "external_object" end
+    ok, reason = placement_clear(result, route, v, context.player)
+    if not ok then return nil, reason end
     ok, reason = change_group(g, result)
     if not ok then return nil, reason end
     return v.id, result.id
@@ -563,7 +636,7 @@ function api.remove_vehicle(id, context)
     local v, g = lookup(id)
     local route, reason = group_guard(g, context, true)
     if not route then return nil, reason end
-    if #g.vehicles ~= 1 or ticket_for_group(g) or has_cargo(v) or v.fuel > 0 or v.fuel_credit > 0 then
+    if #g.vehicles ~= 1 or passengers.reserved(v) or has_cargo(v) or v.fuel > 0 or v.fuel_credit > 0 then
         return nil, "vehicle_in_use"
     end
     local ok
@@ -583,7 +656,7 @@ function api.couple(first_id, first_end, second_id, second_end, context)
     local other
     other, reason = group_guard(b, {player = context.player, generation = context.other_generation}, true)
     if not other then return nil, reason end
-    if a == b or ticket_for_group(a) or ticket_for_group(b) then return nil, "coupling_denied" end
+    if a == b or passengers.occupied(a) or passengers.occupied(b) then return nil, "coupling_denied" end
     local originals = {a, b}
     if route ~= other then
         local mapped
@@ -635,7 +708,7 @@ function api.uncouple(id, boundary, context)
     local g = store.groups[id]
     local route, reason = group_guard(g, context, true)
     if not route then return nil, reason end
-    if ticket_for_group(g) or not integer(boundary, 1, #g.vehicles - 1) then return nil, "uncoupling_denied" end
+    if passengers.occupied(g) or not integer(boundary, 1, #g.vehicles - 1) then return nil, "uncoupling_denied" end
     if count(store.groups) >= 256 then return nil, "group_limit" end
     local a, b = table.copy(g), table.copy(g)
     b.id = allocate("train")
@@ -676,7 +749,7 @@ function api.get_compatible_routes(id, context)
     local result = {}
     for _, candidate in ipairs(candidates) do
         local route = store.routes[candidate.id]
-        local mapped = path == route or rebase(g, path, route, true)
+        local mapped = path == route or rebase_for_travel(g, path, route, true)
         if mapped then result[#result + 1] = routes.get_route(candidate.id, true) end
     end
     return result
@@ -690,13 +763,13 @@ function api.assign_route(id, route_id, context)
     if not route or route.owner ~= g.owner then return nil, "unknown_route" end
     local held = routes.is_held(route_id)
     if held then return nil, held end
-    if path == route then return live_guard(g, path, passengers.occupants(g)) end
-    if ticket_for_group(g) then return nil, "passenger_recovery" end
+    if path == route then return live_guard(g, path) end
+    if passengers.occupied(g) then return nil, "passenger_recovery" end
     local result, shift
-    result, reason, shift = rebase(g, path, route, true)
+    result, reason, shift = rebase_for_travel(g, path, route, true)
     if not result then return nil, reason end
     local ok
-    ok, reason = verify_alignment(g, path, shift)
+    ok, reason = verify_alignment(g, path, shift, result)
     if not ok then return nil, reason end
     ok, reason = live_guard(result, route)
     if not ok then return nil, reason end
@@ -731,7 +804,7 @@ function api.release_route(id, context)
     local changes = {}
     for group_id in pairs(route_groups[id] or {}) do
         local g = store.groups[group_id]
-        if not stationary(g) or quarantine[group_id] or g.intent or ticket_for_group(g) then return nil, "route_in_use" end
+        if not stationary(g) or quarantine[group_id] or g.intent or passengers.occupied(g) then return nil, "route_in_use" end
         local result = local_copy(g, path)
         local ok, reason = validate_group(result, result.path)
         if not ok then return nil, reason end
@@ -760,8 +833,24 @@ end
 function api.get_status(id)
     local g = store.groups[id]
     if not g then return nil, "unknown_consist" end
-    return {state = g.state, reason = quarantine[id] or g.reason, direction = g.direction,
-        speed = g.speed, distance = g.distance, generation = g.generation}
+    local target
+    local route = g.route and group_path(g)
+    if route and not quarantine[id] then
+        local front, back = extent(g)
+        local goal = (active[id] or g.state == "at_station") and g.goal
+        if not goal then
+            target = g.direction == 1 and "end" or "start"
+        elseif goal == front then
+            target = "start"
+        elseif goal == route.length - back then
+            target = "end"
+        else
+            target = goal
+        end
+    end
+    return {state = passengers.paused(id) and "restoring_passenger" or g.state,
+        reason = quarantine[id] or g.reason, direction = g.direction,
+        speed = g.speed, distance = g.distance, generation = g.generation, destination = target}
 end
 
 local function resource_guard(id, context)
@@ -770,7 +859,7 @@ local function resource_guard(id, context)
     if not route then return nil, reason end
     if context.generation ~= g.generation then return nil, "stale_generation" end
     local ok
-    ok, reason = live_guard(g, route, passengers.occupants(g))
+    ok, reason = live_guard(g, route)
     if not ok then return nil, reason end
     return v, g
 end
@@ -781,11 +870,17 @@ function api.check_vehicle_access(id, context, max_distance, require_stationary)
     if not route then return nil, reason end
     if context.generation ~= g.generation then return nil, "stale_generation" end
     if not finite(max_distance, .1, 8) or context.player:get_hp() <= 0 then return nil, "access_denied" end
-    local pos = context.player:get_pos()
     local distance = g.distance + v.offset
     local pose = geometry.pose(route, distance, definitions[v.type], v.orientation)
-    if not pos or not pose or vector.distance(pos, pose.position) > max_distance then
-        return nil, "too_far"
+    if not pose then return nil, "too_far" end
+    if context.passenger_vehicle then
+        if definitions[v.type].role ~= "locomotive"
+                or not passengers.seated_in(context.player, context.passenger_vehicle, g) then
+            return nil, "no_passenger_claim"
+        end
+    else
+        local pos = context.player:get_pos()
+        if not pos or vector.distance(pos, pose.position) > max_distance then return nil, "too_far" end
     end
     local allowed, denied = authorized(route.positions[coordinate_index(route, distance)], g.owner, false)
     if not allowed then return nil, denied end
@@ -794,11 +889,8 @@ function api.check_vehicle_access(id, context, max_distance, require_stationary)
         if not allowed then return nil, denied end
     end
     if require_stationary then
-        local occupied
-        occupied, reason = passengers.check(g)
-        if not occupied then return nil, reason end
         local ok
-        ok, reason = live_guard(g, route, occupied)
+        ok, reason = live_guard(g, route)
         if not ok then return nil, reason end
     end
     return api.get_vehicle(id), table.copy(g)
@@ -902,7 +994,7 @@ local function collection_authorized(v, g, pos)
     if not authorized(vector.round(pos), g.owner, offline) then return false end
     local pose = projected_pose(v, g)
     if not pose or not authorized(vector.round(pose.position), g.owner, offline) then return false end
-    return verify(g, route, g.distance, g.distance, passengers.occupants(g), reader_for(g, true), {},
+    return verify(g, route, g.distance, g.distance, reader_for(g, true), {},
         {remaining = 40000}, offline)
 end
 
@@ -1045,6 +1137,10 @@ local function destination(g, route, target)
     return target
 end
 
+local function forward_limit(g, path)
+    return destination(g, path, g.direction == 1 and "end" or "start")
+end
+
 function api.request_departure(id, target, context)
     local g = store.groups[id]
     local route, reason = group_guard(g, context, true)
@@ -1052,24 +1148,34 @@ function api.request_departure(id, target, context)
     local ok
     ok, reason = validate_group(g, route)
     if not ok then return nil, reason end
-    if not route.id then return nil, "route_required" end
+    local local_run = not route.id
+    if local_run and target ~= nil then return nil, "route_required" end
     local v = propulsion(g)
     if not v then return nil, "no_propulsion" end
     if v.fuel == 0 and v.fuel_credit < 1e-10 then return nil, "out_of_fuel" end
-    local goal = destination(g, route, target)
-    if not goal or (goal - g.distance) * g.direction <= 1e-8 then return nil, "invalid_destination" end
-    local occupants
-    occupants, reason = passengers.check(g)
-    if not occupants then return nil, reason end
-    ok, reason = live_guard(g, route, occupants)
-    if not ok and reason ~= "unavailable_map" and reason ~= "map_unavailable" and
-            reason ~= "waiting_for_map" then return nil, reason end
-    local old = table.copy(g)
-    g.goal, g.state, g.reason = goal, "preparing", nil
-    g.service_stop = nil
+    local result
+    if local_run then
+        route, reason = local_window(g, route, true)
+        if not route then return nil, reason end
+        if route.parking_only then return nil, "missing_connected_rail" end
+        local shift
+        result, reason, shift = rebase_for_travel(g, g.path, route, false)
+        if not result then return nil, reason end
+        ok, reason = verify_alignment(g, g.path, shift, result)
+        if not ok then return nil, reason end
+    else
+        result = table.copy(g)
+    end
+    local goal = local_run and forward_limit(result, route) or destination(result, route, target)
+    if not goal or (goal - result.distance) * result.direction <= 1e-8 then return nil, "invalid_destination" end
+    ok, reason = live_guard(result, route)
+    if not ok and (local_run or (reason ~= "unavailable_map" and reason ~= "map_unavailable"
+            and reason ~= "waiting_for_map")) then return nil, reason end
+    result.goal, result.state, result.reason, result.service_stop = goal, "preparing", nil, nil
+    store.groups[id] = result
     ok, reason = commit()
-    if not ok then store.groups[id] = old; return nil, reason end
-    active[id] = {}
+    if not ok then store.groups[id] = g; return nil, reason end
+    active[id] = local_run and {refresh_at = result.distance + result.direction * 2} or {}
     cargo_ui.invalidate(id)
     return true
 end
@@ -1080,17 +1186,19 @@ function api.push_vehicle(id, context)
     local player = context.player
     if not player:get_wielded_item():is_empty() then return nil, "empty_hand_required" end
     local member, g = lookup(id)
-    if ticket_for_group(g) then return nil, "passenger_recovery" end
+    for _, vehicle in ipairs(g.vehicles) do
+        if passengers.reserved(vehicle) then return nil, "seat_claimed" end
+    end
     local path = group_path(g)
     local result, shift = nil, 0
     if g.path then
         local fresh, reason = local_window(g, path)
         if not fresh then return nil, reason end
         if fresh.parking_only then return nil, "missing_connected_rail" end
-        result, reason, shift = rebase(g, path, fresh, path.parking_only)
+        result, reason, shift = rebase_for_travel(g, path, fresh, false)
         if not result then return nil, reason end
         local ok
-        ok, reason = verify_alignment(g, path, shift)
+        ok, reason = verify_alignment(g, path, shift, result)
         if not ok then return nil, reason end
         path = fresh
     else
@@ -1102,9 +1210,8 @@ function api.push_vehicle(id, context)
     end
     local pose = geometry.pose(path, result.distance + pushed.offset, definitions[pushed.type], pushed.orientation)
     local along = vector.dot(player:get_look_dir(), pose.axes[3]) * pushed.orientation
-    local axis_sign = result.direction * g.direction
     result.direction = math.abs(along) < .1 and result.direction or (along < 0 and -1 or 1)
-    if shift * axis_sign * result.direction < 0 then return nil, "invalid_destination" end
+    if shift * result.direction < 0 then return nil, "invalid_destination" end
     local endpoint = destination(result, path, result.direction == 1 and "end" or "start")
     local room = (endpoint - result.distance) * result.direction
     if room < 1e-6 and shift == 0 then return nil, "invalid_destination" end
@@ -1129,7 +1236,7 @@ function api.request_reverse(id, context)
     local route, reason = group_guard(g, context, true)
     if not route then return nil, reason end
     local ok
-    ok, reason = live_guard(g, route, passengers.occupants(g))
+    ok, reason = live_guard(g, route)
     if not ok then return nil, reason end
     g.direction = -g.direction
     ok, reason = commit()
@@ -1186,29 +1293,48 @@ local function speed_limit(route, g, p, left, right, dt)
 end
 
 local shove = {level = 2.25, uphill = 1.65, downhill = 2.25, curve = 1.65, acceleration = 4, braking = 3}
+
+local function extend_local_run(g, run)
+    local remaining = (g.goal - g.distance) * g.direction
+    if remaining > 10 or (g.distance - run.refresh_at) * g.direction < 0 then return end
+    run.refresh_at = g.distance + g.direction * 2
+    local path = local_window(g, g.path, true)
+    local result = path and rebase(g, g.path, path, false)
+    if not result then return end
+    local goal = forward_limit(result, path)
+    if (goal - result.distance) * result.direction <= remaining + 1e-8 or not live_guard(result, path) then return end
+    g.path, g.distance, g.direction, g.vehicles, g.goal = path, result.distance, result.direction, result.vehicles, goal
+    run.refresh_at = g.distance + g.direction * 2
+    dirty = true
+end
+
 local function advance(id, dt)
     if failure then return end
     local g, run = store.groups[id], active[id]
+    if passengers.paused(id) then return end
     local route = group_path(g)
     local held = route and route.id and routes.is_held(route.id)
     if held == "reservation_rebuilding" then return end
     if quarantine[id] or not route or g.revision ~= route.revision or not core.check_player_privs(g.owner, "interact")
-            or held or g.intent or (not run.push and not route.id) then
+            or held or g.intent then
         stopped(g, "recovery", held or "route_unavailable")
         return
     end
-    if run.push and not core.get_player_by_name(g.owner) then stopped(g, "stopped"); return end
-    local occupied, reason = passengers.check(g)
-    if not occupied then stopped(g, "recovery", reason); return end
+    local local_run = not run.push and not route.id
+    local resident = run.push or local_run
+    if resident and not core.get_player_by_name(g.owner) then stopped(g, "stopped"); return end
+    if local_run and not g.service_stop then
+        extend_local_run(g, run)
+        route = g.path
+    end
     local v, p = propulsion(g)
     if run.push then p = shove end
     local goal = destination(g, route, g.goal)
     if not p or not goal then stopped(g, "recovery", "invalid_dispatch"); return end
-    local read, checked, budget = reader_for(g, run.push), {}, {remaining = 40000}
+    local read, checked, budget = reader_for(g, resident), {}, {remaining = 40000}
     local contacts = {remaining = 128}
     local left, right = extent(g)
-    local ok
-    ok, reason = verify(g, route, g.distance, g.distance, occupied, read, checked, budget, not run.push)
+    local ok, reason = verify(g, route, g.distance, g.distance, read, checked, budget, not resident, local_run)
     if not ok then
         if reason == "waiting_for_map" or reason == "pending" then
             g.speed, g.state, g.reason = 0, "preparing", "waiting_for_map"
@@ -1220,7 +1346,7 @@ local function advance(id, dt)
     for _ = 1, 48 do
         if dt <= 1e-6 then return end
         local remaining = (goal - g.distance) * g.direction
-        if remaining <= 1e-8 then stopped(g, run.push and "stopped" or "at_station"); return end
+        if remaining <= 1e-8 then stopped(g, resident and "stopped" or "at_station"); return end
         local slice = math.min(dt, .05, .24 / (g.speed + p.acceleration * .05))
         dt = dt - slice
         local limit = speed_limit(route, g, p, left, right, slice)
@@ -1235,7 +1361,7 @@ local function advance(id, dt)
             target, cost, exhausted = fuel.affordable(route, g.vehicles, v, p, g.distance, target)
             if target == g.distance then stopped(g, "blocked", "out_of_fuel"); return end
         end
-        ok, reason = verify(g, route, g.distance, target, occupied, read, checked, budget, not run.push)
+        ok, reason = verify(g, route, g.distance, target, read, checked, budget, not resident, local_run)
         if not ok then
             if reason == "waiting_for_map" or reason == "pending" then
                 g.speed, g.state, g.reason = 0, "preparing", "waiting_for_map"
@@ -1257,7 +1383,7 @@ local function advance(id, dt)
             contacts.remaining = 0
         end
         if active[id] ~= run or store.groups[id] ~= g then return end
-        if target == goal then stopped(g, run.push and "stopped" or "at_station"); return end
+        if target == goal then stopped(g, resident and "stopped" or "at_station"); return end
         if exhausted then stopped(g, "blocked", "out_of_fuel"); return end
         if g.service_stop and new_speed <= 1e-8 then stopped(g, "stopped"); return end
     end
@@ -1472,24 +1598,13 @@ local function restore()
             end
         end
     end
-    for name, ticket in pairs(store.tickets) do
-        if type(ticket) ~= "table" or ticket.player ~= name or type(ticket.consist) ~= "string"
-                or type(ticket.anchor) ~= "table" or not finite(ticket.distance, 0, 24000)
-                or type(ticket.route) ~= "string" or type(ticket.vehicle) ~= "string" or type(ticket.seat) ~= "string"
-                or not integer(ticket.generation, 1, 2^52) or not integer(ticket.revision, 1, 2^52) then
-            failure = "invalid_store"
-            return
-        end
-        for _, axis in ipairs({"x", "y", "z"}) do
-            if not finite(ticket.anchor[axis], -30915, 30915) then failure = "invalid_store"; return end
-        end
-        if ticket.standing_box then
-            if type(ticket.standing_box) ~= "table" then failure = "invalid_store"; return end
-            for i = 1, 6 do
-                if not finite(ticket.standing_box[i], -2, 2) then failure = "invalid_store"; return end
-            end
-        end
+    local ok, migrated = passengers.load()
+    if not ok then
+        failure = migrated
+        core.log("error", "[Luantorio] Railway passenger reservations held: " .. failure)
+        return
     end
+    if migrated then dirty = true end
     for id, intent in pairs(store.intents) do
         if type(intent) ~= "table" or intent.id ~= id or not store.groups[intent.consist]
                 or store.groups[intent.consist].intent ~= id or not loading.valid_position(intent.position)
@@ -1504,23 +1619,32 @@ local function restore()
     for id, g in pairs(store.groups) do
         local was_running = not g.service_stop and not g.hand_push and (g.state == "moving" or g.state == "preparing" or g.state == "braking")
         g.speed = 0
-        if quarantine[id] or g.intent or ticket_for_group(g) then
-            stopped(g, "recovery", quarantine[id] or (g.intent and "ambiguous_transaction") or "passenger_recovery")
-        elseif was_running then
+        if quarantine[id] or g.intent then
+            stopped(g, "recovery", quarantine[id] or "ambiguous_transaction")
+        elseif was_running and g.route then
             g.state = "preparing"
             active[id] = {}
-        elseif g.service_stop or g.hand_push then
+        elseif was_running or g.service_stop or g.hand_push then
             g.state, g.service_stop, g.hand_push = "stopped", nil, nil
+            dirty = true
         end
     end
 end
 core.register_on_mods_loaded(restore)
 
+core.register_on_leaveplayer(function(player)
+    local name = player:get_player_name()
+    for id in pairs(active) do
+        local g = store.groups[id]
+        if g.path and g.owner == name then stopped(g, "stopped") end
+    end
+end)
+
 local elapsed, checkpoint_time, sim_time, last = 0, 0, 0, ""
 local visible_time = 0
 core.register_globalstep(function(dt)
     if not frozen then return end
-    if failure then cargo_ui.step(); return end
+    if failure then passengers.cleanup(); cargo_ui.step(); return end
     elapsed = elapsed + dt
     if elapsed < .05 then return end
     sim_time = sim_time + elapsed
@@ -1529,6 +1653,8 @@ core.register_globalstep(function(dt)
     elapsed = 0
     local started = core.get_us_time()
     routes.step()
+    if failure then return end
+    passengers.update()
     if failure then return end
     if next(active) then
         local pending = {}
@@ -1581,6 +1707,7 @@ function api.get_statistics()
     copy.maploading, copy.routes = loading.get_data_statistics(), routes.get_statistics()
     copy.geometry = geometry.get_statistics()
     copy.entity_count = passengers.entity_count()
+    copy.passengers = passengers.statistics()
     copy.failure = failure
     return copy
 end

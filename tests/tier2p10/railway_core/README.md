@@ -1,14 +1,20 @@
 # Railway core verification
 
+> Task 10.1h.3 supersedes this document’s passenger movement geometry and disconnect and reconnect requirements. The earlier results below remain historical. [Task 10.1h.3](../../../Task%2010.1h.3.md)
+
 [Railway architecture](../../../docs/architecture/railway.md) · [Task 10.1g](../../../Task%2010.1g.md)
 
 All recorded runtime checks used Luanti 5.18.1 with Minetest Game release 38214 on disposable singlenode worlds. The repository runner creates the railway fixture, links the current Luantorio mod, and writes its world under the supplied output directory. Set `XVFB=/path/to/Xvfb` for the native-client runs when no display is available. The commands below were run from the repository root. No screenshots were produced for this task.
 
 ## Shared tracks and unassigned rolling stock
 
-Verified on Luanti 5.18.1 with Minetest Game release 38214 in disposable SQLite worlds. The shared-track fixture placed both vehicle types without a route, parked a minecart on a single rail and pushed it after connecting more track. An empty-hand locomotive punch moved a physical entity with no damage and no fuel use. A powered locomotive passed through two overlapping parked minecarts. The slower and faster contacts delivered 4 and 11 damage in the final run.
+Verified on Luanti 5.18.1 with Minetest Game release 38214 in disposable SQLite worlds. The shared-track fixture placed both vehicle types without a route, parked a minecart on a single rail and pushed it after connecting a perpendicular track. An empty-hand locomotive punch moved a physical entity with no damage and no fuel use. A powered locomotive passed through a parked minecart. The fixture rejected both local and named-route placements at the parked minecart's center. The slower and faster contacts delivered 4 and 11 damage. In-memory checks against the production railway code also verified that local Start followed a sneak-placed Coal Locomotive's facing and that a parked Coal Locomotive started on a perpendicular track extension.
 
-Two commissioned routes used the same starting rail. The fixture selected a route through the locomotive formspec handler, started and stopped the locomotive, and removed the shared route after stopping. Every assigned group kept its position and resources when unassigned. The other route remained available, the deleted route could be commissioned again, and an orderly restart preserved the parked locomotive's position and fuel. The native client click fixture also passed route selection, starting and stopping. Fresh regressions covered both locomotive fuel interfaces, the native minecart workflow, saved cargo quarantine, and the graded passenger route.
+Two commissioned routes used the same starting rail. The fixture selected a route through the locomotive formspec handler, started and stopped the locomotive, and used the Factory Wrench to remove one route after replacing the clicked rail with Brake Rail. Every assigned group kept its position and resources when unassigned. The other route record remained available, the deleted route could be commissioned again, and an orderly restart preserved the parked locomotive's position and fuel. The native client click fixture also passed route selection, starting and stopping. Fresh regressions covered both locomotive fuel interfaces, the native minecart workflow, saved cargo quarantine, and the graded passenger route.
+
+The Factory Wrench **Take** fixture used a connected player and the live rolling-stock interactions. Each of the five production vehicles returned exactly one item. A repeated submission returned no extra item. A worn cargo stack, an occupied passenger seat and fuel in either locomotive each prevented retrieval until cleared.
+
+The local-loop regression checked that a 12-rail loop is read in both directions without duplicate rails. In Luanti 5.18.1, the native projection's right-click callback coupled a cart behind a locomotive whose saved local path ended before the rail needed for the cart. The same operation passed on a disposable copy of the reported world, with the original locomotive position preserved.
 
 ```bash
 lua tests/tier2p10/railway_core/routes_test.lua

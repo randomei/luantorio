@@ -5,7 +5,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from tools.generate_biofuel_locomotive import ENTITY_UNITS_PER_NODE, locomotive_icon, scale_obj
+from tools.generate_biofuel_locomotive import (
+    ENTITY_UNITS_PER_NODE, STOCK_HALF_LENGTH, STOCK_HALF_WIDTH, STOCK_ROOF,
+    fit_superstructure, locomotive_icon, scale_obj,
+)
 from tools.multiblock_modeler.export import export_obj, read_obj
 from tools.multiblock_modeler.geometry import Model, fan
 from tools.multiblock_modeler.mesh_splitter import Triangle
@@ -19,6 +22,11 @@ MESH = f"models/{NAME}.obj"
 TEXTURE = f"textures/{NAME}.png"
 ICON = f"textures/{NAME}_item.png"
 BODY = (-.36, -.25, -.45, .36, .25, .45)
+DECK_Y = -.104
+DECK = (-STOCK_HALF_WIDTH, DECK_Y, -STOCK_HALF_LENGTH, STOCK_HALF_WIDTH, -.072, STOCK_HALF_LENGTH)
+BOILER = (-.305, DECK_Y, -.458, .305, .32, .458)
+CHIMNEY = (-.086, .32, .267, .086, STOCK_ROOF, .414)
+BODY_BOXES = [BODY, DECK, BOILER, CHIMNEY]
 AXLE_Z, WHEEL_Y, WHEEL_RADIUS = .40, -.245, .10
 COUPLER_Y = -.127
 
@@ -35,27 +43,30 @@ SURFACES = {
 def build_model():
     model = Model()
     # A squat boiler and smokebox sit ahead of the open coal bunker.
-    beveled_box(model, (-.355, -.191, -.420, .355, -.104, .420), "dark_steel", .010, edge="steel")
-    cylinder(model, 2, -.203, .253, (0, .018), .150, "boiler", n=20, end="dark_steel")
-    cylinder(model, 2, .247, .373, (0, .018), .154, "smokebox", n=20, end="dark_steel")
-    cylinder(model, 2, .371, .390, (0, .018), .123, "dark_steel", n=16, end="steel")
-    cylinder(model, 2, .389, .404, (0, .018), .038, "brass", n=12, end="brass")
+    beveled_box(model, (-.355, -.191, -.420, .355, DECK_Y, .420), "dark_steel", .010, edge="steel")
+    beveled_box(model, DECK, "oxide", .027, edge="steel")
+    upper = Model()
+    cylinder(upper, 2, -.203, .253, (0, .018), .150, "boiler", n=20, end="dark_steel")
+    cylinder(upper, 2, .247, .373, (0, .018), .154, "smokebox", n=20, end="dark_steel")
+    cylinder(upper, 2, .371, .390, (0, .018), .123, "dark_steel", n=16, end="steel")
+    cylinder(upper, 2, .389, .404, (0, .018), .038, "brass", n=12, end="brass")
     for z in (-.175, .099, .273):
-        cylinder(model, 2, z - .008, z + .008, (0, .018), .155, "brass", n=20, end="brass")
-    cylinder(model, 1, .146, .229, (.310, 0), .038, "smokebox", n=12, end="dark_steel")
-    cylinder(model, 1, .224, .250, (.310, 0), .064, "dark_steel", n=16, bore=.028)
-    cylinder(model, 1, .161, .197, (-.040, 0), .047, "brass", n=12, end="brass")
+        cylinder(upper, 2, z - .008, z + .008, (0, .018), .155, "brass", n=20, end="brass")
+    cylinder(upper, 1, .146, .229, (.310, 0), .038, "smokebox", n=12, end="dark_steel")
+    cylinder(upper, 1, .224, .250, (.310, 0), .064, "dark_steel", n=16, bore=.028)
+    cylinder(upper, 1, .161, .197, (-.040, 0), .047, "brass", n=12, end="brass")
 
-    beveled_box(model, (-.223, -.104, -.413, .223, .003, -.211), "oxide", .012, edge="steel")
+    beveled_box(upper, (-.223, DECK_Y, -.413, .223, .003, -.211), "oxide", .012, edge="steel")
     for side in (-1, 1):
         inner, outer = sorted((side * .202, side * .227))
-        box(model, (inner, .003, -.416, outer, .079, -.199), "oxide")
+        box(upper, (inner, .003, -.416, outer, .079, -.199), "oxide")
     for z in (-.416, -.220):
-        box(model, (-.202, .003, z, .202, .077, z + .021), "oxide")
+        box(upper, (-.202, .003, z, .202, .077, z + .021), "oxide")
     for x, z, top in ((-.145, -.358, .092), (-.053, -.326, .116),
                       (.047, -.365, .098), (.141, -.286, .102)):
-        beveled_box(model, (x - .046, .003, z - .032, x + .042, top, z + .033), "coal", .018)
-    box(model, (-.200, .003, -.393, .200, .039, -.225), "coal")
+        beveled_box(upper, (x - .046, .003, z - .032, x + .042, top, z + .033), "coal", .018)
+    box(upper, (-.200, .003, -.393, .200, .039, -.225), "coal")
+    model.combine(fit_superstructure(upper, DECK_Y, STOCK_ROOF, 1.32, 1.10))
 
     for side in (-1, 1):
         inner, outer = sorted((side * .396, side * .430))
@@ -97,7 +108,7 @@ def stage_assets(root):
     (root / TEXTURE).write_bytes(texture)
     wheel_boxes = [(-.36, WHEEL_Y - WHEEL_RADIUS, z - WHEEL_RADIUS, .36, WHEEL_Y + WHEEL_RADIUS, z + WHEEL_RADIUS)
                    for z in (-AXLE_Z, AXLE_Z)]
-    bounds = [BODY, *wheel_boxes]
+    bounds = [*BODY_BOXES, *wheel_boxes]
     decoded = read_obj(root / MESH)
     if decoded.duplicates:
         raise ValueError(f"{decoded.duplicates} duplicate exported triangles")
@@ -108,7 +119,7 @@ def stage_assets(root):
                 raise ValueError(f"{triangle.source} vertex outside body and axle bounds {corner.pos}")
     pattern = SimpleNamespace(members={(0, 0, 0): {}}, air=[], ignored=[])
     part = {"offset": [0, 0, 0], "rotation_offset": 0, "mesh": MESH, "texture": TEXTURE,
-            "collision": bounds, "selection": [BODY]}
+            "collision": bounds, "selection": BODY_BOXES}
     preview = Scene(root, SimpleNamespace(pattern=pattern, id=NAME), {"parts": [part]})
     icon = locomotive_icon(preview)
     assert icon.size == (32, 32) and icon.getchannel("A").getextrema() == (0, 255)

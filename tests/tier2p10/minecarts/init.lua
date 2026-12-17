@@ -243,9 +243,9 @@ local function finish(parent, remain)
                 end)
             end
             if native then
-                driver:set_wielded_item(ItemStack(""))
+                driver:set_wielded_item(ItemStack("luantorio:wrench"))
                 set_aim(projection(cart2):get_pos(), 2.4)
-                stage("RETRIEVE")
+                stage("TAKE")
                 wait_for(function() return not api.get_vehicle(cart2) end, function()
                     assert(driver:get_inventory():contains_item("main", t2))
                     passed()

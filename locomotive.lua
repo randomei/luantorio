@@ -12,6 +12,7 @@ local serial = 0
 local states = {
     preparing = S("Preparing"), moving = S("Moving"), braking = S("Braking"),
     stopped = S("Stopped"), at_station = S("At endpoint"), blocked = S("Blocked"),
+    restoring_passenger = S("Restoring passenger"),
     recovery = S("Recovery required"), pending = S("Pending"), discovering = S("Discovering track"),
     validating = S("Validating route"), waiting_for_map = S("Waiting for mapblocks"),
     completed = S("Completed"), rejected = S("Rejected"), cancelled = S("Cancelled"),
@@ -20,7 +21,7 @@ local reasons = {
     access_denied = S("Only the railway owner can do this"),
     invalid_stack = S("The held locomotive changed"),
     too_far = S("Move closer to the rail or locomotive"),
-    stale_generation = S("The consist changed. Open the locomotive again"),
+    stale_generation = S("The consist changed. Open the vehicle again"),
     stop_required = S("Stop the locomotive first"),
     inventory_conflict = S("Railway inventory needs administrator reconciliation"),
     ambiguous_transaction = S("Recovery required"),
@@ -31,17 +32,19 @@ local reasons = {
     no_tracks = S("No compatible rails are registered"),
     missing_rail = S("Point at a compatible rail"),
     unknown_route = S("Commission an owned route with the Factory Wrench first"),
-    route_required = S("Select a route before starting the locomotive"),
+    route_required = S("Select a route for this operation"),
     route_alignment = S("The route does not fit the train's current position"),
     route_in_use = S("Stop the train and resolve any passenger or cargo claims first"),
-    missing_connected_rail = S("Connect more track before pushing this vehicle"),
+    missing_connected_rail = S("Connect more track before moving this vehicle"),
     route_extent = S("The route is too short for the locomotive"),
+    tail_track_short = S("The track behind the train is too short"),
     route_conflict = S("The route overlaps or is too close to another reservation"),
     track_changed = S("The recorded track has changed"),
     route_occupied = S("Another vehicle occupies the placement area"),
     not_endpoint = S("Use an endpoint of the route"),
     invalid_destination = S("No destination in this direction. Reverse to leave the endpoint"),
     external_object = S("Keep the track clear of players and other vehicles"),
+    placer_on_track = S("Step beside the rail before placing the vehicle"),
     obstructed = S("Track clearance is obstructed"),
     waiting_for_map = S("Waiting for mapblocks"),
     unavailable_map = S("Waiting for mapblocks"),
@@ -57,6 +60,17 @@ local reasons = {
     uncoupling_denied = S("This consist cannot be uncoupled"),
     session_expired = S("Railway selection expired. Select the endpoints again"),
     reservation_rebuilding = S("Railway reservations are being restored"),
+    no_passenger_claim = S("No railway seat is available to you"),
+    no_safe_exit = S("No clear railway exit nearby"),
+    seat_claimed = S("This seat is reserved or you already have a railway seat"),
+    vehicle_in_use = S("Retrieve only an isolated vehicle with no resources or seat reservation"),
+    boarding_range = S("Move closer to the seat and check protection"),
+    passenger_recovery = S("An attached passenger must exit first"),
+    station_loading = S("The wagon projection is loading"),
+    external_attachment = S("Leave your current attachment first"),
+    passenger_present = S("Only an offline reserved seat can be released"),
+    invalid_player = S("Enter a valid player name"),
+    access_limit = S("The passenger access list is full"),
 }
 
 local function reason_text(reason, profile)
@@ -135,7 +149,7 @@ local function show_commission(player, commission, message)
     local route = route_id and railway.get_route(route_id, true)
     label(parts, .55, .55, S("Railway route commissioning"))
     if commission.position then
-        local found = railway.get_routes_at(commission.position, {player = player}) or {}
+        local found = railway.get_routes_at(commission.position, {player = player}, true) or {}
         local options = {}
         for _, entry in ipairs(found) do options[#options + 1] = railway.get_route(entry.id, true) end
         commission.options = options
@@ -144,6 +158,9 @@ local function show_commission(player, commission, message)
         else
             commission.selected = options[route_picker(parts, options, commission.selected, .55, 1.55)].id
             button(parts, .55, 4.65, 2.45, "release", S("Remove route"))
+        end
+        if commission.select_rail then
+            button(parts, 3.2, 4.65, 4, "select_rail", S("Select rail for route"))
         end
     elseif route then
         label(parts, .55, 1.15, S("Route @1", route.id))
@@ -175,26 +192,15 @@ local function show_commission(player, commission, message)
     open(player, {commission = commission}, parts)
 end
 
-local function wrench_track(player, pointed)
-    if not core.is_player(player) or not pointed or pointed.type ~= "node" then return false end
-    if not railway.get_track(pointed.under) then return false end
-    local name = online(player)
-    if not name then return true end
-    local wielded = player:get_wielded_item()
-    if wielded:get_name() ~= wrench_id then return false end
-    local target, reason = rail_target(player, pointed.under)
-    if not target then tell(player, reason_text(reason)); return true end
-    if player:get_player_control().sneak then
-        show_commission(player, {position = target.position})
-        return true
-    end
+local function select_rail(player, target, wielded)
+    local name = player:get_player_name()
     local commission = commissions[name]
     if commission and commission.job then
         local job = railway.get_route_job(commission.job)
         if job and (job.state == "pending" or job.state == "discovering" or job.state == "validating"
                 or job.state == "waiting_for_map") then
             show_commission(player, commission)
-            return true
+            return
         end
     end
     if commission and not commission.job and alive_selection(commission)
@@ -207,6 +213,23 @@ local function wrench_track(player, pointed)
         tell(player, S("Endpoint A selected at @1. Use the Factory Wrench on the other endpoint.",
             core.pos_to_string(target.position)))
     end
+end
+
+local function wrench_track(player, pointed)
+    if not core.is_player(player) or not pointed or pointed.type ~= "node" then return false end
+    if not railway.get_track(pointed.under) then return false end
+    if not online(player) then return true end
+    local wielded = player:get_wielded_item()
+    if wielded:get_name() ~= wrench_id then return false end
+    local target, reason = rail_target(player, pointed.under)
+    if not target then tell(player, reason_text(reason)); return true end
+    local sneaking = player:get_player_control().sneak
+    local found = railway.get_routes_at(target.position, {player = player}, true)
+    if sneaking or (found and #found > 0) then
+        show_commission(player, {position = target.position, select_rail = not sneaking, wrench = wielded})
+    else
+        select_rail(player, target, wielded)
+    end
     return true
 end
 luantorio.locomotive = {use_wrench = wrench_track}
@@ -218,13 +241,27 @@ local function handle_commission(player, viewer, fields)
     if commission.position then
         local option = commission.options[tonumber(fields.selected_route) or 0]
         if option then commission.selected = option.id end
-        if fields.release and commission.selected and player:get_wielded_item():get_name() == wrench_id then
+        local wielded = player:get_wielded_item()
+        if not wielded:equals(commission.wrench) then return end
+        if fields.release and commission.selected then
             local tile, reason = rail_target(player, commission.position)
             local ok
             if tile then
-                ok, reason = railway.release_route(commission.selected, {player = player})
+                local found
+                found, reason = railway.get_routes_at(tile.position, {player = player}, true)
+                for _, entry in ipairs(found or {}) do
+                    if entry.id == commission.selected then
+                        ok, reason = railway.release_route(entry.id, {player = player})
+                        break
+                    end
+                end
             end
-            show_commission(player, commission, ok and S("Route removed") or reason_text(reason))
+            show_commission(player, commission, ok and S("Route removed") or reason_text(reason or "unknown_route"))
+        elseif fields.select_rail and commission.select_rail then
+            local tile, reason = rail_target(player, commission.position)
+            if not tile then show_commission(player, commission, reason_text(reason)); return end
+            close(player, viewer)
+            select_rail(player, tile, wielded)
         end
         return
     end
@@ -355,6 +392,10 @@ end
 luantorio.locomotive.retrieve = pickup
 luantorio.locomotive.reason_text = reason_text
 
+function luantorio.locomotive.is_locomotive(id)
+    return profiles[id] ~= nil
+end
+
 function luantorio.locomotive.track_placement(player, pos)
     local target, reason = rail_target(player, pos)
     if not target then return nil, reason end
@@ -405,7 +446,14 @@ local function endpoint_name(endpoint)
 end
 
 local function handle_context(player, viewer)
-    return {player = player, generation = viewer.generation, vehicle = viewer.vehicle}
+    return {player = player, generation = viewer.generation, vehicle = viewer.vehicle,
+        passenger_vehicle = viewer.passenger_vehicle}
+end
+
+local function dispatch(group, context, fields)
+    if fields.stop then return railway.request_stop(group.id, context) end
+    if fields.start then return railway.request_departure(group.id, group.route and next_endpoint(group), context) end
+    if fields.reverse then return railway.request_reverse(group.id, context) end
 end
 
 local function show_fuel(parts, profile, fuel, rate)
@@ -426,6 +474,89 @@ local function show_fuel(parts, profile, fuel, rate)
     end
 end
 
+local function show_access(player, viewer, group, message)
+    local names = {}
+    for name in pairs(group.rider_access or {}) do names[#names + 1] = name end
+    table.sort(names)
+    local parts = {"formspec_version[8]size[9.5,4.7]"}
+    label(parts, .55, .55, S("Passenger Access"))
+    parts[#parts + 1] = ("textarea[.55,.88;8.4,.95;;%s;%s]"):format(
+        core.formspec_escape(S("Players allowed to board")), core.formspec_escape(table.concat(names, ", ")))
+    parts[#parts + 1] = ("field[.55,2.25;4,.68;rider_name;%s;]"):format(core.formspec_escape(S("Player name")))
+    parts[#parts + 1] = "field_close_on_enter[rider_name;false]"
+    button(parts, 4.65, 2.25, 2.05, "grant", S("Grant access"))
+    button(parts, 6.85, 2.25, 2.05, "revoke", S("Revoke access"))
+    button(parts, 4.65, 3.13, 4.25, "abandon", S("Release offline reservation"))
+    button(parts, .55, 3.13, 2.1, "back", S("Back"))
+    if message then label(parts, .55, 4.25, message) end
+    open(player, viewer, parts)
+end
+
+function luantorio.locomotive.open_passenger_access(player, vehicle_id, generation)
+    local viewer = {vehicle = vehicle_id, generation = generation, page = "access"}
+    local vehicle, group = railway.check_vehicle_access(vehicle_id, handle_context(player, viewer), reach)
+    if not vehicle then return nil, group end
+    show_access(player, viewer, group)
+    return true
+end
+
+local function consist_locomotive(group)
+    for _, vehicle in ipairs(group.vehicles) do
+        if profiles[vehicle.type] then return vehicle, profiles[vehicle.type] end
+    end
+end
+
+local function passenger_view(player, viewer, message)
+    local wagon, group = railway.get_passenger_seat(player)
+    if not wagon then return nil, group end
+    local status = railway.get_status(group.id)
+    local parts = {"formspec_version[8]size[9.5,5.4]"}
+    label(parts, .55, .53, S("Passenger Minecart"))
+    local route = group.route and railway.get_route(group.route, true)
+    label(parts, .55, 1.10, route and S("Selected route @1", route_label(route)) or S("No route selected"))
+    local destination = status.destination
+    if type(destination) == "number" then
+        destination = S("Route distance @1 nodes", ("%.2f"):format(destination))
+    elseif destination then
+        destination = endpoint_name(destination)
+    end
+    label(parts, .55, 1.65, S("Destination @1", destination or (route and S("Unavailable") or S("Local track"))))
+    label(parts, .55, 2.20, S("@1 · @2", states[status.state] or S("Unavailable"),
+        S("Speed @1 nodes/s", ("%.2f"):format(status.speed))))
+    local vehicle, profile = consist_locomotive(group)
+    if vehicle then
+        local fuel = ("%.3f"):format(fuel_total(vehicle) / profile.display_units)
+        label(parts, .55, 2.75, S("@1 · @2", profile.description,
+            profile.canister and S("Ethanol @1 L", fuel) or S("Coal equivalent @1 lumps", fuel)))
+    end
+    local exit_x = .55
+    if online(player) == group.owner then
+        exit_x = 5.9
+        button(parts, .55, 3.32, 1.55, "start", S("Start"))
+        button(parts, 2.2, 3.32, 1.55, "stop", S("Stop"))
+        button(parts, 3.85, 3.32, 1.72, "reverse", S("Reverse"))
+        if vehicle then button(parts, 6.35, 4.05, 2.6, "locomotive", S("Locomotive")) end
+    end
+    button(parts, exit_x, 3.32, 1.5, "exit", S("Exit"))
+    button(parts, exit_x + 1.6, 3.32, 1.45, "refresh", S("Refresh"))
+    label(parts, .55, 4.36, S("Hold Aux1 + Jump for 0.5 seconds to exit"))
+    if message then label(parts, .55, 4.92, message) end
+    open(player, viewer, parts)
+    return true
+end
+
+function luantorio.locomotive.open_passenger(player)
+    return passenger_view(player, {passenger = true, stock_id = "luantorio:passenger_minecart"})
+end
+
+function luantorio.locomotive.close_passenger(name)
+    local viewer = viewers[name]
+    if viewer and (viewer.passenger or viewer.passenger_vehicle) then
+        viewers[name] = nil
+        core.close_formspec(name, viewer.form)
+    end
+end
+
 local function show_locomotive(player, viewer, message)
     local profile = profiles[viewer.stock_id]
     local model = profile.propulsion.fuel_model
@@ -439,13 +570,18 @@ local function show_locomotive(player, viewer, message)
     local parts = {"formspec_version[8]size[12,8.35]"}
     local route = group.route and railway.get_route(group.route, true)
     label(parts, .55, .52, profile.description)
+    if viewer.page == "access" then show_access(player, viewer, group, message); return end
     if viewer.page == "route" then
         label(parts, .55, 1.23, route and S("Selected route @1", route_label(route)) or S("No route selected"))
         viewer.routes = railway.get_compatible_routes(group.id, context) or {}
         if #viewer.routes > 0 then
             local index = route_picker(parts, viewer.routes, viewer.selected or group.route, .55, 2.05)
             viewer.selected = viewer.routes[index].id
-            button(parts, .55, 3.1, 2.45, "assign", S("Select route"))
+            if viewer.passenger_vehicle then
+                label(parts, .55, 3.44, S("Exit the passenger cart before changing routes"))
+            else
+                button(parts, .55, 3.1, 2.45, "assign", S("Select route"))
+            end
         else
             label(parts, .55, 2.3, S("No owned route fits this train"))
         end
@@ -473,11 +609,12 @@ local function show_locomotive(player, viewer, message)
         local rate = (model.base_units_per_node + wagons * model.wagon_units_per_node) * model.level_multiplier
         local fuel = fuel_total(vehicle)
         show_fuel(parts, profile, fuel, rate)
-        label(parts, 1.99, 1.87, S("Speed @1 nodes/s", ("%.2f"):format(group.speed)))
-        local state = states[group.state] or S("Unavailable")
-        label(parts, 1.99, 2.42, group.reason and S("@1 · @2", state, reason_text(group.reason, profile)) or state)
+        local status = railway.get_status(group.id)
+        label(parts, 1.99, 1.87, S("Speed @1 nodes/s", ("%.2f"):format(status.speed)))
+        local state = states[status.state] or S("Unavailable")
+        label(parts, 1.99, 2.42, status.reason and S("@1 · @2", state, reason_text(status.reason, profile)) or state)
         label(parts, 1.99, 2.97, route and S("Selected route @1", route_label(route)) or S("No route selected"))
-        local endpoint = route and endpoint_name(next_endpoint(group)) or S("Unavailable")
+        local endpoint = route and endpoint_name(next_endpoint(group)) or S("Local track")
         label(parts, 1.99, 3.52, profile.canister and S("Destination @1 · Wagons @2", endpoint, wagons)
             or S("Destination @1 · Wagons @2 / @3", endpoint, wagons, profile.max_wagons))
         label(parts, 1.99, 4.62, S("Estimated level range @1 nodes", ("%.0f"):format(fuel / rate)))
@@ -494,9 +631,43 @@ local function show_locomotive(player, viewer, message)
             button(parts, 5.35, 6.43, 2.45, "pickup", S("Retrieve"))
         end
         button(parts, 9.35, 6.43, 2.05, "refresh", S("Refresh"))
+        button(parts, .55, 7.32, 2.95, "passenger_access", S("Passenger Access"))
+        if viewer.passenger_vehicle then
+            button(parts, 8.45, .25, 2.95, "back", S("Passenger menu"))
+        end
     end
-    if message then label(parts, .55, viewer.page and 7 or 7.63, message) end
+    if message then label(parts, viewer.page and .55 or 3.75, viewer.page and 7 or 7.67, message) end
     open(player, viewer, parts)
+end
+
+local function handle_passenger(player, viewer, fields)
+    local wagon, group = railway.get_passenger_seat(player)
+    if not wagon then close(player, viewer); return end
+    local context = {player = player, generation = group.generation, vehicle = wagon}
+    local owner = online(player) == group.owner
+    local ok, reason
+    if fields.exit then
+        ok, reason = railway.request_exit(player, context)
+        if ok then return end
+    elseif fields.refresh then
+        ok = true
+    elseif fields.locomotive and owner then
+        local engine = consist_locomotive(group)
+        if engine then
+            show_locomotive(player, {stock_id = engine.type, vehicle = engine.id,
+                generation = group.generation, passenger_vehicle = wagon})
+        end
+        return
+    elseif owner and (fields.start or fields.stop or fields.reverse) then
+        if inventory_exchange.is_busy(player:get_player_name()) then
+            reason = "inventory_conflict"
+        else
+            ok, reason = dispatch(group, context, fields)
+        end
+    else
+        return
+    end
+    passenger_view(player, viewer, not ok and reason_text(reason) or nil)
 end
 
 local function handle_locomotive(player, viewer, fields)
@@ -510,7 +681,7 @@ local function handle_locomotive(player, viewer, fields)
         elseif viewer.page == "route" then
             local choice = viewer.routes[tonumber(fields.selected_route) or 0]
             if choice then viewer.selected = choice.id end
-            if fields.assign and viewer.selected then
+            if fields.assign and viewer.selected and not viewer.passenger_vehicle then
                 local ok, reason = railway.assign_route(group.id, viewer.selected, context)
                 if ok then viewer.generation = railway.get_vehicle(vehicle.id).generation end
                 show_locomotive(player, viewer, not ok and reason_text(reason, profile) or nil)
@@ -534,12 +705,17 @@ local function handle_locomotive(player, viewer, fields)
         else
             return
         end
+    elseif fields.back and viewer.passenger_vehicle then
+        luantorio.locomotive.open_passenger(player)
+        return
     elseif fields.confirm or fields.back then
         return
     elseif fields.route then
         viewer.page, viewer.selected = "route", group.route
     elseif fields.consist then
         viewer.page = "consist"
+    elseif fields.passenger_access then
+        viewer.page = "access"
     elseif fields.refresh then
         -- Repaint from authoritative state.
     else
@@ -548,12 +724,8 @@ local function handle_locomotive(player, viewer, fields)
             return
         end
         local ok, reason
-        if fields.stop then
-            ok, reason = railway.request_stop(group.id, context)
-        elseif fields.start then
-            ok, reason = railway.request_departure(group.id, next_endpoint(group), context)
-        elseif fields.reverse then
-            ok, reason = railway.request_reverse(group.id, context)
+        if fields.stop or fields.start or fields.reverse then
+            ok, reason = dispatch(group, context, fields)
         elseif fields.refuel or fields.recover or fields.dispose or fields.pickup then
             vehicle, group = railway.check_vehicle_access(viewer.vehicle, context, reach, true)
             if not vehicle then
@@ -578,6 +750,27 @@ local function handle_locomotive(player, viewer, fields)
         return
     end
     show_locomotive(player, viewer)
+end
+
+local function handle_access(player, viewer, fields)
+    local context = handle_context(player, viewer)
+    local vehicle, group = railway.check_vehicle_access(viewer.vehicle, context, reach)
+    if not vehicle then close(player, viewer); tell(player, reason_text(group)); return end
+    if fields.back then
+        viewer.page = nil
+        if viewer.stock_id then show_locomotive(player, viewer) else close(player, viewer) end
+        return
+    end
+    local ok, reason
+    if fields.grant or fields.revoke then
+        ok, reason = railway.set_rider_access(group.id, fields.rider_name, fields.grant ~= nil, context)
+    elseif fields.abandon then
+        ok, reason = railway.abandon_passenger(group.id, fields.rider_name, context)
+    else
+        return
+    end
+    group = railway.get_consist(group.id)
+    if group then show_access(player, viewer, group, not ok and reason_text(reason) or nil) end
 end
 
 local function register(profile)
@@ -632,10 +825,16 @@ core.register_on_player_receive_fields(function(player, formname, fields)
     if not core.is_player(player) then return end
     local viewer = viewers[player:get_player_name()]
     if not viewer or formname ~= viewer.form then return end
-    if fields.quit or not online(player) then
+    if fields.quit then
+        close(player, viewer)
+    elseif viewer.passenger then
+        handle_passenger(player, viewer, fields)
+    elseif not online(player) then
         close(player, viewer)
     elseif viewer.commission then
         handle_commission(player, viewer, fields)
+    elseif viewer.page == "access" then
+        handle_access(player, viewer, fields)
     else
         handle_locomotive(player, viewer, fields)
     end

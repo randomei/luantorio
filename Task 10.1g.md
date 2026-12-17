@@ -1,4 +1,6 @@
 # Luantorio — Tier 2 Heavy Industry
+
+> Task 10.1h.3 supersedes this document’s passenger movement geometry and disconnect and reconnect requirements. The earlier results below remain historical. [Task 10.1h.3](Task%2010.1h.3.md)
 ## Task 10.1g: Universal Railway API
 
 **Status:** Production core implemented. See the [verification report](tests/tier2p10/railway_core/README.md) for completed and outstanding acceptance checks.

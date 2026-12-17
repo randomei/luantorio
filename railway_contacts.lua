@@ -16,16 +16,19 @@ return function(geometry, definitions, passengers)
         return core.objects_in_area(vector.offset(low, -2, -2, -2), vector.offset(high, 2, 1, 2))
     end
 
-    local function placement_clear(route, group, member)
+    local function placement_clear(route, group, member, placer)
         local low, high, touching = geometry.contact_probe(route, group.distance, group.distance,
             member, definitions[member.type])
-        if not low then return false end
+        if not low then return nil, "external_object" end
         for object in candidates(low, high) do
             local entity = object:get_luaentity()
             if not ignores(entity) and (not entity or entity.name ~= "__builtin:item") then
                 local properties, pos = object:get_properties(), object:get_pos()
-                if properties and pos and (object:is_player() or properties.physical)
-                        and touching(pos, properties.collisionbox) then return false end
+                if properties and pos and (object:is_player()
+                        or (properties.physical and properties.collide_with_objects))
+                        and touching(pos, properties.collisionbox) then
+                    return nil, object == placer and "placer_on_track" or "external_object"
+                end
             end
         end
         return true

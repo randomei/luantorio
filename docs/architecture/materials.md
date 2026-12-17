@@ -23,7 +23,9 @@ The opening ore-processing description records the original starter route. The c
 
 ### Minecart crafting
 
-Both minecart items stack to one. Craft each in the ordinary 3×3 grid. The T1 recipe uses Bronze Bushings from the LV Constructor. The T2 upgrade uses Industrial Steel components and Bearings from the MV Assembler. Retrieve an emptied and uncoupled T1 wagon to use its ordinary item in the upgrade. The native crafting guard rejects a T1 with wear or metadata. [Freight controls](railway.md#minecarts)
+The Tier 1 Passenger Minecart stacks to one. Its 3×3 recipe is Iron Plate / Wool / Iron Plate, Wood / Industrial Casing / Wood, and Bronze Bushing / Iron Rod / Bronze Bushing. Wool and wood use the ordinary Minetest Game groups. The LV Constructor supplies the Iron Plate, Iron Rod, Iron Gear and Bronze Bushing. Industrial Casing uses the Iron Gear and ordinary iron ingots. [Passenger Minecart](railway.md#passenger-minecart)
+
+Both freight minecart items stack to one. Craft each in the ordinary 3×3 grid. The T1 recipe uses Bronze Bushings from the LV Constructor. The T2 upgrade uses Industrial Steel components and Bearings from the MV Assembler. Retrieve an emptied and uncoupled T1 wagon to use its ordinary item in the upgrade. The native crafting guard rejects a T1 with wear or metadata. [Freight controls](railway.md#minecarts)
 
 | Output | Top row | Middle row | Bottom row |
 | --- | --- | --- | --- |

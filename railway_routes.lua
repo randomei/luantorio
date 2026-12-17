@@ -256,7 +256,7 @@ local function create_routes(env)
         return low
     end
 
-    function routes.verify(route, from, to, read_node, owner, checked, offline)
+    function routes.verify(route, from, to, read_node, owner, checked, offline, active_only)
         local held = route.id and routes.is_held(route.id)
         if held then return nil, held end
         if (route.id and records[route.id] ~= route) or not finite(from) or not finite(to)
@@ -274,6 +274,9 @@ local function create_routes(env)
         if last - first + 1 > max_verify_positions then return nil, "validation_budget" end
         for index = first, last do
             if not (checked and checked[index]) then
+                if active_only and not core.compare_block_status(route.positions[index], "active") then
+                    return nil, "unavailable_map"
+                end
                 local ok, reason = verify_index(route, index, read_node, owner, offline ~= false)
                 if not ok then return nil, reason end
                 if checked then checked[index] = true end
@@ -463,7 +466,7 @@ local function create_routes(env)
         end
     end
 
-    function routes.get_routes_at(pos, context)
+    function routes.get_routes_at(pos, context, include_changed)
         if not valid_position(pos) then return nil, "invalid_position" end
         local owner = env.actor(context)
         if not owner then return nil, "owner_denied" end
@@ -477,8 +480,8 @@ local function create_routes(env)
         local result = {}
         visit_neighbors(pos, function(entry)
             local route, index = records[entry.reservation.id], entry.index
-            if route and route.owner == owner and not holds[route.id]
-                    and matches_signature(route.signatures[index], current) then
+            if route and route.owner == owner and (include_changed
+                    or (not holds[route.id] and matches_signature(route.signatures[index], current))) then
                 local endpoint = index == 1 and "start" or (index == #route.positions and "end" or nil)
                 result[#result + 1] = {id = route.id, index = index, endpoint = endpoint}
             end
@@ -498,10 +501,11 @@ local function create_routes(env)
         return nil, "unknown_route"
     end
 
-    -- Read only resident rails around a parked vehicle or consist. The window
-    -- can be rebuilt from a shared edge when a hand push reaches its limits.
-    function routes.local_path(start, owner, toward)
+    -- Read a bounded window around an unassigned consist. Powered travel
+    -- restricts the window to active mapblocks.
+    function routes.local_path(start, owner, toward, active_only)
         if not valid_position(start) then return nil, "invalid_position" end
+        if active_only and not core.compare_block_status(start, "active") then return nil, "unavailable_map" end
         local sig, reason, neighbors = inspect(start, read, owner, false)
         if not sig then return nil, reason end
         if #neighbors == 0 then
@@ -518,23 +522,28 @@ local function create_routes(env)
         end
         local backward = neighbors[forward == neighbors[1] and 2 or 1]
         local seen = {[core.hash_node_position(start)] = true}
-        local function collect(first)
-            local positions, signatures = {}, {}
-            local previous, pos = start, first
-            for _ = 1, 24 do
-                if not pos or seen[core.hash_node_position(pos)] then break end
-                local signature, _, adjacent = inspect(pos, read, owner, false)
-                if not signature then break end
-                positions[#positions + 1], signatures[#signatures + 1] = pos, signature
-                seen[core.hash_node_position(pos)] = true
-                local next_pos = same_position(adjacent[1], previous) and adjacent[2] or adjacent[1]
-                if same_position(next_pos, previous) then next_pos = nil end
-                previous, pos = pos, next_pos
-            end
-            return positions, signatures
+        local lower = {next = backward, previous = start, positions = {}, signatures = {}}
+        local higher = {next = forward, previous = start, positions = {}, signatures = {}}
+        local function collect(side)
+            local pos = side.next
+            if not pos then return end
+            side.next = nil
+            local key = core.hash_node_position(pos)
+            if seen[key] or (active_only and not core.compare_block_status(pos, "active")) then return end
+            local signature, _, adjacent = inspect(pos, read, owner, false)
+            if not signature then return end
+            side.positions[#side.positions + 1], side.signatures[#side.signatures + 1] = pos, signature
+            seen[key] = true
+            local next_pos = same_position(adjacent[1], side.previous) and adjacent[2] or adjacent[1]
+            if not same_position(next_pos, side.previous) then side.next = next_pos end
+            side.previous = pos
         end
-        local lower, lower_sigs = collect(backward)
-        local higher, higher_sigs = collect(forward)
+        -- Grow both sides together so a short loop closes away from the train.
+        for _ = 1, 24 do
+            if not lower.next and not higher.next then break end
+            collect(lower)
+            collect(higher)
+        end
         local path = {owner = owner, revision = 1, positions = {}, signatures = {}, distances = {}}
         local function append(pos, signature)
             local index = #path.positions + 1
@@ -542,10 +551,10 @@ local function create_routes(env)
             path.distances[index] = index == 1 and 0
                 or path.distances[index - 1] + distance_increment(path.positions[index - 1], pos)
         end
-        for i = #lower, 1, -1 do append(lower[i], lower_sigs[i]) end
+        for i = #lower.positions, 1, -1 do append(lower.positions[i], lower.signatures[i]) end
         append(start, sig)
         local index = #path.positions
-        for i, pos in ipairs(higher) do append(pos, higher_sigs[i]) end
+        for i, pos in ipairs(higher.positions) do append(pos, higher.signatures[i]) end
         path.length = path.distances[#path.distances]
         if #path.positions < 2 then return nil, "missing_connected_rail" end
         return path, index

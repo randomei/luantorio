@@ -5,26 +5,13 @@ local up = V.new(0, 1, 0)
 local world_axes = {V.new(1, 0, 0), up, V.new(0, 0, 1)}
 local epsilon = 1e-8
 local terrain_margin = 0.04
-local passenger_margin = 0.005
 local rail_quad_lift = 1 / 64
 local grade_transition_lift = 0.065
 local grade_transition_fade = 0.55
 local grade_transition_range = 1.10
 local max_registered_seats = 8
 local corridor_radius = 3
-
--- Frame 100 of the Minetest Game character. Native attachment makes the
--- feet extend toward the rotating parent's +Z. Preserve asymmetric limbs.
-local seated_components = {
-    {-0.210, 0.102, -0.105, 0.210, 0.738, 0.122},
-    {-0.236, 0.698, -0.220, 0.236, 1.191, 0.281},
-    {0.206, 0.100, -0.119, 0.423, 0.740, 0.127},
-    {-0.423, 0.100, -0.119, -0.206, 0.740, 0.127},
-    {0, -0.033, -0.006, 0.210, 0.210, 0.635},
-    {-0.210, -0.033, -0.006, 0, 0.210, 0.635},
-}
-local seated_collisionbox = {-0.3, 0, -0.3, 0.3, 1, 0.3}
-local eye_height = 0.8
+geometry.corridor_radius = corridor_radius
 
 local function number(value, lower, upper)
     return type(value) == "number" and value >= lower and value <= upper
@@ -112,7 +99,7 @@ function geometry.register(def)
         if body_base + box_radius(bounds) > corridor_radius then return nil, "invalid_geometry" end
     end
     if def.seats ~= nil and type(def.seats) ~= "table" then return nil, "invalid_seat" end
-    local seats, count = {}, 0
+    local seats, furniture, count = {}, {}, 0
     for id, seat in pairs(def.seats or {}) do
         count = count + 1
         if count > max_registered_seats or type(id) ~= "string" or #id > 48 or not id:match("^[%w_]+$")
@@ -121,20 +108,16 @@ function geometry.register(def)
                 or not number(seat.yaw, -180, 180) then
             return nil, "invalid_seat"
         end
-        local furniture = box_list(seat.furniture, 4)
-        if not furniture then return nil, "invalid_seat" end
-        local anchor_base = body_base + V.length(seat.origin)
-        for _, bounds in ipairs(seated_components) do
-            if anchor_base + box_radius(bounds) > corridor_radius then return nil, "invalid_seat" end
+        local boxes = box_list(seat.furniture, 4)
+        if not boxes then return nil, "invalid_seat" end
+        local mount = {origin = V.new(seat.origin), yaw = seat.yaw}
+        for _, bounds in ipairs(boxes) do
+            if body_base + V.length(mount.origin) + box_radius(bounds) > corridor_radius then
+                return nil, "invalid_seat"
+            end
+            furniture[#furniture + 1] = {mount = mount, bounds = bounds}
         end
-        for _, bounds in ipairs(furniture) do
-            if anchor_base + box_radius(bounds) > corridor_radius then return nil, "invalid_seat" end
-        end
-        seats[id] = {
-            id = id, origin = V.new(seat.origin), yaw = seat.yaw, furniture = furniture,
-            profile = seat.profile, collisionbox = copy_array(seated_collisionbox, 6),
-            eye_height = eye_height, frame = 100, mesh = "character.b3d",
-        }
+        seats[id] = mount
     end
     return {
         geometry = {
@@ -142,7 +125,7 @@ function geometry.register(def)
             axle_spacing = g.axle_spacing, body_offset_y = g.body_offset_y,
             preferred_pitch = g.preferred_pitch, endpoint_reserve = g.endpoint_reserve,
             front_coupler = V.new(front), rear_coupler = V.new(rear),
-            wheel_box = copy_array(wheel, 6), wheel_offset_y = wheel_offset_y, extra_boxes = extra_boxes,
+            wheel_box = copy_array(wheel, 6), wheel_offset_y = wheel_offset_y, extra_boxes = extra_boxes, furniture = furniture,
             rail_surface = g.rail_surface == true,
         },
         seats = seats,
@@ -377,7 +360,7 @@ local function motion(route, distance, span, pose, half, orientation, rail_surfa
     return V.new(side_change, up_change, forward_change), translation, yaw_only
 end
 
-local function vehicle_shapes(route, distance, span, vehicle, def, occupied)
+local function vehicle_shapes(route, distance, span, vehicle, def)
     local g = def.geometry
     local orientation = vehicle.orientation or 1
     local pose, reason = geometry.pose(route, distance, def, orientation, span)
@@ -429,42 +412,15 @@ local function vehicle_shapes(route, distance, span, vehicle, def, occupied)
     for _, bounds in ipairs(g.extra_boxes) do
         pieces[#pieces + 1] = body_piece(box(pose.position, pose.axes, bounds, pose_pad, change))
     end
-    local seats = {}
-    local radius = 0
-    for id, seat in pairs(def.seats) do
-        local anchor, axes = seat_frame(pose, seat)
-        local translation = body_translation + V.dot(V.abs(seat.origin), change)
-        local yaw = math.rad(seat.yaw)
+    for _, piece in ipairs(g.furniture) do
+        local mount = piece.mount
+        local anchor, axes = seat_frame(pose, mount)
+        local translation = body_translation + V.dot(V.abs(mount.origin), change)
+        local yaw = math.rad(mount.yaw)
         local cosine, sine = math.abs(math.cos(yaw)), math.abs(math.sin(yaw))
-        local seat_change = V.new(cosine * change.x + sine * change.z, change.y,
+        local local_change = V.new(cosine * change.x + sine * change.z, change.y,
             sine * change.x + cosine * change.z)
-        local seat_pieces = {}
-        local function add(piece, rider)
-            piece.seat = id
-            piece.rider = rider
-            pieces[#pieces + 1] = piece
-            seat_pieces[#seat_pieces + 1] = piece
-        end
-        for _, bounds in ipairs(seat.furniture) do add(box(anchor, axes, bounds, translation, seat_change)) end
-        if occupied == true or (occupied and occupied[id]) then
-            for _, bounds in ipairs(seated_components) do add(box(anchor, axes, bounds, translation, seat_change), true) end
-            -- LocalPlayer skips solid collisions while attached. Its seated
-            -- AABB at the parent position remains a conservative hazard probe.
-            -- The camera also uses the parent position, while the visible
-            -- avatar follows the full seat transform.
-            local seated = box(pose.position, world_axes, seated_collisionbox, body_translation)
-            seated.hazards_only = true
-            add(seated, true)
-            add(shape(V.offset(pose.position, 0, eye_height, 0), world_axes,
-                V.new(0.055, 0.055, 0.055), body_translation), true)
-            add(shape(V.add(anchor, V.multiply(axes[2], eye_height)), world_axes, V.new(0.055, 0.055, 0.055),
-                translation + eye_height * change.y), true)
-        end
-        seats[#seats + 1] = seat_pieces
-    end
-    for _, piece in ipairs(pieces) do
-        radius = math.max(radius, V.distance(pose.position, piece.center)
-            + V.length(piece.sweep and V.add(piece.half, piece.sweep) or piece.half) + piece.pad)
+        pieces[#pieces + 1] = box(anchor, axes, piece.bounds, translation, local_change)
     end
     local function pivot(local_pivot, position)
         return {position = position, pad = body_translation + V.dot(V.abs(local_pivot), change)}
@@ -472,7 +428,7 @@ local function vehicle_shapes(route, distance, span, vehicle, def, occupied)
     local plus = pivot(g.front_coupler, pose.front_coupler)
     local minus = pivot(g.rear_coupler, pose.rear_coupler)
     if orientation == -1 then plus, minus = minus, plus end
-    return {pieces = pieces, seats = seats, pose = pose, radius = radius,
+    return {pieces = pieces, pose = pose,
         plus = plus, minus = minus, distance = distance}
 end
 
@@ -511,10 +467,6 @@ local function spend(budget)
     return true
 end
 
-local function hazard(def)
-    return (def.damage_per_second or 0) > 0 or (def.liquidtype and def.liquidtype ~= "none")
-end
-
 local connected_neighbors = {
     V.new(1, 0, 0), V.new(-1, 0, 0), V.new(0, 1, 0),
     V.new(0, -1, 0), V.new(0, 0, 1), V.new(0, 0, -1),
@@ -538,7 +490,7 @@ local function terrain(reader, budget)
         if cache[key] then return cache[key] end
         local node, def = read(pos)
         if not node then return nil, def end
-        local result = {hazard = hazard(def), boxes = {}}
+        local result = {}
         if def.walkable then
             local config = def.collision_box or def.node_box
             if config and config.type == "connected" then
@@ -552,13 +504,13 @@ local function terrain(reader, budget)
                 local ok, reason = spend(budget)
                 if not ok then return nil, reason end
                 if not box_values(bounds, 0.50001) then return nil, "unsupported_collision_box" end
-                result.boxes[#result.boxes + 1] = box(pos, world_axes, bounds)
+                result[#result + 1] = box(pos, world_axes, bounds)
             end
         end
         cache[key] = result
         return result
     end
-    local function clear(piece, margin, reject_hazard)
+    local function clear(piece, margin)
         local half = V.new(projection(piece, world_axes[1]), projection(piece, world_axes[2]),
             projection(piece, world_axes[3]))
         local function bounds(value, extent)
@@ -576,27 +528,17 @@ local function terrain(reader, budget)
                     local pos = V.new(x, y, z)
                     local resolved, failure = cell(pos)
                     if not resolved then return nil, failure end
-                    if reject_hazard and resolved.hazard then return false, "unsafe_terrain" end
-                    if not piece.hazards_only then
-                        for _, obstacle in ipairs(resolved.boxes) do
-                            ok, reason = spend(budget)
-                            if not ok then return nil, reason end
-                            if intersects(piece, obstacle, margin) then return false, "obstructed" end
-                        end
+                    for _, obstacle in ipairs(resolved) do
+                        ok, reason = spend(budget)
+                        if not ok then return nil, reason end
+                        if intersects(piece, obstacle, margin) then return false, "obstructed" end
                     end
                 end
             end
         end
         return true
     end
-    return clear, cell
-end
-
-local function compare(a, b, margin, budget)
-    local ok, reason = spend(budget)
-    if not ok then return nil, reason end
-    if V.distance(a.center, b.center) > V.length(a.half) + V.length(b.half) + margin then return true end
-    return not intersects(a, b, margin)
+    return clear
 end
 
 local function swept_shape(piece)
@@ -604,32 +546,20 @@ local function swept_shape(piece)
     return shape(piece.center, piece.axes, V.add(piece.half, piece.sweep), piece.pad)
 end
 
-local function check_pair(a, b, budget)
-    if a.hazards_only or b.hazards_only then return true end
-    local margin = passenger_margin + (a.radius or 0) + (b.radius or 0)
-    local safe, reason = compare(swept_shape(a), swept_shape(b), margin + a.pad + b.pad, budget)
-    if safe ~= false then return safe, reason end
-    local clear, failure = compare(a, b, margin, budget)
-    if clear == nil then return nil, failure end
-    if not clear then return nil, "passenger_clearance" end
-    return false
-end
-
-local function validate_interval(route, lo, hi, vehicles, definitions, clear, occupied, budget, depth, check_static,
-        covered)
+local function validate_interval(route, lo, hi, vehicles, definitions, clear, budget, depth, covered)
     local ok, reason = spend(budget)
     if not ok then return nil, reason end
     local midpoint, span = (lo + hi) * 0.5, (hi - lo) * 0.5
-    local cars, certain = {}, true
+    local previous, certain = nil, true
     local coverage = clear and {}
     local function terrain_check(piece, pieces, index)
         if not clear or pieces[index] then return true end
         local margin = terrain_margin + (piece.radius or 0)
-        local safe, why = clear(swept_shape(piece), margin + piece.pad, piece.rider)
+        local safe, why = clear(swept_shape(piece), margin + piece.pad)
         if safe then pieces[index] = true; return true end
         if safe == nil then return nil, why end
         if piece.pad > 0 or piece.sweep then
-            safe, why = clear(piece, margin, piece.rider)
+            safe, why = clear(piece, margin)
             if safe then return false end
         end
         return nil, why
@@ -639,11 +569,9 @@ local function validate_interval(route, lo, hi, vehicles, definitions, clear, oc
         -- could not certify. Both children inherit the same parent proof.
         local terrain_pieces = coverage and (covered and table.copy(covered[i]) or {})
         if coverage then coverage[i] = terrain_pieces end
-        local assigned = occupied == true or (occupied and occupied[vehicle.id])
         local car, failure = vehicle_shapes(route, midpoint + vehicle.offset,
-            span, vehicle, definitions[vehicle.type], assigned)
+            span, vehicle, definitions[vehicle.type])
         if not car then return nil, failure end
-        local previous = cars[i - 1]
         if previous then
             if car.distance - previous.distance > 4.05 + epsilon then return nil, "invalid_coupler_spacing" end
             local link = coupler(previous.plus, car.minus, previous.pose.axes[3])
@@ -659,130 +587,60 @@ local function validate_interval(route, lo, hi, vehicles, definitions, clear, oc
             if safe == nil then return nil, why end
             certain = certain and safe
         end
-        -- Pieces sharing a seat include the furniture intentionally supporting
-        -- the occupant. Two separate seats on the same wagon must still clear.
-        if check_static then
-            for j, seat in ipairs(car.seats) do
-                for k = 1, j - 1 do
-                    for _, a in ipairs(seat) do
-                        for _, b in ipairs(car.seats[k]) do
-                            local safe, why = check_pair(a, b, budget)
-                            if safe == nil then return nil, why end
-                            certain = certain and safe
-                        end
-                    end
-                end
-            end
-            for _, other in ipairs(cars) do
-                local near = V.distance(other.pose.position, car.pose.position)
-                    <= other.radius + car.radius + passenger_margin
-                if near then
-                    for _, a in ipairs(car.pieces) do
-                        for _, b in ipairs(other.pieces) do
-                            if a.seat or b.seat then
-                                local safe, why = check_pair(a, b, budget)
-                                if safe == nil then return nil, why end
-                                certain = certain and safe
-                            end
-                        end
-                    end
-                end
-            end
-        end
-        cars[i] = car
+        previous = car
     end
     if certain then return true end
     if depth >= 12 or span < 0.00002 then return nil, "unverified_clearance" end
-    ok, reason = validate_interval(route, lo, midpoint, vehicles, definitions, clear, occupied, budget, depth + 1,
-        check_static, coverage)
+    ok, reason = validate_interval(route, lo, midpoint, vehicles, definitions, clear, budget, depth + 1, coverage)
     if not ok then return nil, reason end
-    return validate_interval(route, midpoint, hi, vehicles, definitions, clear, occupied, budget, depth + 1,
-        check_static, coverage)
+    return validate_interval(route, midpoint, hi, vehicles, definitions, clear, budget, depth + 1, coverage)
 end
 
-local cache_limit = 512
-local cache, queue, next_slot = {}, {}, 1
-local cache_hits, cache_misses = 0, 0
-local identities = setmetatable({}, {__mode = "k"})
-local last_identity = 0
-
-local function identity(record)
-    if not identities[record] then
-        last_identity = last_identity + 1
-        identities[record] = last_identity
-    end
-    return identities[record]
-end
-
-local function profile_key(route, vehicles, definitions, occupied)
-    local parts, has_seats = {identity(route), route.revision or 0}, false
-    for _, vehicle in ipairs(vehicles) do
-        local def = definitions[vehicle.type]
-        local claims = occupied == true or (occupied and occupied[vehicle.id])
-        parts[#parts + 1] = identity(def)
-        parts[#parts + 1] = def.version or 0
-        parts[#parts + 1] = string.format("%.17g", vehicle.offset)
-        parts[#parts + 1] = tostring(vehicle.orientation or 1)
-        local seat_set = {}
-        for id in pairs(def.seats) do
-            has_seats = true
-            if claims == true or (claims and claims[id]) then seat_set[#seat_set + 1] = id end
-        end
-        table.sort(seat_set)
-        parts[#parts + 1] = table.concat(seat_set, ",")
-    end
-    return has_seats and table.concat(parts, "/") or nil
-end
-
-local function remember(key, lo, hi)
-    local record = {key = key, lo = lo, hi = hi}
-    local old = queue[next_slot]
-    if old and cache[old.key] == old then cache[old.key] = nil end
-    queue[next_slot] = record
-    cache[key] = record
-    next_slot = next_slot % cache_limit + 1
-end
+local verification_calls, verification_work = 0, 0
 
 function geometry.get_statistics()
-    return {profile_cache_hits = cache_hits, profile_cache_misses = cache_misses,
-        profile_cache_limit = cache_limit}
+    return {calls = verification_calls, work = verification_work}
 end
 
-local function sweep(route, from, to, vehicles, definitions, clear, occupied, budget)
-    local profile = profile_key(route, vehicles, definitions, occupied)
-    if not clear and not profile then return true end
+local function sweep(route, from, to, vehicles, definitions, clear, budget)
     local slices = math.max(1, math.ceil(math.abs(to - from) / 0.25))
     for i = 1, slices do
         local a = from + (to - from) * (i - 1) / slices
         local b = from + (to - from) * i / slices
-        local lo, hi = math.min(a, b), math.max(a, b)
-        -- The bin is only an index. A hit must enclose the entire interval.
-        -- Terrain is always read again, even when the profile is cached.
-        local key = profile and (profile .. "/" .. math.floor(lo * 4))
-        local old = key and cache[key]
-        local cached = old and old.lo <= lo and old.hi >= hi
-        if key then
-            if cached then cache_hits = cache_hits + 1 else cache_misses = cache_misses + 1 end
-        end
-        if clear or not cached then
-            local ok, reason = validate_interval(route, lo, hi, vehicles, definitions, clear, occupied, budget, 0,
-                profile ~= nil and not cached)
-            if not ok then return nil, reason end
-            if key and not cached then remember(key, lo, hi) end
-        end
+        local ok, reason = validate_interval(route, math.min(a, b), math.max(a, b), vehicles,
+            definitions, clear, budget, 0)
+        if not ok then return nil, reason end
     end
     return true
 end
 
-function geometry.verify(route, from, to, vehicles, definitions, reader, occupied, budget)
+function geometry.verify(route, from, to, vehicles, definitions, reader, budget)
     budget = budget or {remaining = geometry.default_budget}
-    local clear = terrain(reader, budget)
-    return sweep(route, from, to, vehicles, definitions, clear, occupied, budget)
+    local before = budget.remaining
+    local ok, reason = sweep(route, from, to, vehicles, definitions, terrain(reader, budget), budget)
+    verification_calls = verification_calls + 1
+    verification_work = verification_work + before - budget.remaining
+    return ok, reason
 end
 
-function geometry.verify_profile(route, from, to, vehicles, definitions, occupied, budget)
-    budget = budget or {remaining = geometry.default_budget}
-    return sweep(route, from, to, vehicles, definitions, nil, occupied, budget)
+function geometry.verify_profile(route, from, to, vehicles, definitions, budget)
+    return sweep(route, from, to, vehicles, definitions, nil, budget or {remaining = geometry.default_budget})
+end
+
+-- Compare the parked rolling-stock envelopes used for terrain clearance.
+function geometry.static_overlap_probe(route, distance, vehicle, def)
+    local target = vehicle_shapes(route, distance + vehicle.offset, 0, vehicle, def)
+    if not target then return end
+    return target.pose.position, function(path, at, member, other_def)
+        local other = vehicle_shapes(path, at + member.offset, 0, member, other_def)
+        if not other then return false end
+        for _, piece in ipairs(target.pieces) do
+            for _, obstacle in ipairs(other.pieces) do
+                if intersects(piece, obstacle, 0) then return true end
+            end
+        end
+        return false
+    end
 end
 
 -- Build contacts from the same swept chassis and axle shapes as terrain
@@ -811,62 +669,6 @@ function geometry.contact_probe(route, from, to, vehicle, def)
         end
         return false
     end, pose
-end
-
-function geometry.verify_exit(pos, collisionbox, route, distance, vehicles, definitions, reader, occupied, budget)
-    if not box_values(collisionbox, 2) then return nil, "invalid_exit_box" end
-    budget = budget or {remaining = geometry.default_budget}
-    local clear, cell = terrain(reader, budget)
-    local standing = box(pos, world_axes, collisionbox)
-    local floor_y = pos.y + collisionbox[2]
-    -- Permit a standing box to touch its support without accepting a body
-    -- penetration. An exit needs a solid top surface beneath its footprint.
-    local body = copy_array(collisionbox, 6)
-    body[2] = body[2] + 0.00001
-    local ok, reason = clear(box(pos, world_axes, body), 0, true)
-    if not ok then return nil, reason end
-    for _, x in ipairs({-0.75, 0.75}) do
-        for _, z in ipairs({-0.75, 0.75}) do
-            local point = V.new(standing.center.x + standing.half.x * x, floor_y,
-                standing.center.z + standing.half.z * z)
-            local nearest = V.round(V.offset(point, 0, -0.00001, 0))
-            local lowest = V.round(V.offset(point, 0, -0.08, 0))
-            local supported = false
-            for y = nearest.y, lowest.y, -1 do
-                local node, failure = cell(V.new(nearest.x, y, nearest.z))
-                if not node then return nil, failure end
-                if node.hazard then return nil, "unsafe_exit_support" end
-                for _, support in ipairs(node.boxes) do
-                    local top = support.center.y + support.half.y
-                    supported = supported or (top <= floor_y + epsilon and top >= floor_y - 0.08
-                        and math.abs(point.x - support.center.x) <= support.half.x
-                        and math.abs(point.z - support.center.z) <= support.half.z)
-                end
-                if supported then break end
-            end
-            if not supported then return nil, "unsafe_exit_support" end
-        end
-    end
-    local previous
-    for _, vehicle in ipairs(vehicles) do
-        local assigned = occupied == true or (occupied and occupied[vehicle.id])
-        local car, failure = vehicle_shapes(route, distance + vehicle.offset,
-            0, vehicle, definitions[vehicle.type], assigned)
-        if not car then return nil, failure end
-        if previous then
-            local link = coupler(previous.plus, car.minus, previous.pose.axes[3])
-            local safe, why = compare(standing, link, link.radius, budget)
-            if not safe then return nil, why or "exit_occupied" end
-        end
-        for _, piece in ipairs(car.pieces) do
-            if not piece.hazards_only then
-                local safe, why = compare(standing, piece, 0, budget)
-                if not safe then return nil, why or "exit_occupied" end
-            end
-        end
-        previous = car
-    end
-    return true
 end
 
 return geometry

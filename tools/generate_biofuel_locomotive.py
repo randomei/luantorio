@@ -25,6 +25,12 @@ TEXTURE = "textures/luantorio_biofuel_locomotive.png"
 LOCOMOTIVE_ICON = "textures/luantorio_biofuel_locomotive_item.png"
 ENGINE_ICON = "textures/luantorio_ethanol_engine.png"
 BODY = (-.36, -.21, -.45, .36, .21, .45)
+STOCK_HALF_WIDTH, STOCK_HALF_LENGTH, STOCK_ROOF = .453, .47, .385
+DECK_Y = -.057
+DECK = (-STOCK_HALF_WIDTH, -.069, -STOCK_HALF_LENGTH, STOCK_HALF_WIDTH, -.035, STOCK_HALF_LENGTH)
+ENGINE = (-.420, DECK_Y, -.452, .420, .384, .452)
+EXHAUST = (-.248, .384, -.275, -.157, .425, -.198)
+BODY_BOXES = [BODY, DECK, ENGINE, EXHAUST]
 WHEEL_Y, AXLE_Z, WHEEL_RADIUS = -.205, .40, .100
 WHEEL = (-.36, -.100, -.100, .36, .100, .100)
 COUPLER_Y = -.087
@@ -42,14 +48,22 @@ def surfaces():
     }
 
 
+def fit_superstructure(model, base_y, top_y, width_scale, length_scale):
+    height_scale = (top_y - base_y) / (model.bounds[4] - base_y)
+    return (model.translated((0, -base_y, 0))
+            .scaled((width_scale, height_scale, length_scale)).translated((0, base_y, 0)))
+
+
 def build_model():
     model = Model()
     # The low bed leaves the outboard wheel faces visible below the side skirts.
-    beveled_box(model, (-.355, -.155, -.414, .355, -.057, .414), "dark_steel", .012, edge="steel")
-    beveled_box(model, (-.260, -.057, -.321, .260, .112, .321), "olive", .024, edge="olive_edge")
-    beveled_box(model, (-.225, .108, -.263, .225, .158, .235), "olive", .016, edge="olive_edge")
-    box(model, (-.191, -.027, .319, .191, .078, .329), "grille", collision=False)
-    box(model, (-.172, -.027, -.329, .172, .075, -.319), "grille", collision=False)
+    beveled_box(model, (-.355, -.155, -.414, .355, DECK_Y, .414), "dark_steel", .012, edge="steel")
+    beveled_box(model, DECK, "dark_steel", .025, edge="steel")
+    upper = Model()
+    beveled_box(upper, (-.260, DECK_Y, -.321, .260, .112, .321), "olive", .024, edge="olive_edge")
+    beveled_box(upper, (-.225, .108, -.263, .225, .158, .235), "olive", .016, edge="olive_edge")
+    box(upper, (-.191, -.027, .319, .191, .078, .329), "grille", collision=False)
+    box(upper, (-.172, -.027, -.329, .172, .075, -.319), "grille", collision=False)
     # Angled ends mark the two coupler points. A red marker distinguishes the rear.
     for side in (-1, 1):
         z_inner, z_outer = sorted((side * .409, side * .439))
@@ -59,20 +73,22 @@ def build_model():
             "dark_steel", collision=False)
         z_inner, z_outer = sorted((side * .329, side * .352))
         for x in (-.215, .215):
-            box(model, (x - .033, .018, z_inner, x + .033, .062, z_outer),
+            box(upper, (x - .033, .018, z_inner, x + .033, .062, z_outer),
                 "headlight" if side == 1 else "marker", collision=False)
     for side in (-1, 1):
         a, b = sorted((side * .257, side * .276))
-        box(model, (a, -.008, -.208, b, .077, .081), "grille", collision=False)
+        box(upper, (a, -.008, -.208, b, .077, .081), "grille", collision=False)
         for z in (-.182, -.116, -.050, .016, .082, .148, .214):
             a, b = sorted((side * .352, side * .360))
             box(model, (a, -.087, z - .012, b, -.073, z + .012), "steel", collision=False)
     # Exhaust stack and raised filler cap, both tucked onto the top cover.
-    cylinder(model, 1, .155, .196, (-.185, -.133), .026, "dark_steel", n=8,
+    cylinder(upper, 1, .155, .196, (-.185, -.133), .026, "dark_steel", n=8,
              end="dark_steel", collision=False)
-    cylinder(model, 1, .194, .210, (-.185, -.133), .032, "steel", n=8,
+    cylinder(upper, 1, .194, .210, (-.185, -.133), .032, "steel", n=8,
              bore=.016, collision=False)
-    cylinder(model, 1, .153, .185, (.135, .139), .045, "cap", n=12, end="brass", collision=False)
+    cylinder(upper, 1, .153, .185, (.135, .139), .045, "cap", n=12, end="brass", collision=False)
+    # This profile's body origin is .04 nodes lower than the other vehicles.
+    model.combine(fit_superstructure(upper, DECK_Y, STOCK_ROOF + .04, 1.52, 1.28))
     for z in (-AXLE_Z, AXLE_Z):
         cylinder(model, 0, -.278, .278, (WHEEL_Y, z), .033, "dark_steel", n=8,
                  end="steel", collision=False)
@@ -120,7 +136,7 @@ def scene(root):
     # Reuse the toolkit's actual exported OBJ reader and orthographic rasterizer.
     pattern = SimpleNamespace(members={(0, 0, 0): {}}, air=[], ignored=[])
     part = {"offset": [0, 0, 0], "rotation_offset": 0, "mesh": MESH, "texture": TEXTURE,
-            "collision": [BODY, *wheel_boxes()], "selection": [BODY]}
+            "collision": [*BODY_BOXES, *wheel_boxes()], "selection": BODY_BOXES}
     return Scene(root, SimpleNamespace(pattern=pattern, id="biofuel_locomotive"), {"parts": [part]})
 
 
@@ -148,7 +164,7 @@ def verify(root):
     actual = read_obj(root / MESH)
     if actual.duplicates:
         raise ValueError(f"{actual.duplicates} duplicate exported triangles")
-    all_boxes = [BODY, *wheel_boxes()]
+    all_boxes = [*BODY_BOXES, *wheel_boxes()]
     for triangle in actual.triangles:
         for corner in triangle.corners:
             if not any(all(lo - .00002 <= p <= hi + .00002

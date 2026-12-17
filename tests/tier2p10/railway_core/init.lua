@@ -9,6 +9,7 @@ local speed = tonumber(core.settings:get("railway_core_speed")) or 8
 local grade_speed = tonumber(core.settings:get("railway_core_grade_speed")) or 4
 local passenger_faults = core.settings:get_bool("railway_core_passenger_faults", false)
 local passenger_only = core.settings:get_bool("railway_core_passenger_only", false)
+local grade_exit = core.settings:get_bool("railway_core_grade_exit", false)
 local production = (suite == "native" or suite == "faults")
     and core.settings:get_bool("railway_core_production_engine", false)
 local coal = core.settings:get_bool("railway_core_coal_engine", false)
@@ -144,7 +145,7 @@ local function prepare(done)
                     local floor = V.add(V.offset(p, 0, -1, 0), V.multiply(normal, lateral))
                     rocks[core.hash_node_position(floor)] = floor
                 end
-                if suite == "native" and not station then
+                if suite == "native" and not station and not (grade_exit and axis.y ~= 0) then
                     local mode = axis.y == 1 and "tunnel_up" or axis.y == -1 and "tunnel_down" or "tunnel_horizontal"
                     local aim = V.offset(p, 0, axis.y == 1 and 0 or axis.y == -1 and 2 or 1, 0)
                     for _, node in ipairs(luantorio.drills.pattern(aim, V.multiply(level, -1), nil, mode, 2)) do
@@ -247,10 +248,41 @@ local function arrived(group, target, keep, done)
     end, done, 100)
 end
 
+local function moving_grade_exit(group, ids, seat, a, b)
+    local ctx = {player = a}
+    assert(api.board(a, ids[3], seat, ctx))
+    assert(api.board(b, ids[4], seat, {player = b}))
+    assert(api.request_reverse(group, ctx))
+    assert(api.request_departure(group, "end", ctx))
+    local function on_grade(player, uphill, done)
+        wait_for(function()
+            local parent = assert(player:get_attach())
+            local status = api.get_status(group)
+            assert(status.state ~= "blocked" and status.state ~= "recovery", status.reason)
+            local grade = parent:get_rotation().x
+            local z = parent:get_pos().z
+            return math.abs(grade) > .7 and (uphill and z > 18 and z < 22 or not uphill and z > 39 and z < 43)
+                and status.speed >= 3.8 and status
+        end, function(status)
+            local ok, reason = api.request_exit(player, {player = player})
+            assert(ok and not player:get_attach(), reason)
+            assert(api.get_status(group).speed == status.speed)
+            log("PASS moving_exit grade=%s speed=%.3f", uphill and "ascent" or "descent", status.speed)
+            done()
+        end)
+    end
+    on_grade(a, true, function()
+        on_grade(b, false, function() core.request_shutdown("graded exit test complete", false, 0) end)
+    end)
+end
+
 local function native(route, a, b)
     local ctx = {player = a}
-    local middle = passenger_only and profiles.passenger or profiles.freight
-    local ids, group = make_group(route, a, {profiles.locomotive, middle, profiles.passenger, profiles.passenger})
+    local legacy = core.settings:get_bool("railway_core_legacy_wagon", false)
+    local wagon = legacy and profiles.passenger or {id = "luantorio:passenger_minecart"}
+    local seat = legacy and "seat_1" or "main"
+    local middle = passenger_only and wagon or profiles.freight
+    local ids, group = make_group(route, a, {profiles.locomotive, middle, wagon, wagon})
     if passenger_only then
         assert(api.change_fuel(ids[1], 500, {player = a, generation = api.get_vehicle(ids[1]).generation}, true) == 500)
     else
@@ -267,10 +299,10 @@ local function native(route, a, b)
     b:set_pos(V.new(x + 1, -.48, z0 + 6))
     core.after(.6, function()
         local hp_a, hp_b = a:get_hp(), b:get_hp()
-        assert(api.board(a, ids[3], "seat_1", ctx))
-        local ok, reason = api.board(b, ids[3], "seat_1", {player = b})
+        assert(api.board(a, ids[3], seat, ctx))
+        local ok, reason = api.board(b, ids[3], seat, {player = b})
         assert(not ok and reason == "seat_claimed")
-        assert(api.board(b, ids[4], "seat_1", {player = b}))
+        assert(api.board(b, ids[4], seat, {player = b}))
         local parent_a, _, relative_a = a:get_attach()
         local parent_b = b:get_attach()
         assert(parent_a and parent_b and parent_a ~= parent_b)
@@ -322,8 +354,15 @@ local function native(route, a, b)
                     log("PASS native layout=%s requested=%d peak=%.3f grade_peak=%.3f pitch_deg=%.2f hp=%d/%d cargo=%d p95_us=%d entities=%d",
                         layout, speed, math.max(forward.max_speed, reverse.max_speed), max_grade_speed, math.deg(max_pitch),
                         hp_a, hp_b, passenger_only and 0 or 93, stats.p95_us, stats.entity_count)
+                    log("PASS metrics sweeps=%d work=%d attachment_checks=%d loads=%d activation_requests=%d",
+                        stats.geometry.calls, stats.geometry.work, stats.passengers.attachment_checks,
+                        stats.maploading.loads, stats.passengers.activation_requests)
                     if production or coal then log("PRODUCTION FUEL used=%.9f credit=%.9f", used, engine.fuel_credit) end
-                    core.request_shutdown("railway test complete", false, 0)
+                    if grade_exit then
+                        moving_grade_exit(group, ids, seat, a, b)
+                    else
+                        core.request_shutdown("railway test complete", false, 0)
+                    end
                 end
                 if not passenger_faults then finish(); return end
                 local check_protection = core.is_protected
@@ -331,49 +370,27 @@ local function native(route, a, b)
                 local ok, reason = api.request_exit(a, ctx)
                 core.is_protected = check_protection
                 assert(not ok and reason == "no_safe_exit" and a:get_attach() == parent_a)
-                parent_a:remove()
-                assert(api.request_reverse(group, ctx))
-                ok, reason = api.request_departure(group, "end", ctx)
-                assert(not ok and reason == "attachment_lost", reason)
+                a:set_properties({eye_height = .9})
+                assert(api.request_exit(a, ctx))
+                assert(math.abs(a:get_properties().eye_height - .9) < 1e-5)
                 local foreign = assert(core.add_entity(b:get_pos(), "luantorio:railway_projection"))
                 b:set_attach(foreign, "", V.zero(), V.zero())
-                b:set_properties({eye_height = .9})
-                ok, reason = api.request_exit(b, {player = b})
-                assert(not ok and reason == "external_attachment" and b:get_attach() == foreign)
-                b:set_detach()
-                foreign:remove()
-                log("PASS passenger_faults blocked_exit lost_parent foreign_parent")
-                assert(api.request_exit(a, ctx))
-                assert(api.request_exit(b, {player = b}))
-                assert(math.abs(b:get_properties().eye_height - .9) < 1e-5)
-                assert(api.board(a, ids[3], "seat_1", ctx))
-                local name = a:get_player_name()
-                assert(core.kick_player(name, "Reconnect to verify the railway recovery ticket."))
-                wait_for(function() return not owner() end, function()
-                    assert(api.get_status(group).reason == "passenger_recovery")
-                    log("RECONNECT native")
-                    wait_for(owner, function(joined)
-                        a, ctx.player = joined, joined
-                        assert(not a:get_attach())
-                        local departed, why = api.request_departure(group, "end", ctx)
-                        assert(not departed and why == "passenger_recovery", why)
-                        local boarded
-                        boarded, why = api.board(a, ids[4], "seat_1", ctx)
-                        assert(not boarded and why == "stale_ticket", why)
-                        assert(api.board(a, ids[3], "seat_1", ctx))
-                        assert(a:get_attach())
-                        a:set_hp(0)
-                        assert(api.get_status(group).reason == "passenger_death")
-                        a:respawn()
-                        wait_for(function() return a:get_hp() > 0 end, function()
-                            assert(not a:get_attach())
-                            local exited
-                            exited, why = api.request_exit(a, ctx)
-                            assert(not exited and why == "no_passenger_claim", why)
-                            log("PASS passenger_recovery reconnect stale_ticket death respawn")
-                            finish(true)
-                        end)
-                    end, 25)
+                wait_for(function() return api.get_status(group).reason == "attachment_lost" end, function()
+                    ok, reason = api.request_exit(b, {player = b})
+                    assert(not ok and reason == "external_attachment" and b:get_attach() == foreign)
+                    b:set_detach()
+                    foreign:remove()
+                    assert(api.request_exit(b, {player = b}))
+                    assert(not player_api.player_attached[b:get_player_name()])
+                    assert(api.board(a, ids[3], seat, ctx))
+                    a:set_hp(0)
+                    assert(api.get_status(group).reason == "passenger_death")
+                    assert(api.get_statistics().passengers.reservations == 0)
+                    a:respawn()
+                    wait_for(function() return a:get_hp() > 0 and not a:get_attach() end, function()
+                        log("PASS passenger_faults blocked_exit foreign_parent cosmetic_restoration death_respawn")
+                        finish(true)
+                    end)
                 end)
             end)
         end)

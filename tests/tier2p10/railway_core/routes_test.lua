@@ -139,6 +139,19 @@ assert(not api.is_held(route.id) and not api.is_held(duplicate.id))
 assert(api.release_route(route.id,actor))
 assert(api.release_route(duplicate.id,actor))
 
+local loop_start = pos(40, 4, 32)
+for x = 0, 2 do
+    for z = 0, 4 do
+        if x == 0 or x == 2 or z == 0 or z == 4 then rail(vector.offset(loop_start, x, 0, z)) end
+    end
+end
+local middle = vector.offset(loop_start, 0, 0, 2)
+local toward = vector.offset(middle, 0, 0, 1)
+local window, at = api.local_path(middle, "a", toward)
+assert(window and #window.positions == 12 and window.length == 11 and at == 7)
+assert(hash(window.positions[at + 1]) == hash(toward))
+assert(api.valid_local(window, "a") and api.verify(window, 0, window.length, api.read, "a", {}))
+
 for index, heading in ipairs({pos(1, 0, 0), pos(-1, 0, 0), pos(0, 0, 1), pos(0, 0, -1)}) do
     local origin = pos(index * 24, 10, -24)
     local destination

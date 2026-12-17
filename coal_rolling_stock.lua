@@ -20,6 +20,11 @@ local definition = {
         rail_surface = true,
         wheel_offset_y = 0.245,
         wheel_box = {-0.36, -0.10, -0.10, 0.36, 0.10, 0.10},
+        extra_boxes = {
+            {-.453, -.104, -.47, .453, -.072, .47},
+            {-.305, -.104, -.458, .305, .32, .458},
+            {-.086, .32, .267, .086, .385, .414},
+        },
     },
     visuals = {
         mesh = "luantorio_coal_locomotive.obj",

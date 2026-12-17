@@ -35,6 +35,8 @@ railway_core_passenger_faults = ${RAIL_TEST_PASSENGER_FAULTS:-false}
 railway_core_production_engine = ${RAIL_TEST_PRODUCTION_ENGINE:-false}
 railway_core_coal_engine = ${RAIL_TEST_COAL_ENGINE:-false}
 railway_core_passenger_only = ${RAIL_TEST_PASSENGER_ONLY:-false}
+railway_core_legacy_wagon = ${RAIL_TEST_LEGACY_WAGON:-false}
+railway_core_grade_exit = ${RAIL_TEST_GRADE_EXIT:-false}
 EOT
 pids=()
 cleanup() {
@@ -77,17 +79,6 @@ if [[ $suite != geometry ]]; then
     dispatch=$last_client
     if [[ $suite == native ]]; then start_client rail_rider; fi
 fi
-if [[ $suite == native && ${RAIL_TEST_PASSENGER_FAULTS:-false} == true ]]; then
-    while kill -0 "$server" 2>/dev/null; do
-        if rg -q 'RAILWAY RECONNECT native' "$output/server.log"; then
-            kill "$dispatch" 2>/dev/null || true
-            wait "$dispatch" 2>/dev/null || true
-            start_client rail_dispatch
-            break
-        fi
-        sleep .2
-    done
-fi
 wait "$server" || { tail -50 "$output/server.log"; exit 1; }
 if [[ $suite == freight || $suite == faults ]]; then
     rg "RAILWAY CHECKPOINT $suite" "$output/server.log"
@@ -115,4 +106,4 @@ if [[ $suite == geometry ]]; then
 else
     rg -q "RAILWAY PASS $suite" "$output/server.log"
 fi
-rg 'RAILWAY (PASS|ARRIVAL|COMPILE)|GEOMETRY (PASS|TIMING|TRANSVERSE|STRICT_PROFILE|RELAXED_PROFILE|EXPERIMENT)' "$output/server.log"
+rg 'RAILWAY (PASS|ARRIVAL|COMPILE)|GEOMETRY (PASS|TIMING|TRANSVERSE|PRODUCTION_ASSET)' "$output/server.log"

@@ -50,6 +50,11 @@ shaped("luantorio:minecart_t1", {
     {"luantorio:iron_plate", "luantorio:industrial_casing", "luantorio:iron_plate"},
     {"luantorio:bronze_bushing", "luantorio:iron_rod", "luantorio:bronze_bushing"},
 })
+shaped("luantorio:passenger_minecart", {
+    {iron_plate, "group:wool", iron_plate},
+    {"group:wood", industrial_casing, "group:wood"},
+    {"luantorio:bronze_bushing", iron_rod, "luantorio:bronze_bushing"},
+})
 shaped("luantorio:minecart_t2", {
     {"luantorio:reinforced_plate", "", "luantorio:reinforced_plate"},
     {"luantorio:bearing", "luantorio:minecart_t1", "luantorio:bearing"},

@@ -1,6 +1,8 @@
 local S = core.get_translator("luantorio")
 local railway, exchange = luantorio.railway, luantorio.railway_player_inventory
 local minecarts, profiles, wrench_views, wrench_selection = {}, {}, {}, {}
+local passenger_minecart = "luantorio:passenger_minecart"
+local wrench_id = "luantorio:wrench"
 luantorio.minecarts = minecarts
 
 local function tell(player, message)
@@ -30,13 +32,12 @@ local function place(stock, stack, player, pointed, anchor, generation)
     if anchor then
         local ends, group = railway.get_vehicle_couplers(anchor, info)
         if not ends then reject(player, group); return end
-        local front, rear = ends.front, ends.rear
-        if front.boundary and rear.boundary then reject(player, "incompatible_ends"); return end
-        local eye = vector.offset(player:get_pos(), 0, player:get_properties().eye_height, 0)
-        ending = "rear"
-        if rear.boundary or (not front.boundary
-                and vector.distance(eye, front.position) < vector.distance(eye, rear.position)) then
-            ending = "front"
+        if #group.vehicles > 1 or luantorio.locomotive.is_locomotive(group.vehicles[1].type) then
+            ending = "tail"
+        else
+            local eye = vector.offset(player:get_pos(), 0, player:get_properties().eye_height, 0)
+            ending = vector.distance(eye, ends.front.position) < vector.distance(eye, ends.rear.position)
+                and "front" or "rear"
         end
         route_id = group.route
         info.placement = {coupler = ending}
@@ -65,30 +66,47 @@ local function place(stock, stack, player, pointed, anchor, generation)
 end
 
 local wrench_serial = 0
-local function show_wrench(player, id, generation)
-    local ends, reason = railway.get_vehicle_couplers(id, context(player, id, generation))
-    if not ends then reject(player, reason); return end
+local function show_wrench(player, id, generation, projection, wrench)
+    local ends, group = railway.get_vehicle_couplers(id, context(player, id, generation))
+    if not ends then reject(player, group); return end
     wrench_serial = wrench_serial + 1
     local form = "luantorio:couplers_" .. wrench_serial
-    wrench_views[player:get_player_name()] = {id = id, generation = generation, form = form}
+    local name = player:get_player_name()
+    local stock
+    for _, member in ipairs(group.vehicles) do
+        if member.id == id then stock = member.type; break end
+    end
+    local access = stock == passenger_minecart
+    local take = profiles[stock] or luantorio.locomotive.is_locomotive(stock)
+    wrench_views[name] = {id = id, generation = generation, form = form, take = take, access = access,
+        projection = projection, wrench = wrench}
     local function label(endname, connected)
         if endname == "front" then return connected and S("Uncouple front") or S("Select front coupler") end
         return connected and S("Uncouple rear") or S("Select rear coupler")
     end
-    core.show_formspec(player:get_player_name(), form,
-        ("formspec_version[4]size[8,1.3]button_exit[.25,.25;3.65,.8;front;%s]" ..
-        "button_exit[4.1,.25;3.65,.8;rear;%s]"):format(core.formspec_escape(label("front", ends.front.boundary)),
-            core.formspec_escape(label("rear", ends.rear.boundary))))
+    local parts = {
+        "formspec_version[4]", take and "size[8,2.4]" or "size[8,1.3]",
+        ("button_exit[.25,.25;3.65,.8;front;%s]"):format(core.formspec_escape(label("front", ends.front.boundary))),
+        ("button_exit[4.1,.25;3.65,.8;rear;%s]"):format(core.formspec_escape(label("rear", ends.rear.boundary))),
+    }
+    if take then
+        parts[#parts + 1] = ("button_exit[.25,1.35;3.65,.8;take;%s]"):format(core.formspec_escape(S("Take")))
+    end
+    if access then
+        parts[#parts + 1] = ("button_exit[4.1,1.35;3.65,.8;access;%s]"):format(
+            core.formspec_escape(S("Passenger Access")))
+    end
+    core.show_formspec(name, form, table.concat(parts))
 end
 
-function minecarts.use_projection(player, id, generation)
+function minecarts.use_projection(player, id, generation, projection)
     if not core.is_player(player) then return false end
     local stack = player:get_wielded_item()
     local item = stack:get_name()
     if profiles[item] then
         place(item, stack, player, nil, id, generation)
-    elseif item == "luantorio:wrench" then
-        show_wrench(player, id, generation)
+    elseif item == wrench_id then
+        show_wrench(player, id, generation, projection, stack)
     else
         return false
     end
@@ -100,9 +118,34 @@ core.register_on_player_receive_fields(function(player, formname, fields)
     local view = wrench_views[name]
     if not view or view.form ~= formname then return end
     wrench_views[name] = nil
-    local ending = fields.front and "front" or fields.rear and "rear"
-    if not ending or player:get_wielded_item():get_name() ~= "luantorio:wrench" then return true end
+    local wielded = player:get_wielded_item()
+    if wielded:get_name() ~= wrench_id then return true end
     local info = context(player, view.id, view.generation)
+    if fields.access and view.access then
+        local ok, reason = luantorio.locomotive.open_passenger_access(player, view.id, view.generation)
+        if not ok then reject(player, reason) end
+        return true
+    end
+    if fields.take and view.take then
+        if not wielded:equals(view.wrench) then return true end
+        local ref = view.projection
+        local entity = ref and ref:get_pos() and ref:get_luaentity()
+        if not entity or entity.vehicle ~= view.id or entity.generation ~= view.generation then
+            reject(player, "stale_generation")
+            return true
+        end
+        local vehicle, group = railway.check_vehicle_access(view.id, info, 5, true)
+        if not vehicle then reject(player, group); return true end
+        local ok, reason = luantorio.locomotive.retrieve(player, info, vehicle, group)
+        if not ok then
+            reject(player, reason)
+        elseif wrench_selection[name] and wrench_selection[name].id == view.id then
+            wrench_selection[name] = nil
+        end
+        return true
+    end
+    local ending = fields.front and "front" or fields.rear and "rear"
+    if not ending then return true end
     local ends, group = railway.get_vehicle_couplers(view.id, info)
     if not ends then reject(player, group); return true end
     local boundary = ends[ending].boundary
@@ -135,32 +178,50 @@ core.register_on_leaveplayer(function(player)
     wrench_views[name], wrench_selection[name] = nil, nil
 end)
 
-local function register(tier, description, slots)
-    local id = "luantorio:minecart_t" .. tier
-    local media = "luantorio_minecart_t" .. tier
+local freight_hopper = {-.453, .02, -.47, .453, .325, .47}
+
+local function register(id, def)
+    local media = id:gsub(":", "_")
     assert(railway.register_vehicle({
         id = id, version = 1, role = "wagon",
         geometry = {
-            body_length = .90, body_width = .72, body_height = .50,
+            body_length = .90, body_width = .72, body_height = def.height or .50,
             axle_spacing = .80, body_offset_y = .38, preferred_pitch = 1.95, endpoint_reserve = .55,
             front_coupler = {x = 0, y = -.127, z = .445},
             rear_coupler = {x = 0, y = -.127, z = -.445},
             rail_surface = true, wheel_offset_y = .245,
             wheel_box = {-.36, -.10, -.10, .36, .10, .10},
+            extra_boxes = def.extra_boxes or {freight_hopper},
         },
-        cargo = {mode = "inventory", slots = slots},
+        cargo = def.cargo, seats = def.seats,
         visuals = {mesh = media .. ".obj", texture = media .. ".png", integrated_wheels = true},
     }))
     profiles[id] = true
     core.register_craftitem(id, {
-        description = description, inventory_image = media .. "_item.png", stack_max = 1,
+        description = def.description, inventory_image = media .. "_item.png", stack_max = 1,
         on_place = function(stack, player, pointed) place(id, stack, player, pointed) end,
     })
     assert(railway.register_vehicle_interaction(id, function(player, vehicle, generation)
-        local ok, reason = railway.open_cargo_inventory(vehicle, context(player, vehicle, generation))
+        local ok, reason = def.interaction(player, vehicle, context(player, vehicle, generation))
         if not ok then reject(player, reason) end
     end))
 end
 
-register(1, S("Minecart T1"), 8)
-register(2, S("Minecart T2"), 16)
+local function open_freight(_, vehicle, info)
+    return railway.open_cargo_inventory(vehicle, info)
+end
+
+register("luantorio:minecart_t1", {
+    description = S("Minecart T1"), cargo = {mode = "inventory", slots = 8}, interaction = open_freight,
+})
+register("luantorio:minecart_t2", {
+    description = S("Minecart T2"), cargo = {mode = "inventory", slots = 16}, interaction = open_freight,
+})
+register(passenger_minecart, {
+    description = S("Passenger Minecart"), height = .44,
+    extra_boxes = {{-.453, -.105, -.442, .453, .325, .499}, {-.265, .325, -.37, .265, .385, -.318}},
+    seats = {main = {origin = {x = 0, y = -.095, z = -.20}, yaw = 0, profile = "mtg_sit_v1"}},
+    interaction = function(player, vehicle, info)
+        return railway.board(player, vehicle, "main", info)
+    end,
+})

@@ -106,3 +106,8 @@ The [Minecart T1 and T2 verification report](../../tests/tier2p10/minecarts/READ
 ## Shared railway routes and hand pushing
 
 The [railway core report](../../tests/tier2p10/railway_core/README.md#shared-tracks-and-unassigned-rolling-stock) records unassigned placement, hand pushing, speed-dependent impacts, route management and orderly restart.
+
+
+## Task 10.1h.3 Passenger Minecart
+
+The [Passenger Minecart verification report](../../tests/tier2p10/passenger_minecart/README.md) records the current asset, geometry, attachment, moving exit and offline transport tests. The earlier Railway Core passenger geometry and manual reconnect results describe the prior implementation. [Task 10.1h.3](../../Task%2010.1h.3.md)

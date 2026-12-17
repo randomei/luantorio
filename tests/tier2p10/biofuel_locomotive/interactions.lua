@@ -18,7 +18,8 @@ local mod = core.get_modpath("biofuel_interactions")
 local wagon = dofile(mod .. "/profiles.lua").freight
 assert(railway.register_vehicle(wagon))
 core.register_entity("biofuel_interactions:obstacle", {
-    initial_properties = {physical = true, static_save = false, visual = "cube", textures = {"default_stone.png"}},
+    initial_properties = {physical = true, collide_with_objects = true, static_save = false,
+        visual = "cube", textures = {"default_stone.png"}},
 })
 local displayed, formspec
 local real_show = core.show_formspec
@@ -323,12 +324,19 @@ local function start(player)
             locomotive.on_place(stale_placement, player, point(first))
             core.is_protected = old_protection
             assert(player:get_wielded_item():get_name() == profile.id, "protected placement consumed item")
+            player:set_pos(vector.offset(first, 0, -.45, .55))
+            local placed, reason = railway.create_vehicle(profile.id, {position = first}, {player = player})
+            assert(not placed and reason == "placer_on_track", reason)
+            locomotive.on_place(stale_placement, player, point(first))
+            assert(player:get_wielded_item():equals(stale_placement), "placement under the player consumed item")
+            player:set_pos(vector.offset(first, -2, 0, 0))
             local obstacle = assert(core.add_entity(vector.offset(first, 0, -.2, .55), "biofuel_interactions:obstacle"))
             locomotive.on_place(stale_placement, player, point(first))
-            obstacle:remove()
-            assert(player:get_wielded_item():get_name() == profile.id, "obstructed placement consumed item")
+            assert(player:get_wielded_item():equals(stale_placement), "obstructed placement consumed item")
+            obstacle:set_properties({collide_with_objects = false})
             locomotive.on_place(stale_placement, player, point(first))
-            assert(player:get_wielded_item():is_empty(), "placement did not debit the real inventory")
+            assert(player:get_wielded_item():is_empty(), "non-colliding entity blocked placement")
+            obstacle:remove()
             locomotive.on_place(stale_placement, player, point(first))
             assert(player:get_wielded_item():is_empty(), "stale request changed the inventory")
             wait_for(function() return locomotive_projection(first) end, function(entity)
