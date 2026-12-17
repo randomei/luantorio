@@ -36,34 +36,7 @@ return function(station)
         return reasons[code] or S("Station operation unavailable")
     end
 
-    local function valid_name(name)
-        if type(name) ~= "string" or #name > 96 then return end
-        name = name:match("^ *(.-) *$")
-        if name == "" or name:find("[%z\1-\31\127]") then return end
-        local i = 1
-        while i <= #name do
-            local first = name:byte(i)
-            local length, low, high = 1, 128, 191
-            if first >= 194 and first <= 223 then
-                length = 2
-            elseif first >= 224 and first <= 239 then
-                length = 3
-                if first == 224 then low = 160 elseif first == 237 then high = 159 end
-            elseif first >= 240 and first <= 244 then
-                length = 4
-                if first == 240 then low = 144 elseif first == 244 then high = 143 end
-            elseif first >= 128 then
-                return
-            end
-            for j = 1, length - 1 do
-                local byte = name:byte(i + j)
-                if not byte or byte < low or byte > high then return end
-                low, high = 128, 191
-            end
-            i = i + length
-        end
-        return name
-    end
+    local valid_name = dofile(core.get_modpath("luantorio") .. "/railway_names.lua")
 
     local function show(player, s, token, message)
         local state = station.snapshot(s)
@@ -80,6 +53,7 @@ return function(station)
             "label[0.4,2.01;" .. esc(state.connected and S("Connected") or describe(state.reason)) .. "]",
             "label[0.4,2.47;" .. esc(S("Rail position @1", core.pos_to_string(state.rail))) .. "]",
             "button[7.7,2.19;2.4,0.66;refresh;" .. esc(S("Refresh")) .. "]",
+            "button[7.7,2.95;2.4,0.66;timetables;" .. esc(S("Timetables")) .. "]",
             "label[0.4,2.93;" .. esc(S("Coal @1 / @2", state.coal, state.capacity)) .. "]",
             "label[0.4,3.39;" .. esc(describe(state.service) .. (driver and "  ·  " .. driver or "")) .. "]",
             "button[0.4,3.85;2.4,0.7;deposit;" .. esc(S("Deposit coal")) .. "]",
@@ -106,7 +80,11 @@ return function(station)
             return true
         end
         local ok, reason, message
-        if fields.rename or fields.key_enter_field == "station_name" then
+        if fields.timetables then
+            sessions[name] = nil
+            luantorio.railway.open_timetable_editor(player)
+            return true
+        elseif fields.rename or fields.key_enter_field == "station_name" then
             local label = valid_name(fields.station_name)
             if label then
                 ok, reason = station.configure(s, player, label)

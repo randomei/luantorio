@@ -31,7 +31,7 @@ if type(store) ~= "table" or store.version ~= 1 or not integer(store.serial, 0, 
     failure, store = "invalid_store", {}
     core.log("error", "[Luantorio] Railway store quarantined")
 end
-for _, field in ipairs({"routes", "groups", "tickets", "intents", "stations"}) do
+for _, field in ipairs({"routes", "groups", "tickets", "intents", "stations", "timetables"}) do
     if store[field] == nil then store[field] = {} end
     if type(store[field]) ~= "table" then failure, store[field] = "invalid_store", {} end
 end
@@ -48,6 +48,7 @@ local statistics = {steps = 0, substeps = 0, checkpoints = 0, checkpoint_bytes =
     callback_us = 0, worst_callback_us = 0, validation = 0, samples_us = {}}
 local frozen = false
 local passengers, minecart_projection, cargo_ui, stations
+local timetables
 local boot_nonce = core.sha1(SecureRandom():next_bytes(32)):sub(1, 32)
 
 local function commit()
@@ -113,9 +114,13 @@ function api.register_transit_authorizer(callback)
     return true
 end
 
+local function path_in_use(id)
+    return next(route_groups[id] or {}) ~= nil or (timetables and timetables.owns_path(id))
+end
+
 local routes = dofile(modpath .. "/railway_routes.lua")({
     store = store, commit = commit, actor = actor, authorized = authorized,
-    allocate = allocate, in_use = function(id) return next(route_groups[id] or {}) ~= nil end,
+    allocate = allocate, in_use = path_in_use,
 })
 for _, method in ipairs({"register_track", "get_track", "request_route", "get_route", "get_route_job",
         "cancel_route_job", "get_route_at", "get_routes_at", "has_registered_tracks"}) do
@@ -266,6 +271,7 @@ local function stopped(g, state, reason)
     active[g.id] = nil
     g.speed, g.state, g.reason, g.hand_push = 0, state, reason, nil
     loading.cancel_data("railway:" .. g.id)
+    if timetables then timetables.stopped(g, state, reason) end
     dirty = true
 end
 
@@ -286,9 +292,9 @@ local function group_guard(g, context, require_stationary, allow_rider)
     return route
 end
 
-local function reader_for(g, resident)
+local function reader_for(g, resident, key_override)
     local cache = {}
-    local load_key = not resident and "railway:" .. g.id or nil
+    local load_key = not resident and (key_override or "railway:" .. g.id) or nil
     return function(pos)
         if not loading.valid_position(pos) then return nil, "invalid_position" end
         local hash = core.hash_node_position(pos)
@@ -555,6 +561,8 @@ local function change_group(g, replacement)
     add_group(replacement)
     local ok, reason = commit()
     if not ok then remove_group(replacement); add_group(g); return nil, reason end
+    stations.leave(g.id)
+    timetables.track(replacement)
     return true
 end
 
@@ -570,6 +578,7 @@ function api.create_coupled_vehicle(type_id, anchor_id, anchor_end, context)
     local anchor, g, index = lookup(anchor_id)
     local route, reason = group_guard(g, context, true)
     if not route then return nil, reason end
+    if g.timetable and g.timetable.enabled then return nil, "pause_timetable_first" end
     if context.generation ~= g.generation then return nil, "stale_generation" end
     if #g.vehicles >= max_vehicles then return nil, "consist_limit" end
     local def = definitions[type_id]
@@ -612,6 +621,7 @@ function api.create_coupled_vehicle(type_id, anchor_id, anchor_end, context)
     end
     result.generation = g.generation + 1
     result.state, result.reason, result.goal, result.service_stop = "stopped", nil, nil, nil
+    timetables.structural(result, g)
     local ok
     ok, reason = validate_group(result, route)
     if not ok then return nil, reason end
@@ -641,6 +651,7 @@ function api.remove_vehicle(id, context)
     local v, g = lookup(id)
     local route, reason = group_guard(g, context, true)
     if not route then return nil, reason end
+    if g.timetable and g.timetable.enabled then return nil, "pause_timetable_first" end
     if #g.vehicles ~= 1 or passengers.reserved(v) or has_cargo(v) or v.fuel > 0 or v.fuel_credit > 0 then
         return nil, "vehicle_in_use"
     end
@@ -650,6 +661,8 @@ function api.remove_vehicle(id, context)
     remove_group(g)
     ok, reason = commit()
     if not ok then add_group(g); return nil, reason end
+    stations.leave(g.id)
+    timetables.track({id = g.id})
     return true
 end
 
@@ -661,6 +674,9 @@ function api.couple(first_id, first_end, second_id, second_end, context)
     local other
     other, reason = group_guard(b, {player = context.player, generation = context.other_generation}, true)
     if not other then return nil, reason end
+    if (a.timetable and a.timetable.enabled) or (b.timetable and b.timetable.enabled) then
+        return nil, "pause_timetable_first"
+    end
     if a == b or passengers.occupied(a) or passengers.occupied(b) then return nil, "coupling_denied" end
     local originals = {a, b}
     if route ~= other then
@@ -691,6 +707,7 @@ function api.couple(first_id, first_end, second_id, second_end, context)
     end
     result.generation = math.max(a.generation, b.generation) + 1
     result.state, result.reason, result.goal, result.service_stop = "stopped", nil, nil, nil
+    timetables.structural(result, a.timetable and a or b)
     local ok
     ok, reason = validate_group(result, route)
     if not ok then return nil, reason end
@@ -706,6 +723,10 @@ function api.couple(first_id, first_end, second_id, second_end, context)
         add_group(originals[2])
         return nil, reason
     end
+    for _, original in ipairs(originals) do
+        stations.leave(original.id)
+        timetables.track({id = original.id})
+    end
     return result.id, result.generation
 end
 
@@ -713,6 +734,7 @@ function api.uncouple(id, boundary, context)
     local g = store.groups[id]
     local route, reason = group_guard(g, context, true)
     if not route then return nil, reason end
+    if g.timetable and g.timetable.enabled then return nil, "pause_timetable_first" end
     if passengers.occupied(g) or not integer(boundary, 1, #g.vehicles - 1) then return nil, "uncoupling_denied" end
     if count(store.groups) >= 256 then return nil, "group_limit" end
     local a, b = table.copy(g), table.copy(g)
@@ -730,6 +752,8 @@ function api.uncouple(id, boundary, context)
         if i > boundary then copy.offset = v.offset - offset end
         members[#members + 1] = copy
     end
+    timetables.structural(a, g)
+    timetables.structural(b, g)
     local ok
     ok, reason = validate_group(a, route)
     if not ok then return nil, reason end
@@ -742,6 +766,9 @@ function api.uncouple(id, boundary, context)
     add_group(b)
     ok, reason = commit()
     if not ok then remove_group(a); remove_group(b); add_group(g); return nil, reason end
+    stations.leave(g.id)
+    timetables.track(a)
+    timetables.track(b)
     return a.id, b.id
 end
 
@@ -764,11 +791,23 @@ function api.assign_route(id, route_id, context)
     local g = store.groups[id]
     local path, reason = group_guard(g, context, true)
     if not path then return nil, reason end
+    if g.timetable and g.timetable.enabled then return nil, "pause_timetable_first" end
     local route = store.routes[route_id]
     if not route or route.owner ~= g.owner then return nil, "unknown_route" end
     local held = routes.is_held(route_id)
     if held then return nil, held end
-    if path == route then return live_guard(g, path) end
+    if path == route then
+        local ok
+        ok, reason = live_guard(g, path)
+        if not ok or not g.timetable then return ok, reason end
+        local prior = g.timetable
+        g.timetable = nil
+        ok, reason = commit()
+        if not ok then g.timetable = prior; return nil, reason end
+        timetables.track(g)
+        stations.resume(g)
+        return true
+    end
     if passengers.occupied(g) then return nil, "passenger_recovery" end
     local result, shift
     result, reason, shift = rebase_for_travel(g, path, route, true)
@@ -780,6 +819,7 @@ function api.assign_route(id, route_id, context)
     if not ok then return nil, reason end
     result.generation = g.generation + 1
     result.state, result.reason, result.goal, result.service_stop = "stopped", nil, nil, nil
+    result.timetable, result.station_arrival = nil, nil
     return change_group(g, result)
 end
 
@@ -799,17 +839,36 @@ local function local_copy(g, path)
     result.route, result.path, result.revision = nil, copy, copy.revision
     result.distance, result.generation = g.distance - path.distances[first], g.generation + 1
     result.state, result.reason, result.goal, result.service_stop = "stopped", nil, nil, nil
+    result.timetable, result.station_arrival = nil, nil
     return result
+end
+
+function api.use_local_travel(id, context)
+    local g = store.groups[id]
+    local path, reason = group_guard(g, context, true)
+    if not path then return nil, reason end
+    if not g.route then return true end
+    if g.timetable and g.timetable.enabled then return nil, "pause_timetable_first" end
+    if passengers.occupied(g) then return nil, "passenger_recovery" end
+    local result = local_copy(g, path)
+    local ok
+    ok, reason = validate_group(result, result.path)
+    if not ok then return nil, reason end
+    ok, reason = live_guard(result, result.path)
+    if not ok then return nil, reason end
+    return change_group(g, result)
 end
 
 function api.release_route(id, context)
     if failure then return nil, failure end
     local path = store.routes[id]
     if not path or not actor(context, path.owner) then return nil, "access_denied" end
+    if timetables.owns_path(id) then return nil, "route_in_use" end
     local changes = {}
     for group_id in pairs(route_groups[id] or {}) do
         local g = store.groups[group_id]
-        if not stationary(g) or quarantine[group_id] or g.intent or passengers.occupied(g) then return nil, "route_in_use" end
+        if not stationary(g) or quarantine[group_id] or g.intent or passengers.occupied(g)
+                or (g.timetable and g.timetable.enabled) then return nil, "route_in_use" end
         local result = local_copy(g, path)
         local ok, reason = validate_group(result, result.path)
         if not ok then return nil, reason end
@@ -819,6 +878,11 @@ function api.release_route(id, context)
     local ok, reason = routes.release_route(id, context)
     if not ok then
         for _, change in ipairs(changes) do remove_group(change.after); add_group(change.before) end
+    else
+        for _, change in ipairs(changes) do
+            stations.leave(change.before.id)
+            timetables.track(change.after)
+        end
     end
     return ok, reason
 end
@@ -1156,12 +1220,10 @@ stations = dofile(modpath .. "/railway_stations.lua")(api, {
     inventory = luantorio.railway_player_inventory,
 })
 
-function api.request_departure(id, target, context)
-    local g = store.groups[id]
-    local route, reason = group_guard(g, context, true)
-    if not route then return nil, reason end
-    local ok
-    ok, reason = validate_group(g, route)
+local function depart(g, route, target, direction, execution, fence)
+    local id = g.id
+    local prior = g.timetable
+    local ok, reason = validate_group(g, route)
     if not ok then return nil, reason end
     local local_run = not route.id
     if local_run and target ~= nil then return nil, "route_required" end
@@ -1181,13 +1243,27 @@ function api.request_departure(id, target, context)
     else
         result = table.copy(g)
     end
+    result.direction = direction
     local goal = local_run and forward_limit(result, route) or destination(result, route, target)
     if not goal or (goal - result.distance) * result.direction <= 1e-8 then return nil, "invalid_destination" end
-    ok, reason = live_guard(result, route)
-    if not ok and (local_run or (reason ~= "unavailable_map" and reason ~= "map_unavailable"
+    if execution then
+        local key = "railway:timetable:" .. id
+        ok, reason = verify(result, route, result.distance, result.distance, reader_for(g, false, key), {},
+            {remaining = 40000}, true)
+        if ok then loading.cancel_data(key) end
+    else
+        ok, reason = live_guard(result, route)
+    end
+    if not ok and (execution or local_run or (reason ~= "unavailable_map" and reason ~= "map_unavailable"
             and reason ~= "waiting_for_map")) then return nil, reason end
+    if fence then
+        ok, reason = fence()
+        if not ok then return nil, reason end
+    end
+    if store.groups[id] ~= g or g.timetable ~= prior or not stationary(g) then return nil, "stale_generation" end
     result.goal, result.state, result.reason, result.service_stop = goal, "preparing", nil, nil
     result.station_arrival = nil
+    result.timetable = execution
     store.groups[id] = result
     ok, reason = commit()
     if not ok then store.groups[id] = g; return nil, reason end
@@ -1197,12 +1273,83 @@ function api.request_departure(id, target, context)
     return true
 end
 
+function api.request_departure(id, target, context)
+    local g = store.groups[id]
+    local route, reason = group_guard(g, context, true)
+    if not route then return nil, reason end
+    if g.timetable then return nil, "timetable_manual_mode" end
+    return depart(g, route, target, g.direction)
+end
+
+local function timetable_available(g)
+    if failure then return nil, failure end
+    if store.groups[g.id] ~= g then return nil, "stale_generation" end
+    if quarantine[g.id] or g.intent or luantorio.railway_player_inventory.is_busy(g.owner) then
+        return nil, quarantine[g.id] or (g.intent and "ambiguous_transaction" or "inventory_conflict")
+    end
+    if not core.check_player_privs(g.owner, "interact") then return nil, "owner_denied" end
+    return true
+end
+
+timetables = dofile(modpath .. "/railway_timetables.lua")(api, {
+    store = store, routes = routes, stations = stations, definitions = definitions,
+    actor = actor, authorized = authorized, allocate = allocate, commit = commit,
+    failure = function() return failure end,
+    changed = function() dirty = true end,
+    available = timetable_available, stationary = stationary, guard = group_guard,
+    propulsion = propulsion, cargo_slots = cargo_slots, decode = inventory.decode, fuel_space = fuel.space,
+    path_in_use = path_in_use, replace = change_group,
+    safe = function(g, offline, reader)
+        local ok, reason = timetable_available(g)
+        if not ok then return nil, reason end
+        local path = group_path(g)
+        if not reader then return live_guard(g, path) end
+        return verify(g, path, g.distance, g.distance, reader, {}, {remaining = 40000}, offline)
+    end,
+    profile = function(g, route, distance, budget)
+        return geometry.verify_profile(route, distance, distance, g.vehicles, definitions, budget)
+    end,
+    align = function(g, path, target)
+        if passengers.occupied(g) then return nil, "passenger_recovery" end
+        local result, reason
+        if path == target then
+            result = table.copy(g)
+        else
+            if path.parking_only then return nil, "route_alignment" end
+            result, reason = rebase(g, path, target, false)
+            if not result then return nil, reason end
+            result.generation = g.generation + 1
+        end
+        local ok
+        ok, reason = live_guard(result, target)
+        if not ok then return nil, reason end
+        result.goal, result.service_stop, result.state, result.reason, result.station_arrival =
+            nil, nil, "stopped", nil, nil
+        return result
+    end,
+    riding = function(g, context)
+        return actor(context) and context.passenger_vehicle
+            and passengers.seated_in(context.player, context.passenger_vehicle, g)
+    end,
+    depart = function(g, route, goal, direction, execution, fence)
+        local ok, reason = timetable_available(g)
+        if not ok then return nil, reason end
+        if not stationary(g) or not g.timetable or not g.timetable.enabled
+                or g.timetable.id ~= execution.id or g.timetable.revision ~= execution.revision
+                or g.generation ~= execution.generation or group_path(g) ~= route
+                or route.revision ~= g.revision then return nil, "stale_timetable_assignment" end
+        return depart(g, route, goal, direction, execution, fence)
+    end,
+})
+dofile(modpath .. "/railway_timetable_ui.lua")
+
 function api.push_vehicle(id, context)
     local checked, denied = api.check_vehicle_access(id, context, 5, true)
     if not checked then return nil, denied end
     local player = context.player
     if not player:get_wielded_item():is_empty() then return nil, "empty_hand_required" end
     local member, g = lookup(id)
+    if g.timetable then return nil, "timetable_manual_mode" end
     for _, vehicle in ipairs(g.vehicles) do
         if passengers.reserved(vehicle) then return nil, "seat_claimed" end
     end
@@ -1252,6 +1399,7 @@ function api.request_reverse(id, context)
     local g = store.groups[id]
     local route, reason = group_guard(g, context, true)
     if not route then return nil, reason end
+    if g.timetable then return nil, "timetable_manual_mode" end
     local ok
     ok, reason = live_guard(g, route)
     if not ok then return nil, reason end
@@ -1265,13 +1413,29 @@ function api.request_stop(id, context)
     local g = store.groups[id]
     local route, reason = group_guard(g, context, false)
     if not route then return nil, reason end
-    if not active[id] then return true end
-    if g.speed == 0 then
-        stopped(g, "stopped")
-    else
-        g.service_stop, g.state = true, "braking"
+    local x, run = g.timetable, active[id]
+    if not run and not (x and x.enabled) then return true end
+    local state, service_stop, hand_push = g.state, g.service_stop, g.hand_push
+    local enabled = x and x.enabled
+    if x then x.enabled = false end
+    if run then
+        g.service_stop = true
+        g.state = g.speed == 0 and "stopped" or "braking"
+        if g.speed == 0 then g.hand_push = nil end
     end
-    return commit()
+    local ok
+    ok, reason = commit()
+    if not ok then
+        if x then x.enabled = enabled end
+        g.state, g.service_stop, g.hand_push = state, service_stop, hand_push
+        return nil, reason
+    end
+    if run and g.speed == 0 then
+        active[id] = nil
+        loading.cancel_data("railway:" .. id)
+    end
+    timetables.track(g)
+    return true
 end
 
 local function track_cap(route, index, dir, p)
@@ -1325,10 +1489,11 @@ local function extend_local_run(g, run)
     dirty = true
 end
 
-local function advance(id, dt)
+local function advance(id, dt, now)
     if failure then return end
     local g, run = store.groups[id], active[id]
     if passengers.paused(id) then return end
+    if g.service_stop and g.speed == 0 then stopped(g, "stopped"); return end
     local route = group_path(g)
     local held = route and route.id and routes.is_held(route.id)
     if held == "reservation_rebuilding" then return end
@@ -1336,6 +1501,17 @@ local function advance(id, dt)
             or held or g.intent then
         stopped(g, "recovery", held or "route_unavailable")
         return
+    end
+    if g.timetable and not g.service_stop then
+        local ok, reason = timetables.travel(g, now)
+        if not ok then
+            if reason == "waiting_for_map" or reason == "unavailable_map" or reason == "pending" then
+                g.speed, g.state, g.reason = 0, "preparing", reason
+            else
+                stopped(g, "blocked", reason)
+            end
+            return
+        end
     end
     local local_run = not run.push and not route.id
     local resident = run.push or local_run
@@ -1365,7 +1541,7 @@ local function advance(id, dt)
         local remaining = (goal - g.distance) * g.direction
         if remaining <= 1e-8 then
             stopped(g, resident and "stopped" or "at_station")
-            if route.id and not g.service_stop then stations.arrive(g, route) end
+            if route.id and not timetables.arrive(g) and not g.service_stop then stations.arrive(g, route) end
             return
         end
         local slice = math.min(dt, .05, .24 / (g.speed + p.acceleration * .05))
@@ -1406,7 +1582,7 @@ local function advance(id, dt)
         if active[id] ~= run or store.groups[id] ~= g then return end
         if target == goal then
             stopped(g, resident and "stopped" or "at_station")
-            if route.id and not g.service_stop then stations.arrive(g, route) end
+            if route.id and not timetables.arrive(g) and not g.service_stop then stations.arrive(g, route) end
             return
         end
         if exhausted then stopped(g, "blocked", "out_of_fuel"); return end
@@ -1641,20 +1817,30 @@ local function restore()
         end
         if intent.phase == "source_debited" then durable_intents[id] = true end
     end
+    local valid, reason = timetables.restore()
+    if not valid then
+        failure = reason
+        core.log("error", "[Luantorio] Railway timetables held: " .. failure)
+        return
+    end
     for id, g in pairs(store.groups) do
-        local was_running = not g.service_stop and not g.hand_push and (g.state == "moving" or g.state == "preparing" or g.state == "braking")
+        local had_dispatch = g.state == "moving" or g.state == "preparing" or g.state == "braking"
+        local was_running = not g.service_stop and not g.hand_push and had_dispatch
+        if g.timetable then
+            was_running = was_running and g.timetable.enabled and g.timetable.phase == "traveling"
+        end
         g.speed = 0
         if quarantine[id] or g.intent then
             stopped(g, "recovery", quarantine[id] or "ambiguous_transaction")
         elseif was_running and g.route then
             g.state = "preparing"
             active[id] = {}
-        elseif was_running or g.service_stop or g.hand_push then
+        elseif had_dispatch or g.service_stop or g.hand_push then
             g.state, g.service_stop, g.hand_push = "stopped", nil, nil
             dirty = true
         end
     end
-    local valid, reason = stations.restore()
+    valid, reason = stations.restore()
     if not valid then
         failure = reason
         core.log("error", "[Luantorio] Railway stations held: " .. failure)
@@ -1674,7 +1860,14 @@ local elapsed, checkpoint_time, sim_time, last = 0, 0, 0, ""
 local visible_time = 0
 core.register_globalstep(function(dt)
     if not frozen then return end
-    if failure then stations.suspend(); passengers.cleanup(); cargo_ui.step(); return end
+    if failure then
+        routes.suspend()
+        stations.suspend()
+        timetables.suspend()
+        passengers.cleanup()
+        cargo_ui.step()
+        return
+    end
     elapsed = elapsed + dt
     if elapsed < .05 then return end
     sim_time = sim_time + elapsed
@@ -1697,11 +1890,12 @@ core.register_globalstep(function(dt)
             local run = active[id]
             local run_dt = math.min(.25, sim_time - (run.last or sim_time - .05))
             run.last, last = sim_time, id
-            advance(id, run_dt)
+            advance(id, run_dt, sim_time)
             if core.get_us_time() - started > 16000 then break end
         end
     end
     stations.step(sim_time)
+    if not failure then timetables.step(sim_time) end
     passengers.step(visible_time >= .2, quarantine)
     minecart_projection.step(step)
     cargo_ui.step()
@@ -1737,6 +1931,7 @@ function api.get_statistics()
     copy.groups, copy.active = count(store.groups), count(active)
     copy.maploading, copy.routes = loading.get_data_statistics(), routes.get_statistics()
     copy.geometry = geometry.get_statistics()
+    copy.timetables = timetables.statistics()
     copy.entity_count = passengers.entity_count()
     copy.passengers = passengers.statistics()
     copy.failure = failure

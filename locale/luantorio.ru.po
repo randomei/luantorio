@@ -3229,3 +3229,471 @@ msgstr "Автозаправка отключена"
 #: railway_station_ui.lua
 msgid "Enter a station name of up to 96 UTF-8 bytes"
 msgstr "Введите название станции длиной до 96 байт в UTF-8"
+
+#: railway_timetable_ui.lua:8
+msgid "Single Journey"
+msgstr "Один рейс"
+
+#: railway_timetable_ui.lua:8
+msgid "Repeat Timetable"
+msgstr "Повторять расписание"
+
+#: railway_timetable_ui.lua:8
+msgid "Shuttle"
+msgstr "Челночный маршрут"
+
+#: railway_timetable_ui.lua:11
+msgid "Wait for time"
+msgstr "Ожидание по таймеру"
+
+#: railway_timetable_ui.lua:11
+msgid "Full Cargo"
+msgstr "Полная загрузка"
+
+#: railway_timetable_ui.lua:11
+msgid "Empty Cargo"
+msgstr "Пустой грузовой отсек"
+
+#: railway_timetable_ui.lua:12
+msgid "Fuel target"
+msgstr "Уровень топлива"
+
+#: railway_timetable_ui.lua:12
+msgid "Manual departure"
+msgstr "Ручное отправление"
+
+#: railway_timetable_ui.lua:15
+msgid "Enter a timetable name of up to 96 UTF-8 bytes"
+msgstr "Введите название расписания длиной до 96 байт UTF-8"
+
+#: railway_timetable_ui.lua:16
+msgid "A timetable needs 2 to 16 stops"
+msgstr "В расписании должно быть от 2 до 16 остановок"
+
+#: railway_timetable_ui.lua:17
+msgid "Adjacent timetable stops must use different stations"
+msgstr "Соседние остановки должны быть на разных станциях"
+
+#: railway_timetable_ui.lua:18
+msgid "Select an owned station and a departure condition"
+msgstr "Выберите свою станцию и условие отправления"
+
+#: railway_timetable_ui.lua:19
+msgid "Select an operating mode"
+msgstr "Выберите режим движения"
+
+#: railway_timetable_ui.lua:20
+msgid "Enter a whole number from 0 to 3600 seconds"
+msgstr "Введите целое число секунд от 0 до 3600"
+
+#: railway_timetable_ui.lua:21
+msgid "Enter a whole fuel percentage from 1 to 100"
+msgstr "Введите целый процент топлива от 1 до 100"
+
+#: railway_timetable_ui.lua:22
+msgid "The timetable registry is full"
+msgstr "Достигнут предел числа расписаний"
+
+#: railway_timetable_ui.lua:23
+msgid "The timetable changed. Review the current revision"
+msgstr "Расписание изменилось. Проверьте текущую версию"
+
+#: railway_timetable_ui.lua:24
+msgid "The timetable changed. Reset or reassign it before starting"
+msgstr "Расписание изменилось. Перед запуском сбросьте рейс или назначьте расписание заново"
+
+#: railway_timetable_ui.lua:25
+msgid "Compile the saved timetable before assigning it"
+msgstr "Перед назначением постройте путь по сохранённому расписанию"
+
+#: railway_timetable_ui.lua:26
+msgid "Compilation is already in progress"
+msgstr "Путь уже строится"
+
+#: railway_timetable_ui.lua:27
+msgid "The stations are too close for this consist or its approach"
+msgstr "Станции расположены слишком близко для этого состава или направления подхода"
+
+#: railway_timetable_ui.lua:28
+msgid "This timetable requires a freight minecart"
+msgstr "Для этого расписания нужна грузовая вагонетка"
+
+#: railway_timetable_ui.lua:29
+msgid "Reset the completed timetable before starting again"
+msgstr "Сбросьте завершённый рейс перед новым запуском"
+
+#: railway_timetable_ui.lua:30
+msgid "Select a timetable for this train"
+msgstr "Выберите расписание для этого поезда"
+
+#: railway_timetable_ui.lua:31
+msgid "The scheduled leg was interrupted"
+msgstr "Движение к очередной остановке прервано"
+
+#: railway_timetable_ui.lua:32
+msgid "Depart requires an active stop with station service"
+msgstr "Для отправления поезд должен обслуживаться на текущей остановке"
+
+#: railway_timetable_ui.lua:33
+msgid "Select Local Travel or Manual Route to use manual movement controls"
+msgstr "Для ручного управления выберите местное движение или ручной маршрут"
+
+#: railway_timetable_ui.lua:34
+msgid "Stop and pause automatic operation first"
+msgstr "Сначала остановите поезд и приостановите автоматическое движение"
+
+#: railway_timetable_ui.lua:35
+msgid "Waiting for the timer"
+msgstr "Ожидание окончания таймера"
+
+#: railway_timetable_ui.lua:36
+msgid "Waiting for full cargo slots"
+msgstr "Ожидание полной загрузки"
+
+#: railway_timetable_ui.lua:37
+msgid "Waiting for empty cargo slots"
+msgstr "Ожидание полной разгрузки"
+
+#: railway_timetable_ui.lua:38
+msgid "Waiting for the owner to depart"
+msgstr "Ожидание команды отправления от владельца"
+
+#: railway_timetable_ui.lua:39
+msgid "Waiting for the fuel target"
+msgstr "Ожидание заданного уровня топлива"
+
+#: railway_timetable_ui.lua:40
+msgid "Another train has station service"
+msgstr "Станция обслуживает другой поезд"
+
+#: railway_timetable_ui.lua:41
+msgid "Waiting for station service"
+msgstr "Ожидание обслуживания на станции"
+
+#: railway_timetable_ui.lua:42
+msgid "A required station marker is outside the compiled path"
+msgstr "Отметка одной из станций находится вне построенного пути"
+
+#: railway_timetable_ui.lua:43
+msgid "A station was rotated. Compile the timetable again"
+msgstr "Станция перенаправлена. Постройте путь заново"
+
+#: railway_timetable_ui.lua:44
+msgid "The train needs a new verified arrival at this stop"
+msgstr "Требуется заново подтвердить прибытие поезда на эту остановку"
+
+#: railway_timetable_ui.lua:45
+msgid "A required station placement is missing"
+msgstr "Одна из станций расписания отсутствует"
+
+#: railway_timetable_ui.lua:46
+msgid "The selected stations are on disconnected tracks"
+msgstr "Выбранные станции находятся на разъединённых путях"
+
+#: railway_timetable_ui.lua:47
+msgid "Closed-loop tracks are unsupported"
+msgstr "Замкнутые железнодорожные пути не поддерживаются"
+
+#: railway_timetable_ui.lua:48
+msgid "Track discovery exceeded the railway length limit"
+msgstr "Поиск пути превысил допустимую длину"
+
+#: railway_timetable_ui.lua:49
+msgid "The railway path or compilation limit has been reached"
+msgstr "Достигнут предел числа путей или заданий на построение"
+
+#: railway_timetable_ui.lua:50
+msgid "Path compilation timed out while checking the track"
+msgstr "Истекло время проверки пути"
+
+#: railway_timetable_ui.lua:53
+msgid "The track has an ambiguous junction"
+msgstr "На пути есть развилка с неоднозначным направлением"
+
+#: railway_timetable_ui.lua:55
+msgid "The recorded route is unavailable or has changed"
+msgstr "Сохранённый маршрут недоступен или изменился"
+
+#: railway_timetable_ui.lua:57
+msgid "The locomotive needs fuel"
+msgstr "Локомотиву требуется топливо"
+
+#: railway_timetable_ui.lua:58
+msgid "Move the train onto the compiled path before assigning it"
+msgstr "Перед назначением расписания переместите поезд на построенный путь"
+
+#: railway_timetable_ui.lua:59
+msgid "The whole train must fit on the compiled path"
+msgstr "Весь состав должен помещаться на построенном пути"
+
+#: railway_timetable_ui.lua:60
+msgid "A locomotive is required"
+msgstr "Требуется локомотив"
+
+#: railway_timetable_ui.lua:61
+msgid "The owner needs interact privilege"
+msgstr "Владельцу требуется право interact"
+
+#: railway_timetable_ui.lua:62
+msgid "Timetable access denied"
+msgstr "Доступ к расписанию запрещён"
+
+#: railway_timetable_ui.lua:64
+msgid "The station or track is protected"
+msgstr "Станция или путь защищены"
+
+#: railway_timetable_ui.lua:65
+msgid "Stop the train first"
+msgstr "Сначала остановите поезд"
+
+#: railway_timetable_ui.lua:66 railway_timetable_ui.lua:67
+msgid "Railway resources need reconciliation"
+msgstr "Требуется сверка ресурсов железной дороги"
+
+#: railway_timetable_ui.lua:68
+msgid "The railway identity limit has been reached"
+msgstr "Достигнут предел числа идентификаторов железной дороги"
+
+#: railway_timetable_ui.lua:69
+msgid "The consist has changed"
+msgstr "Состав поезда изменился"
+
+#: railway_timetable_ui.lua:74
+msgid "Ready to start"
+msgstr "Готов к запуску"
+
+#: railway_timetable_ui.lua:74
+msgid "Traveling"
+msgstr "В пути"
+
+#: railway_timetable_ui.lua:74
+msgid "Verifying arrival"
+msgstr "Проверка прибытия"
+
+#: railway_timetable_ui.lua:75
+msgid "At scheduled stop"
+msgstr "На остановке по расписанию"
+
+#: railway_timetable_ui.lua:75
+msgid "Journey completed"
+msgstr "Рейс завершён"
+
+#: railway_timetable_ui.lua:78
+msgid "Compilation queued"
+msgstr "Построение пути в очереди"
+
+#: railway_timetable_ui.lua:78
+msgid "Assembling path"
+msgstr "Построение пути"
+
+#: railway_timetable_ui.lua:79
+msgid "Checking track"
+msgstr "Проверка пути"
+
+#: railway_timetable_ui.lua:79
+msgid "Validating station placements"
+msgstr "Проверка размещения станций"
+
+#: railway_timetable_ui.lua:80
+msgid "Path compiled"
+msgstr "Путь построен"
+
+#: railway_timetable_ui.lua:81
+msgid "Compilation cancelled"
+msgstr "Построение пути отменено"
+
+#: railway_timetable_ui.lua:81
+msgid "Compilation failed"
+msgstr "Не удалось построить путь"
+
+#: railway_timetable_ui.lua:92
+msgid "Automatic operation blocked"
+msgstr "Автоматическое движение заблокировано"
+
+#: railway_timetable_ui.lua:92
+msgid "Automatic operation paused"
+msgstr "Автоматическое движение приостановлено"
+
+#: railway_timetable_ui.lua:95
+msgid "@1 · @2 s remaining"
+msgstr "@1 · осталось @2 с"
+
+#: railway_timetable_ui.lua:97
+msgid "Current @1 · Next @2"
+msgstr "Текущая @1 · следующая @2"
+
+#: railway_timetable_ui.lua:139
+msgid "@1 · @2 · @3"
+msgstr "@1 · @2 · @3"
+
+#: railway_timetable_ui.lua:149
+msgid "Railway Timetables"
+msgstr "Железнодорожные расписания"
+
+#: railway_timetable_ui.lua:150
+msgid "New timetable"
+msgstr "Новое расписание"
+
+#: railway_timetable_ui.lua:152
+msgid "@1 (#@2)"
+msgstr "@1 (№@2)"
+
+#: railway_timetable_ui.lua:156
+msgid "Timetable name"
+msgstr "Название расписания"
+
+#: railway_timetable_ui.lua:157
+msgid "Save"
+msgstr "Сохранить"
+
+#: railway_timetable_ui.lua:157
+msgid "Create timetable"
+msgstr "Создать расписание"
+
+#: railway_timetable_ui.lua:160
+msgid "Compiled timetable"
+msgstr "Готовое расписание"
+
+#: railway_timetable_ui.lua:160
+msgid "Timetable draft"
+msgstr "Черновик расписания"
+
+#: railway_timetable_ui.lua:162
+msgid "@1 · @2 · @3 rails checked"
+msgstr "@1 · @2 · проверено рельсов: @3"
+
+#: railway_timetable_ui.lua:168
+msgid "Operating mode"
+msgstr "Режим движения"
+
+#: railway_timetable_ui.lua:181
+msgid "Wait @1 s"
+msgstr "Ждать @1 с"
+
+#: railway_timetable_ui.lua:183
+msgid "Fuel @1%"
+msgstr "Топливо @1%"
+
+#: railway_timetable_ui.lua:187
+msgid "Scheduled stops"
+msgstr "Остановки по расписанию"
+
+#: railway_timetable_ui.lua:188
+msgid "Owned stations"
+msgstr "Ваши станции"
+
+#: railway_timetable_ui.lua:191
+msgid "Move up"
+msgstr "Переместить вверх"
+
+#: railway_timetable_ui.lua:192
+msgid "Move down"
+msgstr "Переместить вниз"
+
+#: railway_timetable_ui.lua:193
+msgid "Remove stop"
+msgstr "Убрать остановку"
+
+#: railway_timetable_ui.lua:194
+msgid "Add station"
+msgstr "Добавить станцию"
+
+#: railway_timetable_ui.lua:199
+msgid "Departure condition"
+msgstr "Условие отправления"
+
+#: railway_timetable_ui.lua:203
+msgid "Seconds (0–3600)"
+msgstr "Секунды (0–3600)"
+
+#: railway_timetable_ui.lua:203
+msgid "Fuel percent (1–100)"
+msgstr "Топливо в процентах (1–100)"
+
+#: railway_timetable_ui.lua:206
+msgid "Set condition"
+msgstr "Задать условие"
+
+#: railway_timetable_ui.lua:210
+msgid "Cancel compilation"
+msgstr "Отменить построение"
+
+#: railway_timetable_ui.lua:210
+msgid "Compile saved path"
+msgstr "Построить путь"
+
+#: railway_timetable_ui.lua:212
+msgid "Confirm deletion"
+msgstr "Подтвердить удаление"
+
+#: railway_timetable_ui.lua:212
+msgid "Delete"
+msgstr "Удалить"
+
+#: railway_timetable_ui.lua:302
+msgid "Compiling the saved timetable"
+msgstr "Построение пути по сохранённому расписанию"
+
+#: railway_timetable_ui.lua:329
+msgid "Timetable saved"
+msgstr "Расписание сохранено"
+
+#: locomotive.lua:580
+msgid "Automatic Timetable"
+msgstr "Движение по расписанию"
+
+#: locomotive.lua:580
+msgid "Manual Route"
+msgstr "Ручной маршрут"
+
+#: locomotive.lua:580 locomotive.lua:595
+msgid "Local Travel"
+msgstr "Местное движение"
+
+#: locomotive.lua:605
+msgid "Compiled"
+msgstr "Путь построен"
+
+#: locomotive.lua:605
+msgid "Draft"
+msgstr "Черновик"
+
+#: locomotive.lua:603
+msgid "@1 (#@2) · @3"
+msgstr "@1 (№@2) · @3"
+
+#: locomotive.lua:615
+msgid "Assign timetable"
+msgstr "Назначить расписание"
+
+#: locomotive.lua:618 railway_station_ui.lua:56
+msgid "Timetables"
+msgstr "Расписания"
+
+#: locomotive.lua:623
+msgid "Start / Resume"
+msgstr "Запустить / Продолжить"
+
+#: locomotive.lua:626
+msgid "Reset Timetable"
+msgstr "Начать рейс заново"
+
+#: locomotive.lua:629
+msgid "Depart"
+msgstr "Отправить"
+
+#: locomotive.lua:630
+msgid "Depart overrides the waiting condition"
+msgstr "Отправление отменяет текущее условие ожидания"
+
+#: locomotive.lua:664
+msgid "Parked"
+msgstr "Стоянка"
+
+#: railway_timetable_ui.lua
+msgid "Map data stayed unavailable. Resume to retry"
+msgstr "Данные карты оставались недоступны. Продолжите движение для новой попытки"
+
+#: railway_timetable_ui.lua
+msgid "Station #@1"
+msgstr "Станция №@1"

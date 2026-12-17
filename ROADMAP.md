@@ -20,14 +20,14 @@ Both locomotives can haul mixed consists of freight and passenger wagons on shar
 | Minecart T1 | 1 | Available |
 | Passenger Minecart | 1 | Available |
 | Railway Station T1 with integrated coal refueling | 1 | Available |
-| Station timetable system | 1 | Planned |
+| Station timetable system | 1 | Available |
 | Minecart Loader | 1 | Planned |
 | Minecart Unloader | 1 | Planned |
 | Biofuel Locomotive | 2 | Available |
 | Minecart T2 | 2 | Available |
 | Railway Station T2 with integrated coal and Ethanol refueling | 2 | Planned |
 
-Both station tiers operate without electricity and associate automatically with the adjacent rail at the front. Named stations with stable IDs provide the stops for automatic timetables. Each station tier integrates its own refueling. Separate, scalable Minecart Loaders and Unloaders will handle cargo. [Station design](docs/architecture/railway.md#stations)
+Station T1 connects automatically to its adjacent front rail and supplies Coal during a dwell without electricity. Named stations provide stops for Single Journey, Repeat Timetable and Shuttle. Each stop can wait for time, full cargo, empty cargo, a fuel target or an owner's departure command. Players can handle cargo manually. Minecart Loaders and Unloaders will provide automatic cargo transfer, and Station T2 will supply Ethanol. [Station design](docs/architecture/railway.md#stations) · [Timetable verification](tests/tier2p10/railway_timetables/README.md)
 
 ## Railway development
 
@@ -40,7 +40,7 @@ Both station tiers operate without electricity and associate automatically with 
 | [10.1h.3](Task%2010.1h.3.md) | Passenger Minecart and passenger simplification | Implemented |
 | 10.1h.4 | Rolling Stock Integration | Substantially covered by completed tasks |
 | [10.1i.1](Task%2010.1i.1.md) | Railway Station T1 and station infrastructure | Implemented |
-| 10.1i.2 | Timetable System and Automatic Dispatch | Planned |
+| [10.1i.2](Task%2010.1i.2.md) | Timetable System and Automatic Dispatch | Implemented |
 | 10.1i.3 | Minecart Loader and Minecart Unloader | Planned |
 | 10.1i.4 | Railway Station T2 and Ethanol refueling | Planned |
 | 10.1i.5 | Automated Railway Integration and Balancing | Planned |
@@ -53,8 +53,4 @@ Both station tiers operate without electricity and associate automatically with 
 
 Task 10.1i.5 covers the remaining automated service and rolling-stock balance checks. Task 10.1j covers mixed-fleet gameplay, persistence, route and native interaction acceptance. [Railway verification index](docs/architecture/README.md#verification) · [Station T1 verification](tests/tier2p10/railway_station_t1/README.md)
 
-### Planned timetable behavior
-
-Players will create reusable named timetables by selecting an ordered list of stable station IDs. Several trains can use one timetable. Trains can make intermediate stops, pass stations omitted from the timetable and reverse as needed. The planned operating modes are Single Journey, Repeat Timetable and Shuttle. Local Travel and Manual Route remain available.
-
-Each stop can specify a timed wait, full cargo, empty cargo, refueling to a specified level or manual departure. Cargo conditions become fully operational with the corresponding loaders and unloaders. Complex branches, switches, signal blocks, closed physical loops and automatic alternate-path selection remain future work.
+Railway switches, signal blocks, closed physical loops and automatic alternate-path selection remain future work.

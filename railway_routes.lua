@@ -615,16 +615,16 @@ local function create_routes(env)
         end
         job.state, job.reason = state, reason
         job.elapsed_us = core.get_us_time() - job.start_us
-        job.route, job.reservation, job.seen, job.position = nil, nil, nil, nil
+        job.route, job.reservation, job.seen, job.position, job.plan = nil, nil, nil, nil, nil
         finished[#finished + 1] = job.id
         if #finished > history_limit then jobs[table.remove(finished, 1)] = nil end
     end
 
-    function routes.request_route(start_pos, finish_pos, context)
+    local function request_route(start_pos, finish_pos, context, plan)
         local owner = env.actor(context)
         if not owner then return nil, "owner_denied" end
-        if not valid_position(start_pos) or not valid_position(finish_pos)
-                or same_position(start_pos, finish_pos) then return nil, "invalid_position" end
+        if not valid_position(start_pos) or (not plan and (not valid_position(finish_pos)
+                or same_position(start_pos, finish_pos))) then return nil, "invalid_position" end
         local expected = context.endpoint_signatures
         if expected ~= nil then
             if type(expected) ~= "table" or not valid_signature(expected.start)
@@ -647,7 +647,8 @@ local function create_routes(env)
         local persisted, failure = env.commit()
         if not persisted then return nil, failure or "storage_failure" end
         local job = {id = id, owner = owner, state = "pending", phase = "discovering",
-            start = vector.new(start_pos), finish = vector.new(finish_pos), position = vector.new(start_pos),
+            start = vector.new(start_pos), finish = finish_pos and vector.new(finish_pos),
+            position = vector.new(start_pos), plan = plan,
             expected = expected,
             route = {owner = owner, access = "owner", revision = 1, geometry_version = geometry_version,
                 positions = {}, distances = {}, signatures = {}, has_turns = false},
@@ -657,11 +658,20 @@ local function create_routes(env)
         return id
     end
 
+    function routes.request_route(start_pos, finish_pos, context)
+        return request_route(start_pos, finish_pos, context)
+    end
+
+    function routes.request_station_path(anchor, context, prepare, publish)
+        return request_route(anchor, nil, context, {prepare = prepare, publish = publish,
+            chain = {}, cursor = 0, side = 1, remaining = 0})
+    end
+
     function routes.get_route_job(id)
         local job = jobs[id]
         if not job then return nil, "unknown_job" end
         return {id = id, owner = job.owner, state = job.state, reason = job.reason, route_id = job.route_id,
-            start = vector.new(job.start), finish = vector.new(job.finish), count = job.count,
+            start = vector.new(job.start), finish = job.finish and vector.new(job.finish), count = job.count,
             elapsed_us = job.elapsed_us, processing_us = job.processing_us}
     end
 
@@ -679,6 +689,27 @@ local function create_routes(env)
         return nil, "job_finished"
     end
 
+    local function remove_route(route)
+        local id = route.id
+        -- Rebuild/repair owns these indexes until they have been validated.
+        if rebuilding or invalid_reservation then return nil, "reservation_reconciliation" end
+        if env.in_use(id) then return nil, "route_in_use" end
+        records[id] = nil
+        local ok, err = env.commit()
+        if not ok then records[id] = route; return nil, err end
+        retire(reservations[id])
+        reservations[id], holds[id] = nil, nil
+        record_count = record_count - 1
+        reserved_positions = reserved_positions - #route.positions
+        return true
+    end
+
+    function routes.collect_station_path(id)
+        local route = records[id]
+        if not route or not route.timetable then return true end
+        return remove_route(route)
+    end
+
     function routes.release_route(id, context)
         local route = records[id]
         if not route then return nil, "unknown_route" end
@@ -689,14 +720,30 @@ local function create_routes(env)
         if not allowed then return nil, reason or "protected" end
         allowed, reason = env.authorized(route.positions[#route.positions], route.owner, false)
         if not allowed then return nil, reason or "protected" end
-        records[id] = nil
-        local ok, err = env.commit()
-        if not ok then records[id] = route; return nil, err end
-        retire(reservations[id])
-        reservations[id], holds[id] = nil, nil
-        record_count = record_count - 1
-        reserved_positions = reserved_positions - #route.positions
-        return true
+        return remove_route(route)
+    end
+
+    local function continuation(previous, neighbors)
+        if not previous then return neighbors[1], neighbors[2] end
+        if same_position(previous, neighbors[1]) then return neighbors[2] end
+        if same_position(previous, neighbors[2]) then return neighbors[1] end
+        return nil, nil, "track_changed"
+    end
+
+    local function append(route, pos, signature)
+        local i = #route.positions + 1
+        local previous = route.positions[i - 1]
+        route.positions[i], route.signatures[i] = pos, signature
+        route.distances[i] = previous and route.distances[i - 1] + distance_increment(previous, pos) or 0
+        route.has_turns = route.has_turns or is_turn(route.positions[i - 2], previous, pos) == true
+    end
+
+    local function begin_validation(job)
+        local route = job.route
+        route.length = route.distances[#route.positions]
+        route.endpoints = {start = 1, finish = #route.positions}
+        job.phase, job.at, job.seen = "validating", 1, nil
+        job.reservation = begin_reservation(job.id)
     end
 
     local function discover(job, read_node)
@@ -712,18 +759,13 @@ local function create_routes(env)
             local expected = index == 1 and job.expected.start or (is_finish and job.expected.finish)
             if expected and not matches_signature(expected, signature) then return nil, "track_changed" end
         end
-        local following
+        local following, alternate, denied = continuation(previous, neighbors)
+        if denied then return nil, denied end
         if not previous then
-            following, job.alternate = neighbors[1], neighbors[2]
+            job.alternate = alternate
             if job.alternate and vector.distance(job.alternate, job.finish) < vector.distance(following, job.finish) then
                 following, job.alternate = job.alternate, following
             end
-        elseif same_position(previous, neighbors[1]) then
-            following = neighbors[2]
-        elseif same_position(previous, neighbors[2]) then
-            following = neighbors[1]
-        else
-            return nil, "track_changed"
         end
         if not is_finish and not following then
             if not job.alternate then return nil, "endpoint_unreachable" end
@@ -736,16 +778,64 @@ local function create_routes(env)
         end
         if index > max_positions or (index == max_positions and not is_finish) then return nil, "route_too_long" end
         job.seen[key], job.count = true, index
-        route.positions[index], route.signatures[index] = pos, signature
-        route.distances[index] = previous and route.distances[index - 1] + distance_increment(previous, pos) or 0
-        route.has_turns = route.has_turns or is_turn(route.positions[index - 2], previous, pos) == true
+        append(route, pos, signature)
         if is_finish then
-            route.length = route.distances[index]
-            route.endpoints = {start = 1, finish = index}
-            job.phase, job.at, job.seen = "validating", 1, nil
-            job.reservation = begin_reservation(job.id)
+            begin_validation(job)
         else
             job.position = following
+        end
+        return true
+    end
+
+    local function discover_stations(job, read_node)
+        local plan, pos = job.plan, job.position
+        if not plan.markers then
+            local markers, reason = plan.prepare(read_node)
+            if not markers then return nil, reason end
+            plan.markers = markers
+            for _ in pairs(markers) do plan.remaining = plan.remaining + 1 end
+        end
+        local key = core.hash_node_position(pos)
+        if job.seen[key] then return nil, "route_loop" end
+        if job.count >= max_positions then return nil, "route_too_long" end
+        local signature, reason, neighbors = inspect(pos, read_node, job.owner, true)
+        if not signature then return nil, reason end
+        local at, side = plan.cursor, plan.side
+        local previous = plan.chain[at - side]
+        local following, alternate, denied = continuation(previous and previous.pos, neighbors)
+        if denied then return nil, denied end
+        if at == 0 then plan.alternate = alternate end
+        plan.chain[at] = {pos = pos, signature = signature}
+        job.seen[key], job.count = true, job.count + 1
+        if plan.markers[key] then
+            plan.remaining = plan.remaining - 1
+            plan.low = math.min(plan.low or at, at)
+            plan.high = math.max(plan.high or at, at)
+        end
+        if following then
+            job.position, plan.cursor = following, at + side
+        elseif plan.alternate then
+            job.position, plan.cursor, plan.side, plan.alternate = plan.alternate, -1, -1, nil
+        elseif plan.remaining ~= 0 then
+            return nil, "endpoint_unreachable"
+        else
+            plan.cursor = plan.low
+            job.start, job.finish = plan.chain[plan.low].pos, plan.chain[plan.high].pos
+            job.phase = "assembling"
+        end
+        return true
+    end
+
+    local function assemble(job)
+        local plan = job.plan
+        local entry = plan.chain[plan.cursor]
+        append(job.route, entry.pos, entry.signature)
+        local key = core.hash_node_position(entry.pos)
+        if plan.markers[key] then plan.markers[key] = #job.route.positions end
+        plan.cursor = plan.cursor + 1
+        if plan.cursor > plan.high then
+            plan.chain = nil
+            begin_validation(job)
         end
         return true
     end
@@ -762,10 +852,21 @@ local function create_routes(env)
         job.at = index + 1
         if index < #route.positions then return true end
 
-        route.id = env.allocate("route")
+        job.phase = "publishing"
+        return true
+    end
+
+    local function publish(job, read_node)
+        local route = job.route
+        route.id = route.id or env.allocate("route")
         if not route.id then return nil, "identity_exhausted" end
         records[route.id] = route
-        local committed, failure = env.commit()
+        local committed, failure
+        if job.plan then
+            committed, failure = job.plan.publish(route, read_node, job.plan.markers)
+        else
+            committed, failure = env.commit()
+        end
         if not committed then records[route.id] = nil; return nil, failure or "storage_failure" end
         job.reservation.id = route.id
         reservations[route.id] = job.reservation
@@ -776,6 +877,8 @@ local function create_routes(env)
         return true, "completed"
     end
 
+    local phases = {assembling = assemble, validating = validate, publishing = publish}
+
     local function advance(job, budget)
         local started = core.get_us_time()
         if started - job.start_us >= timeout then
@@ -783,12 +886,12 @@ local function create_routes(env)
             return budget
         end
         if job.changed then
-            job.at, job.changed = 1, nil
+            job.phase, job.at, job.changed = "validating", 1, nil
         end
         local function read_node(pos) return read(pos, job.load_key) end
         for _ = 1, math.min(budget, slice) do
             job.state, job.reason = job.phase, nil
-            local perform = job.phase == "discovering" and discover or validate
+            local perform = phases[job.phase] or (job.plan and discover_stations or discover)
             local ok, reason = perform(job, read_node)
             budget = budget - 1
             if not ok then
@@ -823,6 +926,10 @@ local function create_routes(env)
         end
     end
 
+    function routes.suspend()
+        for i = #active, 1, -1 do finish(table.remove(active, i), "cancelled") end
+    end
+
     function routes.get_statistics()
         local snapshot = table.copy(statistics)
         snapshot.pending_jobs = #active
@@ -837,7 +944,7 @@ local function create_routes(env)
         visit_neighbors(pos, function(entry)
             local reservation = entry.reservation
             local job = jobs[reservation.id]
-            if job and job.phase == "validating" then job.changed = true end
+            if job and (job.phase == "validating" or job.phase == "publishing") then job.changed = true end
             return false
         end, 1)
     end

@@ -108,6 +108,15 @@ return function(api, env)
         queue[#queue + 1] = entry
     end
 
+    function stations.pause(id)
+        local entry = pending[id]
+        if entry and claims[entry.station] ~= entry then stations.leave(id) end
+    end
+
+    function stations.resume(g)
+        if g.station_arrival and not pending[g.id] then enqueue(g) end
+    end
+
     local function current(entry)
         local s, g = records[entry.station], groups[entry.id]
         local a = entry.arrival
@@ -121,6 +130,31 @@ return function(api, env)
         local left, right = env.extent(g)
         local offset = direction == 1 and -right or left
         return env.destination(g, route, route.distances[index] + offset)
+    end
+    stations.stopping_coordinate = stopping_coordinate
+
+    -- Private railway capabilities. Callers hold the record only for the
+    -- duration of a synchronous validation and never expose it to forms.
+    function stations.reference(id, owner, revision, read)
+        local s = records[id]
+        if not s then return nil, "station_missing" end
+        if owner ~= s.owner then return nil, "access_denied" end
+        if revision and s.revision ~= revision then return nil, "station_revision_changed" end
+        if read then
+            local node, reason = live(s, read)
+            if not node then return nil, reason end
+            local ok
+            ok, reason = connection(s, read, offline(s))
+            if not ok then return nil, reason end
+        end
+        return s, marker(s)
+    end
+
+    function stations.record_arrival(g, s, index, direction)
+        stations.leave(g.id)
+        g.station_arrival = {station = s.id, direction = direction, index = index,
+            generation = g.generation, revision = s.revision, route = g.route, route_revision = g.revision}
+        enqueue(g)
     end
 
     function stations.arrive(g, route)
@@ -147,10 +181,7 @@ return function(api, env)
         end
         chosen = chosen or unresolved
         if not chosen then return end
-        stations.leave(g.id)
-        g.station_arrival = {station = chosen.id, direction = g.direction, index = index,
-            generation = g.generation, revision = chosen.revision, route = g.route, route_revision = g.revision}
-        enqueue(g)
+        stations.record_arrival(g, chosen, index, g.direction)
     end
 
     local function valid_arrival(a)
@@ -180,7 +211,10 @@ return function(api, env)
             if valid_arrival(g.station_arrival) then ids[#ids + 1] = id else g.station_arrival = nil end
         end
         table.sort(ids)
-        for _, id in ipairs(ids) do enqueue(groups[id]) end
+        for _, id in ipairs(ids) do
+            local g = groups[id]
+            if not g.timetable or g.timetable.enabled then enqueue(g) end
+        end
         return true
     end
 
@@ -262,6 +296,7 @@ return function(api, env)
         local g = groups[id]
         local route, reason = env.group_guard(g, context, true)
         if not route then return nil, reason end
+        if g.timetable and g.timetable.enabled then return nil, "pause_timetable_first" end
         local arrival = g.station_arrival
         if not arrival then return true end
         if busy[arrival.station] then return nil, "station_busy" end
@@ -306,6 +341,21 @@ return function(api, env)
         -- Verify the occupied track as well as the marker, including protection
         -- at the locomotive when the other end of the consist is leading.
         return env.verify(g, route, g.distance, g.distance, read, {}, {remaining = 40000}, unattended)
+    end
+
+    function stations.service(g, id, index)
+        local entry = pending[g.id]
+        local s, owner
+        if entry then s, owner = current(entry) end
+        if not s or owner ~= g or s.id ~= id or entry.arrival.index ~= index then
+            return nil, "stale_arrival"
+        end
+        if claims[id] ~= entry then
+            return nil, claims[id] and "station_contended" or entry.status or "station_pending"
+        end
+        local ok, reason = docked(entry, s, g, routes.read)
+        if not ok then return nil, reason end
+        return entry, entry.status
     end
 
     local function refuel(entry, s, g, now)
@@ -358,6 +408,7 @@ return function(api, env)
                     if ok then
                         loading.cancel_data(entry.load_key)
                         waiting[s.id] = nil
+                        if claims[s.id] ~= entry then entry.epoch = (entry.epoch or 0) + 1 end
                         claims[s.id] = entry
                         entry.status = refuel(entry, s, g, now)
                     elseif reason == "waiting_for_map" then

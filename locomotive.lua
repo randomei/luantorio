@@ -75,7 +75,8 @@ local reasons = {
 
 local function reason_text(reason, profile)
     if profile and profile.reasons[reason] then return profile.reasons[reason] end
-    return reasons[reason] or S("Railway operation rejected (@1)", reason or S("Unavailable"))
+    return reasons[reason] or railway.describe_timetable_error(reason)
+        or S("Railway operation rejected (@1)", reason or S("Unavailable"))
 end
 
 local function tell(player, message)
@@ -172,12 +173,13 @@ local function show_commission(player, commission, message)
         button(parts, .55, 4.65, 2.45, "refresh", S("Refresh"))
         if commission.job then button(parts, 3.15, 4.65, 2.45, "reset", S("Reset selection")) end
     elseif commission.job then
-        local state = job and states[job.state] or S("Unavailable")
+        local state = job and (states[job.state] or (job.state == "publishing" and S("Checking track")))
+            or S("Unavailable")
         label(parts, .55, 1.25, S("@1 · @2 rails inspected", state, job and job.count or 0))
         if job and job.reason then label(parts, .55, 1.92, reason_text(job.reason)) end
         button(parts, .55, 4.65, 2.45, "refresh", S("Refresh"))
         if job and (job.state == "pending" or job.state == "discovering" or job.state == "validating"
-                or job.state == "waiting_for_map") then
+                or job.state == "publishing" or job.state == "waiting_for_map") then
             button(parts, 3.15, 4.65, 2.45, "cancel", S("Cancel"))
         else
             button(parts, 3.15, 4.65, 2.45, "reset", S("Reset selection"))
@@ -450,9 +452,17 @@ local function handle_context(player, viewer)
         passenger_vehicle = viewer.passenger_vehicle}
 end
 
-local function dispatch(group, context, fields)
+local function dispatch(group, context, fields, previous)
     if fields.stop then return railway.request_stop(group.id, context) end
-    if fields.start then return railway.request_departure(group.id, group.route and next_endpoint(group), context) end
+    if fields.start then
+        local current = group.timetable
+        if (previous and not current) or (current and (not previous or previous.id ~= current.id
+                or previous.revision ~= current.revision or previous.serial ~= current.serial)) then
+            return nil, "stale_timetable"
+        end
+        if current then return railway.start_timetable(group.id, context) end
+        return railway.request_departure(group.id, group.route and next_endpoint(group), context)
+    end
     if fields.reverse then return railway.request_reverse(group.id, context) end
 end
 
@@ -509,8 +519,10 @@ end
 local function passenger_view(player, viewer, message)
     local wagon, group = railway.get_passenger_seat(player)
     if not wagon then return nil, group end
+    viewer.dispatch_timetable = group.timetable
     local status = railway.get_status(group.id)
-    local parts = {"formspec_version[8]size[9.5,5.4]"}
+    local automatic = railway.get_timetable_status(group.id, {player = player, passenger_vehicle = wagon})
+    local parts = {automatic and "formspec_version[8]size[9.5,7.2]" or "formspec_version[8]size[9.5,5.4]"}
     label(parts, .55, .53, S("Passenger Minecart"))
     local route = group.route and railway.get_route(group.route, true)
     label(parts, .55, 1.10, route and S("Selected route @1", route_label(route)) or S("No route selected"))
@@ -541,6 +553,7 @@ local function passenger_view(player, viewer, message)
     button(parts, exit_x + 1.6, 3.32, 1.45, "refresh", S("Refresh"))
     label(parts, .55, 4.36, S("Hold Aux1 + Jump for 0.5 seconds to exit"))
     if message then label(parts, .55, 4.92, message) end
+    for i, line in ipairs(railway.timetable_status_lines(automatic)) do label(parts, .55, 5 + i * .53, line) end
     open(player, viewer, parts)
     return true
 end
@@ -567,12 +580,15 @@ local function show_locomotive(player, viewer, message)
         tell(player, reason_text(group, profile))
         return
     end
+    viewer.dispatch_timetable = group.timetable
     local parts = {"formspec_version[8]size[12,8.35]"}
     local route = group.route and railway.get_route(group.route, true)
     label(parts, .55, .52, profile.description)
     if viewer.page == "access" then show_access(player, viewer, group, message); return end
     if viewer.page == "route" then
-        label(parts, .55, 1.23, route and S("Selected route @1", route_label(route)) or S("No route selected"))
+        parts[1] = "formspec_version[8]size[12,10.75]"
+        local mode = group.timetable and S("Automatic Timetable") or route and S("Manual Route") or S("Local Travel")
+        label(parts, .55, 1.23, route and S("@1 · @2", mode, route_label(route)) or mode)
         viewer.routes = railway.get_compatible_routes(group.id, context) or {}
         if #viewer.routes > 0 then
             local index = route_picker(parts, viewer.routes, viewer.selected or group.route, .55, 2.05)
@@ -585,7 +601,47 @@ local function show_locomotive(player, viewer, message)
         else
             label(parts, .55, 2.3, S("No owned route fits this train"))
         end
-        button(parts, .55, 7.47, 2.3, "back", S("Back"))
+        if route and not viewer.passenger_vehicle then
+            button(parts, 3.2, 3.1, 2.5, "local_travel", S("Local Travel"))
+        end
+        local timetable_status = railway.get_timetable_status(group.id, context)
+        viewer.timetable_status = timetable_status
+        viewer.timetables = railway.list_timetables(context)
+        local labels = {}
+        local selected = 1
+        for i, timetable in ipairs(viewer.timetables) do
+            labels[i] = core.formspec_escape(S("@1 (#@2) · @3", timetable.name,
+                timetable.id:match("_(%d+)_") or timetable.id,
+                timetable.executable and S("Compiled") or S("Draft")))
+            if timetable.id == (viewer.timetable_choice or (timetable_status and timetable_status.id)) then
+                selected = i
+            end
+        end
+        if #labels > 0 then
+            parts[#parts + 1] = ("dropdown[.55,4;7,.68;timetable_route;%s;%d;true]"):format(
+                table.concat(labels, ","), selected)
+            viewer.timetable_choice = viewer.timetables[selected].id
+            if not viewer.passenger_vehicle then
+                button(parts, 7.8, 4, 3.65, "assign_timetable", S("Assign timetable"))
+            end
+        end
+        button(parts, .55, 4.83, 3, "edit_timetables", S("Timetables"))
+        if timetable_status then
+            for i, line in ipairs(railway.timetable_status_lines(timetable_status)) do
+                label(parts, .55, 5.34 + i * .51, line)
+            end
+            button(parts, .55, 7.22, 2.8, "start", S("Start / Resume"))
+            button(parts, 3.55, 7.22, 1.85, "stop", S("Stop"))
+            if not viewer.passenger_vehicle then
+                button(parts, 5.6, 7.22, 2.95, "reset_timetable", S("Reset Timetable"))
+            end
+            if timetable_status.enabled and timetable_status.phase == "docked" then
+                button(parts, .55, 8.08, 2.3, "depart_timetable", S("Depart"))
+                label(parts, 3.03, 8.41, S("Depart overrides the waiting condition"))
+            end
+        end
+        button(parts, .55, 9.84, 2.3, "back", S("Back"))
+        button(parts, 3.05, 9.84, 2.3, "refresh", S("Refresh"))
     elseif viewer.page == "consist" then
         label(parts, .55, 1.2, S("Consist in route order"))
         for index, member in ipairs(group.vehicles) do
@@ -614,7 +670,9 @@ local function show_locomotive(player, viewer, message)
         local state = states[status.state] or S("Unavailable")
         label(parts, 1.99, 2.42, status.reason and S("@1 · @2", state, reason_text(status.reason, profile)) or state)
         label(parts, 1.99, 2.97, route and S("Selected route @1", route_label(route)) or S("No route selected"))
-        local endpoint = route and endpoint_name(next_endpoint(group)) or S("Local track")
+        local timetable_status = railway.get_timetable_status(group.id, context)
+        local endpoint = timetable_status and (timetable_status.next_station or S("Parked"))
+            or route and endpoint_name(next_endpoint(group)) or S("Local track")
         label(parts, 1.99, 3.52, profile.canister and S("Destination @1 · Wagons @2", endpoint, wagons)
             or S("Destination @1 · Wagons @2 / @3", endpoint, wagons, profile.max_wagons))
         label(parts, 1.99, 4.62, S("Estimated level range @1 nodes", ("%.0f"):format(fuel / rate)))
@@ -636,7 +694,10 @@ local function show_locomotive(player, viewer, message)
             button(parts, 8.45, .25, 2.95, "back", S("Passenger menu"))
         end
     end
-    if message then label(parts, viewer.page and .55 or 3.75, viewer.page and 7 or 7.67, message) end
+    if message then
+        label(parts, viewer.page and .55 or 3.75,
+            viewer.page == "route" and 9.36 or viewer.page and 7 or 7.67, message)
+    end
     open(player, viewer, parts)
 end
 
@@ -662,7 +723,7 @@ local function handle_passenger(player, viewer, fields)
         if inventory_exchange.is_busy(player:get_player_name()) then
             reason = "inventory_conflict"
         else
-            ok, reason = dispatch(group, context, fields)
+            ok, reason = dispatch(group, context, fields, viewer.dispatch_timetable)
         end
     else
         return
@@ -681,11 +742,42 @@ local function handle_locomotive(player, viewer, fields)
         elseif viewer.page == "route" then
             local choice = viewer.routes[tonumber(fields.selected_route) or 0]
             if choice then viewer.selected = choice.id end
-            if fields.assign and viewer.selected and not viewer.passenger_vehicle then
-                local ok, reason = railway.assign_route(group.id, viewer.selected, context)
-                if ok then viewer.generation = railway.get_vehicle(vehicle.id).generation end
-                show_locomotive(player, viewer, not ok and reason_text(reason, profile) or nil)
+            local timetable_choice = viewer.timetables[tonumber(fields.timetable_route) or 0]
+            if timetable_choice then viewer.timetable_choice = timetable_choice.id end
+            local ok, reason
+            if fields.edit_timetables then
+                close(player, viewer)
+                railway.open_timetable_editor(player, viewer.timetable_choice)
+                return
+            elseif fields.assign and viewer.selected and not viewer.passenger_vehicle then
+                ok, reason = railway.assign_route(group.id, viewer.selected, context)
+            elseif not viewer.passenger_vehicle and fields.local_travel then
+                ok, reason = railway.use_local_travel(group.id, context)
+            elseif not viewer.passenger_vehicle and fields.assign_timetable then
+                for _, option in ipairs(viewer.timetables) do
+                    if option.id == viewer.timetable_choice then
+                        ok, reason = railway.assign_timetable(group.id, option.id, option.revision, context)
+                        break
+                    end
+                end
+            elseif fields.start or fields.stop then
+                if group.timetable or fields.stop then
+                    ok, reason = dispatch(group, context, fields, viewer.dispatch_timetable)
+                end
+            elseif fields.depart_timetable or fields.reset_timetable then
+                local previous, current = viewer.timetable_status, group.timetable
+                if not previous or not current or previous.serial ~= current.serial
+                        or previous.revision ~= current.revision or previous.leg ~= current.leg
+                        or previous.phase ~= current.phase then
+                    reason = "stale_timetable"
+                elseif fields.depart_timetable then
+                    ok, reason = railway.depart_timetable_stop(group.id, context)
+                elseif not viewer.passenger_vehicle then
+                    ok, reason = railway.reset_timetable(group.id, context)
+                end
             end
+            if ok then viewer.generation = railway.get_vehicle(vehicle.id).generation end
+            show_locomotive(player, viewer, reason and reason_text(reason, profile) or nil)
             return
         elseif viewer.page == "dispose" and fields.confirm then
             if inventory_exchange.is_busy(player:get_player_name()) then
@@ -725,7 +817,7 @@ local function handle_locomotive(player, viewer, fields)
         end
         local ok, reason
         if fields.stop or fields.start or fields.reverse then
-            ok, reason = dispatch(group, context, fields)
+            ok, reason = dispatch(group, context, fields, viewer.dispatch_timetable)
         elseif fields.refuel or fields.recover or fields.dispose or fields.pickup then
             vehicle, group = railway.check_vehicle_access(viewer.vehicle, context, reach, true)
             if not vehicle then

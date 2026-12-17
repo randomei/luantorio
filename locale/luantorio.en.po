@@ -3229,3 +3229,471 @@ msgstr "Automatic refueling disabled"
 #: railway_station_ui.lua
 msgid "Enter a station name of up to 96 UTF-8 bytes"
 msgstr "Enter a station name of up to 96 UTF-8 bytes"
+
+#: railway_timetable_ui.lua:8
+msgid "Single Journey"
+msgstr "Single Journey"
+
+#: railway_timetable_ui.lua:8
+msgid "Repeat Timetable"
+msgstr "Repeat Timetable"
+
+#: railway_timetable_ui.lua:8
+msgid "Shuttle"
+msgstr "Shuttle"
+
+#: railway_timetable_ui.lua:11
+msgid "Wait for time"
+msgstr "Wait for time"
+
+#: railway_timetable_ui.lua:11
+msgid "Full Cargo"
+msgstr "Full Cargo"
+
+#: railway_timetable_ui.lua:11
+msgid "Empty Cargo"
+msgstr "Empty Cargo"
+
+#: railway_timetable_ui.lua:12
+msgid "Fuel target"
+msgstr "Fuel target"
+
+#: railway_timetable_ui.lua:12
+msgid "Manual departure"
+msgstr "Manual departure"
+
+#: railway_timetable_ui.lua:15
+msgid "Enter a timetable name of up to 96 UTF-8 bytes"
+msgstr "Enter a timetable name of up to 96 UTF-8 bytes"
+
+#: railway_timetable_ui.lua:16
+msgid "A timetable needs 2 to 16 stops"
+msgstr "A timetable needs 2 to 16 stops"
+
+#: railway_timetable_ui.lua:17
+msgid "Adjacent timetable stops must use different stations"
+msgstr "Adjacent timetable stops must use different stations"
+
+#: railway_timetable_ui.lua:18
+msgid "Select an owned station and a departure condition"
+msgstr "Select an owned station and a departure condition"
+
+#: railway_timetable_ui.lua:19
+msgid "Select an operating mode"
+msgstr "Select an operating mode"
+
+#: railway_timetable_ui.lua:20
+msgid "Enter a whole number from 0 to 3600 seconds"
+msgstr "Enter a whole number from 0 to 3600 seconds"
+
+#: railway_timetable_ui.lua:21
+msgid "Enter a whole fuel percentage from 1 to 100"
+msgstr "Enter a whole fuel percentage from 1 to 100"
+
+#: railway_timetable_ui.lua:22
+msgid "The timetable registry is full"
+msgstr "The timetable registry is full"
+
+#: railway_timetable_ui.lua:23
+msgid "The timetable changed. Review the current revision"
+msgstr "The timetable changed. Review the current revision"
+
+#: railway_timetable_ui.lua:24
+msgid "The timetable changed. Reset or reassign it before starting"
+msgstr "The timetable changed. Reset or reassign it before starting"
+
+#: railway_timetable_ui.lua:25
+msgid "Compile the saved timetable before assigning it"
+msgstr "Compile the saved timetable before assigning it"
+
+#: railway_timetable_ui.lua:26
+msgid "Compilation is already in progress"
+msgstr "Compilation is already in progress"
+
+#: railway_timetable_ui.lua:27
+msgid "The stations are too close for this consist or its approach"
+msgstr "The stations are too close for this consist or its approach"
+
+#: railway_timetable_ui.lua:28
+msgid "This timetable requires a freight minecart"
+msgstr "This timetable requires a freight minecart"
+
+#: railway_timetable_ui.lua:29
+msgid "Reset the completed timetable before starting again"
+msgstr "Reset the completed timetable before starting again"
+
+#: railway_timetable_ui.lua:30
+msgid "Select a timetable for this train"
+msgstr "Select a timetable for this train"
+
+#: railway_timetable_ui.lua:31
+msgid "The scheduled leg was interrupted"
+msgstr "The scheduled leg was interrupted"
+
+#: railway_timetable_ui.lua:32
+msgid "Depart requires an active stop with station service"
+msgstr "Depart requires an active stop with station service"
+
+#: railway_timetable_ui.lua:33
+msgid "Select Local Travel or Manual Route to use manual movement controls"
+msgstr "Select Local Travel or Manual Route to use manual movement controls"
+
+#: railway_timetable_ui.lua:34
+msgid "Stop and pause automatic operation first"
+msgstr "Stop and pause automatic operation first"
+
+#: railway_timetable_ui.lua:35
+msgid "Waiting for the timer"
+msgstr "Waiting for the timer"
+
+#: railway_timetable_ui.lua:36
+msgid "Waiting for full cargo slots"
+msgstr "Waiting for full cargo slots"
+
+#: railway_timetable_ui.lua:37
+msgid "Waiting for empty cargo slots"
+msgstr "Waiting for empty cargo slots"
+
+#: railway_timetable_ui.lua:38
+msgid "Waiting for the owner to depart"
+msgstr "Waiting for the owner to depart"
+
+#: railway_timetable_ui.lua:39
+msgid "Waiting for the fuel target"
+msgstr "Waiting for the fuel target"
+
+#: railway_timetable_ui.lua:40
+msgid "Another train has station service"
+msgstr "Another train has station service"
+
+#: railway_timetable_ui.lua:41
+msgid "Waiting for station service"
+msgstr "Waiting for station service"
+
+#: railway_timetable_ui.lua:42
+msgid "A required station marker is outside the compiled path"
+msgstr "A required station marker is outside the compiled path"
+
+#: railway_timetable_ui.lua:43
+msgid "A station was rotated. Compile the timetable again"
+msgstr "A station was rotated. Compile the timetable again"
+
+#: railway_timetable_ui.lua:44
+msgid "The train needs a new verified arrival at this stop"
+msgstr "The train needs a new verified arrival at this stop"
+
+#: railway_timetable_ui.lua:45
+msgid "A required station placement is missing"
+msgstr "A required station placement is missing"
+
+#: railway_timetable_ui.lua:46
+msgid "The selected stations are on disconnected tracks"
+msgstr "The selected stations are on disconnected tracks"
+
+#: railway_timetable_ui.lua:47
+msgid "Closed-loop tracks are unsupported"
+msgstr "Closed-loop tracks are unsupported"
+
+#: railway_timetable_ui.lua:48
+msgid "Track discovery exceeded the railway length limit"
+msgstr "Track discovery exceeded the railway length limit"
+
+#: railway_timetable_ui.lua:49
+msgid "The railway path or compilation limit has been reached"
+msgstr "The railway path or compilation limit has been reached"
+
+#: railway_timetable_ui.lua:50
+msgid "Path compilation timed out while checking the track"
+msgstr "Path compilation timed out while checking the track"
+
+#: railway_timetable_ui.lua:53
+msgid "The track has an ambiguous junction"
+msgstr "The track has an ambiguous junction"
+
+#: railway_timetable_ui.lua:55
+msgid "The recorded route is unavailable or has changed"
+msgstr "The recorded route is unavailable or has changed"
+
+#: railway_timetable_ui.lua:57
+msgid "The locomotive needs fuel"
+msgstr "The locomotive needs fuel"
+
+#: railway_timetable_ui.lua:58
+msgid "Move the train onto the compiled path before assigning it"
+msgstr "Move the train onto the compiled path before assigning it"
+
+#: railway_timetable_ui.lua:59
+msgid "The whole train must fit on the compiled path"
+msgstr "The whole train must fit on the compiled path"
+
+#: railway_timetable_ui.lua:60
+msgid "A locomotive is required"
+msgstr "A locomotive is required"
+
+#: railway_timetable_ui.lua:61
+msgid "The owner needs interact privilege"
+msgstr "The owner needs interact privilege"
+
+#: railway_timetable_ui.lua:62
+msgid "Timetable access denied"
+msgstr "Timetable access denied"
+
+#: railway_timetable_ui.lua:64
+msgid "The station or track is protected"
+msgstr "The station or track is protected"
+
+#: railway_timetable_ui.lua:65
+msgid "Stop the train first"
+msgstr "Stop the train first"
+
+#: railway_timetable_ui.lua:66 railway_timetable_ui.lua:67
+msgid "Railway resources need reconciliation"
+msgstr "Railway resources need reconciliation"
+
+#: railway_timetable_ui.lua:68
+msgid "The railway identity limit has been reached"
+msgstr "The railway identity limit has been reached"
+
+#: railway_timetable_ui.lua:69
+msgid "The consist has changed"
+msgstr "The consist has changed"
+
+#: railway_timetable_ui.lua:74
+msgid "Ready to start"
+msgstr "Ready to start"
+
+#: railway_timetable_ui.lua:74
+msgid "Traveling"
+msgstr "Traveling"
+
+#: railway_timetable_ui.lua:74
+msgid "Verifying arrival"
+msgstr "Verifying arrival"
+
+#: railway_timetable_ui.lua:75
+msgid "At scheduled stop"
+msgstr "At scheduled stop"
+
+#: railway_timetable_ui.lua:75
+msgid "Journey completed"
+msgstr "Journey completed"
+
+#: railway_timetable_ui.lua:78
+msgid "Compilation queued"
+msgstr "Compilation queued"
+
+#: railway_timetable_ui.lua:78
+msgid "Assembling path"
+msgstr "Assembling path"
+
+#: railway_timetable_ui.lua:79
+msgid "Checking track"
+msgstr "Checking track"
+
+#: railway_timetable_ui.lua:79
+msgid "Validating station placements"
+msgstr "Validating station placements"
+
+#: railway_timetable_ui.lua:80
+msgid "Path compiled"
+msgstr "Path compiled"
+
+#: railway_timetable_ui.lua:81
+msgid "Compilation cancelled"
+msgstr "Compilation cancelled"
+
+#: railway_timetable_ui.lua:81
+msgid "Compilation failed"
+msgstr "Compilation failed"
+
+#: railway_timetable_ui.lua:92
+msgid "Automatic operation blocked"
+msgstr "Automatic operation blocked"
+
+#: railway_timetable_ui.lua:92
+msgid "Automatic operation paused"
+msgstr "Automatic operation paused"
+
+#: railway_timetable_ui.lua:95
+msgid "@1 · @2 s remaining"
+msgstr "@1 · @2 s remaining"
+
+#: railway_timetable_ui.lua:97
+msgid "Current @1 · Next @2"
+msgstr "Current @1 · Next @2"
+
+#: railway_timetable_ui.lua:139
+msgid "@1 · @2 · @3"
+msgstr "@1 · @2 · @3"
+
+#: railway_timetable_ui.lua:149
+msgid "Railway Timetables"
+msgstr "Railway Timetables"
+
+#: railway_timetable_ui.lua:150
+msgid "New timetable"
+msgstr "New timetable"
+
+#: railway_timetable_ui.lua:152
+msgid "@1 (#@2)"
+msgstr "@1 (#@2)"
+
+#: railway_timetable_ui.lua:156
+msgid "Timetable name"
+msgstr "Timetable name"
+
+#: railway_timetable_ui.lua:157
+msgid "Save"
+msgstr "Save"
+
+#: railway_timetable_ui.lua:157
+msgid "Create timetable"
+msgstr "Create timetable"
+
+#: railway_timetable_ui.lua:160
+msgid "Compiled timetable"
+msgstr "Compiled timetable"
+
+#: railway_timetable_ui.lua:160
+msgid "Timetable draft"
+msgstr "Timetable draft"
+
+#: railway_timetable_ui.lua:162
+msgid "@1 · @2 · @3 rails checked"
+msgstr "@1 · @2 · @3 rails checked"
+
+#: railway_timetable_ui.lua:168
+msgid "Operating mode"
+msgstr "Operating mode"
+
+#: railway_timetable_ui.lua:181
+msgid "Wait @1 s"
+msgstr "Wait @1 s"
+
+#: railway_timetable_ui.lua:183
+msgid "Fuel @1%"
+msgstr "Fuel @1%"
+
+#: railway_timetable_ui.lua:187
+msgid "Scheduled stops"
+msgstr "Scheduled stops"
+
+#: railway_timetable_ui.lua:188
+msgid "Owned stations"
+msgstr "Owned stations"
+
+#: railway_timetable_ui.lua:191
+msgid "Move up"
+msgstr "Move up"
+
+#: railway_timetable_ui.lua:192
+msgid "Move down"
+msgstr "Move down"
+
+#: railway_timetable_ui.lua:193
+msgid "Remove stop"
+msgstr "Remove stop"
+
+#: railway_timetable_ui.lua:194
+msgid "Add station"
+msgstr "Add station"
+
+#: railway_timetable_ui.lua:199
+msgid "Departure condition"
+msgstr "Departure condition"
+
+#: railway_timetable_ui.lua:203
+msgid "Seconds (0–3600)"
+msgstr "Seconds (0–3600)"
+
+#: railway_timetable_ui.lua:203
+msgid "Fuel percent (1–100)"
+msgstr "Fuel percent (1–100)"
+
+#: railway_timetable_ui.lua:206
+msgid "Set condition"
+msgstr "Set condition"
+
+#: railway_timetable_ui.lua:210
+msgid "Cancel compilation"
+msgstr "Cancel compilation"
+
+#: railway_timetable_ui.lua:210
+msgid "Compile saved path"
+msgstr "Compile saved path"
+
+#: railway_timetable_ui.lua:212
+msgid "Confirm deletion"
+msgstr "Confirm deletion"
+
+#: railway_timetable_ui.lua:212
+msgid "Delete"
+msgstr "Delete"
+
+#: railway_timetable_ui.lua:302
+msgid "Compiling the saved timetable"
+msgstr "Compiling the saved timetable"
+
+#: railway_timetable_ui.lua:329
+msgid "Timetable saved"
+msgstr "Timetable saved"
+
+#: locomotive.lua:580
+msgid "Automatic Timetable"
+msgstr "Automatic Timetable"
+
+#: locomotive.lua:580
+msgid "Manual Route"
+msgstr "Manual Route"
+
+#: locomotive.lua:580 locomotive.lua:595
+msgid "Local Travel"
+msgstr "Local Travel"
+
+#: locomotive.lua:605
+msgid "Compiled"
+msgstr "Compiled"
+
+#: locomotive.lua:605
+msgid "Draft"
+msgstr "Draft"
+
+#: locomotive.lua:603
+msgid "@1 (#@2) · @3"
+msgstr "@1 (#@2) · @3"
+
+#: locomotive.lua:615
+msgid "Assign timetable"
+msgstr "Assign timetable"
+
+#: locomotive.lua:618 railway_station_ui.lua:56
+msgid "Timetables"
+msgstr "Timetables"
+
+#: locomotive.lua:623
+msgid "Start / Resume"
+msgstr "Start / Resume"
+
+#: locomotive.lua:626
+msgid "Reset Timetable"
+msgstr "Reset Timetable"
+
+#: locomotive.lua:629
+msgid "Depart"
+msgstr "Depart"
+
+#: locomotive.lua:630
+msgid "Depart overrides the waiting condition"
+msgstr "Depart overrides the waiting condition"
+
+#: locomotive.lua:664
+msgid "Parked"
+msgstr "Parked"
+
+#: railway_timetable_ui.lua
+msgid "Map data stayed unavailable. Resume to retry"
+msgstr "Map data stayed unavailable. Resume to retry"
+
+#: railway_timetable_ui.lua
+msgid "Station #@1"
+msgstr "Station #@1"
