@@ -2,6 +2,8 @@
 
 [Architecture index](README.md)
 
+Current railway station results are tracked with the [Railway Station T1 verification fixture](../../tests/tier2p10/railway_station_t1/README.md).
+
 ## 16. Verification
 
 The original cache and conveyor checks used Luanti 5.17.0. They covered stack preservation, the 100-cache boundary, automated transfer and rebuilding across an initially unloaded mapblock after restart.

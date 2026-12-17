@@ -45,6 +45,11 @@ core.register_tool("luantorio:wrench", {
         end
         local pos, node, name = target(user, pointed)
         if not pos then return stack end
+        if node.name == "luantorio:railway_station_t1" then
+            local ok, reason = luantorio.railway.rotate_station(pos, user)
+            if not ok then core.chat_send_player(name, luantorio.railway.describe_station_error(reason)) end
+            return stack
+        end
         if luantorio.quarry_regions and luantorio.quarry_regions.is_marker(node.name) then
             luantorio.quarry.pick_marker(pos, user)
             return stack

@@ -12,6 +12,8 @@ The Biofuel Locomotive stacks to one and starts empty. Its 3×3 recipe uses Rein
 
 The Tier 1 Coal Locomotive stacks to one and starts empty. Craft it with Iron Plate / Iron Rod / Iron Plate, Industrial Casing / Furnace / Industrial Casing, and Bronze Bushing / Iron Gear / Bronze Bushing. The ordinary Furnace and Forge supply the early pieces. Craft Bronze Ingots from Copper and Tin and make both bushings from one Bronze Ingot in the LV Constructor. The progression fixture proves reachability with the Tier 2 production paths disabled. [Coal Locomotive verification](../../tests/tier2p10/coal_locomotive/README.md)
 
+The ordinary 3×3 recipe for one Railway Station T1 uses Iron Plate / Iron Gear / Iron Plate, Industrial Casing / Chest / Industrial Casing and Iron Plate / Bronze Bushing / Iron Plate. The Forge, ordinary recipes and LV Constructor cover the prerequisites. The progression fixture verifies the exact grid and reachability with Industrial Steel and MV production excluded. The placed station has no electrical requirement. [Station verification](../../tests/tier2p10/railway_station_t1/README.md)
+
 The opening ore-processing description records the original starter route. The current Crusher and Sieve route supersedes its direct-to-dust step. [Current recipes and migration](machines.md#22-industrial-sieve-and-ore-processing)
 
 * Lead, silver, zinc, saltpeter, and sulfur generate in newly explored Minetest Game stone. Their ores and lumps yield two dusts in the Electric Crusher. Tin recipes use Minetest Game's tin.

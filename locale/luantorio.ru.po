@@ -3081,3 +3081,151 @@ msgstr "Выйти"
 #: locomotive.lua
 msgid "Hold Aux1 + Jump for 0.5 seconds to exit"
 msgstr "Для выхода удерживайте Aux1 + прыжок 0,5 секунды"
+
+#: railway_stations.lua
+msgid "Railway Station T1"
+msgstr "Железнодорожная станция T1"
+
+#: railway_station_ui.lua
+msgid "Station access denied"
+msgstr "Доступ к станции запрещён"
+
+#: railway_station_ui.lua
+msgid "Station or track is protected"
+msgstr "Станция или путь защищены"
+
+#: railway_station_ui.lua
+msgid "Offline protection could not be verified"
+msgstr "Не удалось проверить защиту в отсутствие владельца"
+
+#: railway_station_ui.lua
+msgid "The station owner needs interact privilege"
+msgstr "Владельцу станции требуется право interact"
+
+#: railway_station_ui.lua
+msgid "The station is out of reach"
+msgstr "Станция вне досягаемости"
+
+#: railway_station_ui.lua
+msgid "Station placement is unavailable"
+msgstr "Установленная станция недоступна"
+
+#: railway_station_ui.lua
+msgid "No compatible rail in front"
+msgstr "Перед станцией нет совместимых рельсов"
+
+#: railway_station_ui.lua
+msgid "The rail needs a straight continuation"
+msgstr "Рельсам требуется прямое продолжение"
+
+#: railway_station_ui.lua
+msgid "The rail needs solid support"
+msgstr "Рельсам нужна твёрдая опора"
+
+#: railway_station_ui.lua
+msgid "The rail must run straight across the station front"
+msgstr "Перед станцией нужен прямой поперечный путь"
+
+#: railway_station_ui.lua
+msgid "The station rail has a junction"
+msgstr "У станции находится разветвление пути"
+
+#: railway_station_ui.lua
+msgid "The rail already serves another station"
+msgstr "Этот участок уже обслуживает другая станция"
+
+#: railway_station_ui.lua
+msgid "Waiting for map data"
+msgstr "Ожидание данных карты"
+
+#: railway_station_ui.lua
+msgid "The station is handling a resource transaction"
+msgstr "Станция выполняет операцию с ресурсами"
+
+#: railway_station_ui.lua
+msgid "The coal bunker is full"
+msgstr "Угольный бункер полон"
+
+#: railway_station_ui.lua
+msgid "Put ordinary Coal Lumps in your inventory"
+msgstr "Положите обычный уголь в инвентарь"
+
+#: railway_station_ui.lua
+msgid "Make room in your inventory for Coal Lumps"
+msgstr "Освободите место для угля в инвентаре"
+
+#: railway_station_ui.lua
+msgid "Railway storage needs administrator reconciliation"
+msgstr "Хранилище железной дороги требует проверки администратором"
+
+#: railway_station_ui.lua
+msgid "Railway storage could not save the change"
+msgstr "Не удалось сохранить изменение в хранилище железной дороги"
+
+#: railway_station_ui.lua
+msgid "Waiting for an arriving train"
+msgstr "Ожидание поезда"
+
+#: railway_station_ui.lua
+msgid "Refueling"
+msgstr "Заправка"
+
+#: railway_station_ui.lua
+msgid "Automatic refueling is disabled"
+msgstr "Автоматическая заправка отключена"
+
+#: railway_station_ui.lua
+msgid "This train does not use station coal"
+msgstr "Этот поезд не заправляется углём на станции"
+
+#: railway_station_ui.lua
+msgid "The coal bunker is empty"
+msgstr "Угольный бункер пуст"
+
+#: railway_station_ui.lua
+msgid "No room for another Coal Lump in the locomotive"
+msgstr "В локомотиве нет места для ещё одного куска угля"
+
+#: railway_station_ui.lua
+msgid "Station operation unavailable"
+msgstr "Операция со станцией недоступна"
+
+#: railway_station_ui.lua
+msgid "Train @1"
+msgstr "Поезд @1"
+
+#: railway_station_ui.lua
+msgid "Station name"
+msgstr "Название станции"
+
+#: railway_station_ui.lua
+msgid "Rename"
+msgstr "Переименовать"
+
+#: railway_station_ui.lua
+msgid "Rail position @1"
+msgstr "Координаты рельсов: @1"
+
+#: railway_station_ui.lua
+msgid "Coal @1 / @2"
+msgstr "Уголь: @1 / @2"
+
+#: railway_station_ui.lua
+msgid "Deposit coal"
+msgstr "Загрузить уголь"
+
+#: railway_station_ui.lua
+msgid "Recover coal"
+msgstr "Забрать уголь"
+
+#: railway_station_ui.lua
+msgid "Automatic refueling enabled"
+msgstr "Автозаправка включена"
+
+#: railway_station_ui.lua
+msgid "Automatic refueling disabled"
+msgstr "Автозаправка отключена"
+
+#: railway_station_ui.lua
+msgid "Enter a station name of up to 96 UTF-8 bytes"
+msgstr "Введите название станции длиной до 96 байт в UTF-8"

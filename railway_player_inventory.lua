@@ -8,7 +8,8 @@ end
 
 local function quarantine(name, context, operation, changes, detail, cargo, hold)
     conflicts[name] = true
-    local record = {operation = operation, vehicle = context.vehicle, generation = context.generation,
+    local record = {operation = operation, vehicle = context.vehicle, station = context.station,
+        generation = context.generation,
         route = context.route, placement = context.placement, fuel_before = context.fuel_before,
         fuel_after = context.fuel_after, cargo = cargo, detail = tostring(detail), slots = {}}
     for _, change in ipairs(changes) do

@@ -28,6 +28,7 @@ Luantorio is an industrial and logistics mod for Luanti. Its internal mod ID is 
 - Railway routes can share track. Consists own their position and vehicle resources. Seat reservations follow stable wagon IDs across offline travel and changes to the consist. Native player attachments are transient and passenger bodies are outside movement clearance. The route builder provides rider clearance. Use bounded existing-data loading, validate the full swept consist and keep rolling-stock projections transient. See [railway architecture](docs/architecture/railway.md).
 - Keep minecart ItemStacks on the stable vehicle record. Detached inventories and decorative objects are transient views. Reconcile native cargo moves after engine callbacks and preserve exact remainders for dropped-item pickup.
 - Keep Coal and Ethanol denominations in locomotive fuel adapters. Use the common distance-based solver, guarded inventory exchange, and core consist validation for both locomotives.
+- Keep station fuel in the railway checkpoint with locomotive fuel. Fence station service by placement, orientation, route and consist identity. Live map data must confirm the station ID and stopping marker before any automatic transfer.
 
 ## Protection and lifecycle
 

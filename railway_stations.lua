@@ -1,0 +1,604 @@
+-- Station records and fuel share the consist checkpoint. Claims and indexes
+-- are rebuilt from verified placements and completed arrivals.
+return function(api, env)
+    local S = core.get_translator("luantorio")
+    local loading, routes = luantorio.maploading, env.routes
+    local records, groups = env.records, env.groups
+    local node_name, item = "luantorio:railway_station_t1", "default:coal_lump"
+    local default_name = "Railway Station T1"
+    local capacity, rate, reach = 99, 4, 6
+    local by_position, by_rail = {}, {}
+    local queue, pending, claims, waiting, busy = {}, {}, {}, {}, {}
+    local stations = {}
+
+    local function hash(pos)
+        return core.hash_node_position(pos)
+    end
+
+    local function rear(s)
+        return core.facedir_to_dir(s.param2)
+    end
+
+    local function marker(s)
+        return vector.subtract(s.pos, rear(s))
+    end
+
+    local function ordinal(id)
+        return type(id) == "string" and tonumber(id:match("^station_(%d+)_%x+$"))
+    end
+
+    local function index(s, add)
+        local key, rail = hash(s.pos), hash(marker(s))
+        if add then
+            by_position[key] = s.id
+            by_rail[rail] = by_rail[rail] or {}
+            by_rail[rail][s.id] = true
+        else
+            if by_position[key] == s.id then by_position[key] = nil end
+            by_rail[rail][s.id] = nil
+            if not next(by_rail[rail]) then by_rail[rail] = nil end
+        end
+    end
+
+    local function live(s, read)
+        if by_position[hash(s.pos)] ~= s.id or records[s.id] ~= s then return nil, "station_missing" end
+        local node, reason = read(s.pos)
+        if not node then return nil, reason end
+        if node.name ~= node_name or node.param2 ~= s.param2
+                or core.get_meta(s.pos):get_string("railway_station_id") ~= s.id then
+            return nil, "station_missing"
+        end
+        return node
+    end
+
+    local function at(pos)
+        if not loading.valid_position(pos) then return end
+        return records[by_position[hash(pos)]]
+    end
+
+    local function offline(s)
+        return not core.get_player_by_name(s.owner)
+    end
+
+    local function track(s, read, unattended)
+        return routes.station_track(marker(s), vector.multiply(rear(s), -1), read, s.owner, unattended)
+    end
+
+    local function connection(s, read, unattended, rotating)
+        local ok, reason = env.authorized(s.pos, s.owner, unattended)
+        if not ok then return nil, reason end
+        ok, reason = track(s, read, unattended)
+        if not ok then return nil, reason end
+        for other_id in pairs(by_rail[hash(marker(s))] or {}) do
+            if other_id ~= s.id and (rotating or ordinal(other_id) < ordinal(s.id)) then
+                local other = records[other_id]
+                local node, denied = live(other, read)
+                if not node and denied ~= "station_missing" then return nil, denied end
+                if node and env.authorized(other.pos, other.owner, offline(other))
+                        and track(other, read, offline(other)) then
+                    return nil, "rail_in_use"
+                end
+            end
+        end
+        return true
+    end
+
+    local function release(entry)
+        if claims[entry.station] == entry then claims[entry.station] = nil end
+        if waiting[entry.station] == entry then waiting[entry.station] = nil end
+        entry.last, entry.credit, entry.status = nil, 0, nil
+        loading.cancel_data(entry.load_key)
+    end
+
+    function stations.leave(id)
+        local entry = pending[id]
+        if not entry then return end
+        release(entry)
+        pending[id] = nil
+        for i, current in ipairs(queue) do
+            if current == entry then table.remove(queue, i); break end
+        end
+    end
+
+    local function enqueue(g)
+        local arrival = g.station_arrival
+        local entry = {id = g.id, station = arrival.station, arrival = arrival,
+            load_key = "railway:station:" .. g.id, credit = 0}
+        pending[g.id] = entry
+        queue[#queue + 1] = entry
+    end
+
+    local function current(entry)
+        local s, g = records[entry.station], groups[entry.id]
+        local a = entry.arrival
+        if env.failure() or not s or not g or g.station_arrival ~= a or a.revision ~= s.revision
+                or a.generation ~= g.generation or a.route ~= g.route or a.route_revision ~= g.revision
+                or g.owner ~= s.owner or g.intent or env.quarantined(g) then return end
+        return s, g
+    end
+
+    local function stopping_coordinate(g, route, index, direction)
+        local left, right = env.extent(g)
+        local offset = direction == 1 and -right or left
+        return env.destination(g, route, route.distances[index] + offset)
+    end
+
+    function stations.arrive(g, route)
+        local left, right = env.extent(g)
+        local leading = g.distance + (g.direction == 1 and right or -left)
+        local index = env.coordinate_index(route, leading)
+        if route.distances[index + 1] and math.abs(route.distances[index + 1] - leading) <= 1e-8 then
+            index = index + 1
+        end
+        if math.abs(route.distances[index] - leading) > 1e-8 then return end
+        local chosen, unresolved
+        for id in pairs(by_rail[hash(route.positions[index])] or {}) do
+            local s = records[id]
+            if s.owner == g.owner then
+                local node, reason = live(s, routes.read)
+                local connected
+                if node then connected, reason = connection(s, routes.read, offline(s)) end
+                if connected and (not chosen or ordinal(id) < ordinal(chosen.id)) then
+                    chosen = s
+                elseif reason == "unavailable_map" and (not unresolved or ordinal(id) < ordinal(unresolved.id)) then
+                    unresolved = s
+                end
+            end
+        end
+        chosen = chosen or unresolved
+        if not chosen then return end
+        stations.leave(g.id)
+        g.station_arrival = {station = chosen.id, direction = g.direction, index = index,
+            generation = g.generation, revision = chosen.revision, route = g.route, route_revision = g.revision}
+        enqueue(g)
+    end
+
+    local function valid_arrival(a)
+        return type(a) == "table" and ordinal(a.station) and (a.direction == 1 or a.direction == -1)
+            and type(a.index) == "number" and a.index % 1 == 0 and a.index >= 1
+    end
+
+    function stations.restore()
+        for id, s in pairs(records) do
+            if not ordinal(id) or type(s) ~= "table" or s.id ~= id or s.tier ~= 1
+                    or type(s.owner) ~= "string" or s.owner == "" or type(s.name) ~= "string" or #s.name > 96
+                    or type(s.enabled) ~= "boolean" or not loading.valid_position(s.pos)
+                    or type(s.coal) ~= "number" or s.coal % 1 ~= 0 or s.coal < 0 or s.coal > capacity
+                    or type(s.param2) ~= "number" or s.param2 % 1 ~= 0 or s.param2 < 0 or s.param2 > 3
+                    or type(s.revision) ~= "number" or s.revision % 1 ~= 0 or s.revision < 1
+                    or not loading.valid_position(marker(s)) then
+                return nil, "invalid_station_store"
+            end
+            local previous = at(s.pos)
+            if not previous or ordinal(id) > ordinal(previous.id) then
+                if previous then index(previous, false) end
+                index(s, true)
+            end
+        end
+        local ids = {}
+        for id, g in pairs(groups) do
+            if valid_arrival(g.station_arrival) then ids[#ids + 1] = id else g.station_arrival = nil end
+        end
+        table.sort(ids)
+        for _, id in ipairs(ids) do enqueue(groups[id]) end
+        return true
+    end
+
+    local function access(s, player, remote)
+        if env.failure() then return nil, env.failure() end
+        if not s or not env.actor({player = player}, s.owner) then return nil, "access_denied" end
+        if not remote and vector.distance(s.pos, player:get_pos()) > reach then return nil, "out_of_reach" end
+        local allowed, reason = env.authorized(s.pos, s.owner, false)
+        if not allowed then return nil, reason end
+        return live(s, routes.read)
+    end
+
+    local function snapshot(s)
+        local node, reason = live(s, routes.read)
+        local connected
+        if node then connected, reason = connection(s, routes.read, false) end
+        local entry = claims[s.id]
+        if entry and (not connected or not current(entry) or not env.stationary(groups[entry.id])) then entry = nil end
+        local blocked = waiting[s.id]
+        if blocked and not current(blocked) then blocked = nil end
+        return {id = s.id, owner = s.owner, name = s.name, tier = s.tier, pos = vector.copy(s.pos),
+            param2 = s.param2, rail = marker(s), connected = connected == true, reason = reason,
+            coal = s.coal, capacity = capacity, enabled = s.enabled,
+            consist = entry and entry.id, service = entry and entry.status or blocked and blocked.status or "idle"}
+    end
+
+    function api.get_station(id, context)
+        local s = records[id]
+        if not s then return nil, "station_missing" end
+        local _, reason = access(s, type(context) == "table" and context.player, true)
+        if reason == "unavailable_map" then return snapshot(s) end
+        if reason then return nil, reason end
+        return snapshot(s)
+    end
+
+    function api.list_stations(context)
+        local name = env.actor(context)
+        if not name or env.failure() then return {} end
+        local result = {}
+        for id, s in pairs(records) do
+            if s.owner == name then
+                local node, reason = access(s, context.player, true)
+                if node or reason == "unavailable_map" then result[#result + 1] = snapshot(s) end
+            end
+        end
+        table.sort(result, function(a, b) return ordinal(a.id) < ordinal(b.id) end)
+        return result
+    end
+
+    function api.get_station_at(pos, context)
+        local s = at(pos)
+        if not s then return nil, "station_missing" end
+        return api.get_station(s.id, context)
+    end
+
+    function api.get_station_stop(id, consist, direction, context)
+        if direction ~= 1 and direction ~= -1 then return nil, "invalid_direction" end
+        local s = records[id]
+        local node, reason = access(s, type(context) == "table" and context.player, true)
+        if not node then return nil, reason end
+        local g = groups[consist]
+        local route
+        route, reason = env.group_guard(g, context, true)
+        if not route then return nil, reason end
+        if not route.id then return nil, "route_required" end
+        local ok
+        ok, reason = connection(s, routes.read, false)
+        if not ok then return nil, reason end
+        local i = routes.index(route, marker(s))
+        if not i then return nil, "station_off_route" end
+        ok, reason = routes.check(route, i, s.owner, nil, false)
+        if not ok then return nil, reason end
+        local target = stopping_coordinate(g, route, i, direction)
+        if not target then return nil, "invalid_destination" end
+        return target
+    end
+
+    function api.release_station_service(id, context)
+        local g = groups[id]
+        local route, reason = env.group_guard(g, context, true)
+        if not route then return nil, reason end
+        local arrival = g.station_arrival
+        if not arrival then return true end
+        if busy[arrival.station] then return nil, "station_busy" end
+        g.station_arrival = nil
+        local ok
+        ok, reason = env.commit()
+        if not ok then g.station_arrival = arrival; return nil, reason end
+        stations.leave(id)
+        return true
+    end
+
+    local function station_reader(entry)
+        local cache = {}
+        return function(pos)
+            if not loading.valid_position(pos) then return nil, "invalid_position" end
+            local key = hash(pos)
+            if cache[key] then return cache[key] end
+            local node, reason = routes.read(pos, entry.load_key)
+            cache[key] = node
+            return node, reason
+        end
+    end
+
+    local function docked(entry, s, g, read)
+        if not env.stationary(g) then return nil, "stop_required" end
+        local route = env.path(g)
+        local i = entry.arrival.index
+        if not route or route.id ~= g.route or route.revision ~= entry.arrival.route_revision
+                or not route.positions[i] or not vector.equals(marker(s), route.positions[i]) then
+            return nil, "stale_arrival"
+        end
+        local held = routes.is_held(route.id)
+        if held then return nil, held end
+        local target = stopping_coordinate(g, route, i, entry.arrival.direction)
+        if not target or math.abs(target - g.distance) > 1e-8 then return nil, "stale_arrival" end
+        local unattended = offline(s)
+        local node, reason = live(s, read)
+        if not node then return nil, reason end
+        local ok
+        ok, reason = connection(s, read, unattended)
+        if not ok then return nil, reason end
+        -- Verify the occupied track as well as the marker, including protection
+        -- at the locomotive when the other end of the consist is leading.
+        return env.verify(g, route, g.distance, g.distance, read, {}, {remaining = 40000}, unattended)
+    end
+
+    local function refuel(entry, s, g, now)
+        local v, prop = env.propulsion(g)
+        local supply = v and env.definitions[v.type].solid_fuel
+        local room = supply and math.floor(env.fuel_space(prop, v) / supply.units_per_item) or 0
+        local reason = not s.enabled and "refueling_disabled"
+            or (not supply or supply.item ~= item or v.type ~= "luantorio:coal_locomotive") and "incompatible_fuel"
+            or s.coal == 0 and "coal_empty"
+            or room == 0 and "tank_full"
+            or env.inventory.is_busy(s.owner) and "inventory_conflict"
+            or busy[s.id] and "station_busy"
+        if reason then
+            entry.last, entry.credit = nil, 0
+            return reason
+        end
+
+        local elapsed = entry.last and math.min(now - entry.last, .25) or 0
+        entry.last = now
+        entry.credit = entry.credit + elapsed * rate
+        local amount = math.min(s.coal, room, math.floor(entry.credit + 1e-9))
+        if amount == 0 then return "refueling" end
+
+        local before, fuel_before = s.coal, v.fuel
+        busy[s.id] = true
+        s.coal, v.fuel = before - amount, fuel_before + amount * supply.units_per_item
+        local ok
+        ok, reason = env.commit()
+        if not ok then
+            s.coal, v.fuel = before, fuel_before
+            entry.last, entry.credit = nil, 0
+        else
+            entry.credit = math.max(0, entry.credit - amount)
+        end
+        busy[s.id] = nil
+        return ok and "refueling" or reason
+    end
+
+    function stations.step(now)
+        local started = core.get_us_time()
+        for _ = 1, math.min(16, #queue) do
+            if env.failure() then break end
+            local entry = table.remove(queue, 1)
+            local s, g = current(entry)
+            if s then
+                local incumbent = claims[s.id]
+                if incumbent and not current(incumbent) then release(incumbent); incumbent = nil end
+                if (not incumbent or incumbent == entry) and now >= (entry.retry_at or 0) then
+                    local ok, reason = docked(entry, s, g, station_reader(entry))
+                    if ok then
+                        loading.cancel_data(entry.load_key)
+                        waiting[s.id] = nil
+                        claims[s.id] = entry
+                        entry.status = refuel(entry, s, g, now)
+                    elseif reason == "waiting_for_map" then
+                        -- Retain the pending data request for the loader, but
+                        -- require a fresh live validation before another debit.
+                        if claims[s.id] == entry then claims[s.id] = nil end
+                        entry.last, entry.credit = nil, 0
+                        entry.retry_at = now + .05
+                        entry.status, waiting[s.id] = reason, entry
+                    else
+                        release(entry)
+                        if reason == "station_missing" or reason == "stale_arrival" then s = nil end
+                        if s then
+                            entry.status, waiting[s.id] = reason, entry
+                            entry.retry_at = now + .25
+                        end
+                    end
+                end
+            end
+            if s then queue[#queue + 1] = entry else
+                release(entry)
+                pending[entry.id] = nil
+            end
+            if core.get_us_time() - started > 4000 then break end
+        end
+    end
+
+    function stations.suspend()
+        for _, entry in ipairs(queue) do release(entry) end
+        queue, pending = {}, {}
+    end
+
+    local function create(pos, player)
+        local owner = env.actor({player = player})
+        local node = routes.read(pos)
+        local meta = core.get_meta(pos)
+        if env.failure() or not owner or not node or node.name ~= node_name or node.param2 > 3
+                or meta:get_string("railway_station_id") ~= "" or not env.authorized(pos, owner, false) then
+            return nil, env.failure() or "access_denied"
+        end
+        local id = env.allocate("station")
+        if not id then return nil, "station_limit" end
+        local s = {id = id, pos = vector.copy(pos), param2 = node.param2, tier = 1, revision = 1,
+            owner = owner, name = default_name, coal = 0, enabled = true}
+        if not loading.valid_position(marker(s)) then return nil, "invalid_position" end
+        local previous = at(pos)
+        records[id] = s
+        local ok, reason = env.commit()
+        if not ok then records[id] = nil; return nil, reason end
+        if previous then index(previous, false) end
+        meta:set_string("railway_station_id", id)
+        meta:mark_as_private("railway_station_id")
+        index(s, true)
+        return true
+    end
+
+    function api.rotate_station(pos, player)
+        local s = at(pos)
+        local node, reason = access(s, player)
+        if not node then return nil, reason end
+        if busy[s.id] then return nil, "station_busy" end
+        local rotated = table.copy(s)
+        rotated.param2, rotated.revision = (s.param2 + 1) % 4, s.revision + 1
+        if not loading.valid_position(marker(rotated)) then return nil, "invalid_position" end
+        local _, denied = connection(rotated, routes.read, false, true)
+        if denied == "rail_in_use" then return nil, denied end
+        -- A peer at the new marker must be verifiable before a rotation can
+        -- take its place. Empty and invalid rail locations are allowed.
+        local peers = by_rail[hash(marker(rotated))]
+        if peers and (denied == "unavailable_map" or denied == "waiting_for_map") then return nil, denied end
+        records[s.id] = rotated
+        local ok
+        ok, reason = env.commit()
+        if not ok then records[s.id] = s; return nil, reason end
+        if claims[s.id] then release(claims[s.id]) end
+        index(s, false)
+        index(rotated, true)
+        node.param2 = rotated.param2
+        core.swap_node(pos, node)
+        luantorio.conveyor.update_adjacent(pos)
+        return true
+    end
+
+    local digging = {}
+    local function can_dig(pos, player)
+        local s = at(pos)
+        -- During core.node_dig the record has been checkpointed out, but
+        -- the placement and the exact authorized digger still have to match.
+        local token = digging[hash(pos)]
+        if token and token.player == player then
+            local node = routes.read(pos)
+            return node and node.name == node_name and node.param2 == token.station.param2
+                and core.get_meta(pos):get_string("railway_station_id") == token.station.id
+        end
+        return access(s, player) and s.coal == 0 and not busy[s.id] and not env.inventory.is_busy(s.owner)
+    end
+
+    local function dig(pos, node, player)
+        local s = at(pos)
+        if not s or node.param2 ~= s.param2 or not can_dig(pos, player) then return end
+        local key = hash(pos)
+        records[s.id] = nil
+        local ok, reason = env.commit()
+        if not ok then records[s.id] = s; return nil, reason end
+        index(s, false)
+        if claims[s.id] then release(claims[s.id]) end
+        digging[key] = {station = s, player = player}
+        local removed = core.node_dig(pos, node, player)
+        digging[key] = nil
+        if not removed then
+            records[s.id] = s
+            index(s, true)
+            env.commit()
+        end
+        return removed
+    end
+
+    local function automate(pos, node, name, count, source)
+        if env.failure() or name ~= item or type(count) ~= "number" or count % 1 ~= 0 or count < 1
+                or not source or not loading.valid_position(source) then return count end
+        local s = at(pos)
+        if not s or node.param2 ~= s.param2 or busy[s.id] or env.inventory.is_busy(s.owner)
+                or not vector.equals(source, vector.add(pos, rear(s))) or not routes.read(source)
+                or not live(s, routes.read) then return count end
+        local unattended = offline(s)
+        if not env.authorized(pos, s.owner, unattended) or not env.authorized(source, s.owner, unattended) then
+            return count
+        end
+        local before = s.coal
+        local amount = math.min(capacity - before, count)
+        if amount == 0 then return count end
+        busy[s.id] = true
+        s.coal = before + amount
+        local ok = env.commit()
+        if not ok then s.coal = before end
+        busy[s.id] = nil
+        return ok and count - amount or count
+    end
+
+    local function configure(s, player, name, toggle)
+        local node, reason = access(s, player)
+        if not node then return nil, reason end
+        if busy[s.id] then return nil, "station_busy" end
+        local old_name, old_enabled = s.name, s.enabled
+        if name then s.name = name end
+        if toggle then s.enabled = not s.enabled end
+        local ok
+        ok, reason = env.commit()
+        if not ok then s.name, s.enabled = old_name, old_enabled end
+        if ok and toggle and claims[s.id] then
+            local entry = claims[s.id]
+            entry.last, entry.credit = nil, 0
+        end
+        return ok, reason
+    end
+
+    local function exchange(s, player, recovering)
+        local node, reason = access(s, player)
+        if not node then return nil, reason end
+        if busy[s.id] then return nil, "station_busy" end
+        local inv = player:get_inventory()
+        local before, amount, changes = s.coal, 0, {}
+        if recovering then
+            if before == 0 then return nil, "coal_empty" end
+            -- Plan the largest return that fits the player's main inventory.
+            local stack = ItemStack(item)
+            for _, slot in ipairs(inv:get_list("main")) do
+                if slot:is_empty() then
+                    amount = amount + stack:get_stack_max()
+                elseif slot:get_name() == item and luantorio.storage.is_plain_stack(slot) then
+                    amount = amount + slot:get_free_space()
+                end
+            end
+            amount = math.min(before, amount)
+            stack:set_count(amount)
+            if amount == 0 or not luantorio.fluid_containers.plan_return(inv, changes, stack) then
+                return nil, "return_space"
+            end
+            amount = -amount
+        else
+            if before == capacity then return nil, "bunker_full" end
+            local slot = luantorio.drills.find_plain(inv, item)
+            if not slot then return nil, "missing_coal" end
+            local stack = inv:get_stack("main", slot)
+            amount = math.min(capacity - before, stack:get_count())
+            local after = ItemStack(stack)
+            after:take_item(amount)
+            changes[1] = {list = "main", index = slot, before = stack, after = after}
+        end
+        local context = {station = s.id, generation = s.revision, placement = s.pos,
+            fuel_before = before, fuel_after = before + amount}
+        busy[s.id] = true
+        local ok
+        ok, reason = env.inventory.commit(player, inv, changes, context,
+            recovering and "station_recover_coal" or "station_deposit_coal", function()
+                local valid, denied = access(s, player)
+                if not valid then return nil, denied end
+                if s.coal ~= before then return nil, "fuel_changed" end
+                s.coal = before + amount
+                local saved, failure = env.commit()
+                if not saved then s.coal = before end
+                return saved, failure
+            end)
+        busy[s.id] = nil
+        return ok, reason
+    end
+
+    -- A station rail and its adjacent continuation can depend on support up
+    -- to two nodes below the marker. Invalidate only the nearby contenders.
+    local adjacent = {{0, 0}, {-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+    local function topology_changed(pos)
+        if not next(claims) then return end
+        for _, offset in ipairs(adjacent) do
+            for y = -1, 2 do
+                local rail = vector.offset(pos, offset[1], y, offset[2])
+                if loading.valid_position(rail) then
+                    for id in pairs(by_rail[hash(rail)] or {}) do
+                        if claims[id] then release(claims[id]) end
+                    end
+                end
+            end
+        end
+    end
+    core.register_on_placenode(topology_changed)
+    core.register_on_dignode(topology_changed)
+    if luantorio.mining then
+        luantorio.mining.register_dig_observer(topology_changed, function(plan) topology_changed(plan.pos) end)
+    end
+
+    local modpath = core.get_modpath("luantorio")
+    local controls = {
+        node_name = node_name, default_name = default_name, title = S("Railway Station T1"),
+        access = access, at = at, place = create, dig = dig,
+        can_dig = can_dig, automate = automate, snapshot = snapshot, configure = configure, exchange = exchange,
+        destroyed = function(pos)
+            local s = at(pos)
+            if s and claims[s.id] then release(claims[s.id]) end
+        end,
+    }
+    controls.ui = dofile(modpath .. "/railway_station_ui.lua")(controls)
+    dofile(modpath .. "/railway_station_t1.lua")(controls)
+    api.describe_station_error = controls.ui.describe
+    return stations
+end

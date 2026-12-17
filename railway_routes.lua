@@ -203,6 +203,24 @@ local function create_routes(env)
         return first and second and first.x == second.x and first.y == second.y and first.z == second.z
     end
 
+    function routes.station_track(pos, front, read_node, owner, offline)
+        local signature, reason, neighbors = inspect(pos, read_node, owner, offline)
+        if not signature then return nil, reason end
+        if #neighbors == 0 then return nil, "missing_connected_rail" end
+        for _, neighbor in ipairs(neighbors) do
+            local offset = vector.subtract(neighbor, pos)
+            if offset.y ~= 0 or offset.x * front.x + offset.z * front.z ~= 0 then
+                return nil, "invalid_station_track"
+            end
+            local base = vector.offset(neighbor, 0, -1, 0)
+            local support
+            support, reason = read_node(base)
+            if not support then return nil, reason end
+            if not has_support(base, support) then return nil, "missing_support" end
+        end
+        return true
+    end
+
     local function matches_neighbors(positions, index, neighbors)
         local before, after = positions[index - 1], positions[index + 1]
         for _, node in ipairs(neighbors) do

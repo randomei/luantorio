@@ -45,6 +45,11 @@ shaped("luantorio:coal_locomotive", {
     {industrial_casing, "default:furnace", industrial_casing},
     {"luantorio:bronze_bushing", iron_gear, "luantorio:bronze_bushing"},
 })
+shaped("luantorio:railway_station_t1", {
+    {iron_plate, iron_gear, iron_plate},
+    {industrial_casing, "default:chest", industrial_casing},
+    {iron_plate, "luantorio:bronze_bushing", iron_plate},
+})
 shaped("luantorio:minecart_t1", {
     {"luantorio:iron_plate", "group:wood", "luantorio:iron_plate"},
     {"luantorio:iron_plate", "luantorio:industrial_casing", "luantorio:iron_plate"},

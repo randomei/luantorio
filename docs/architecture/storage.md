@@ -34,3 +34,7 @@ Caches and strongboxes are passive. Their inventories change through player inte
 ## Freight minecart inventories
 
 The railway vehicle owns each minecart's ordered ItemStack slots. The detached UI is temporary and uses the native player inventory interactions. Both tiers preserve item counts, wear, metadata and empty positions. The railway name/count adapter accepts and extracts plain stacks only. Cache, Strongbox and conveyor transfers continue to use their existing storage contracts. [Railway cargo API and recovery](railway.md#minecarts)
+
+## Station coal
+
+Railway Station T1 registers a rear `machine_input` and a custom Storage inserter. Automation passes the adjacent rear source position and a plain `default:coal_lump` count. The station revalidates the placement, source, owner and protection, accepts up to the free part of its 99-lump buffer and returns the exact remainder. Conveyor admission and delivery keep their existing timing. The station never exports coal into logistics. Its formspec deposits ordinary coal from the player's main inventory and recovers as much as fits. The railway checkpoint owns the balance and can transfer it to a docked locomotive in one logical write. Player inventory and conveyor queue persistence remain separate engine save domains. [Station ownership and recovery](railway.md#stations)

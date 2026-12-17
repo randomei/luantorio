@@ -3081,3 +3081,151 @@ msgstr "Coal equivalent @1 lumps"
 #: locomotive.lua
 msgid "Exit"
 msgstr "Exit"
+
+#: railway_stations.lua
+msgid "Railway Station T1"
+msgstr "Railway Station T1"
+
+#: railway_station_ui.lua
+msgid "Station access denied"
+msgstr "Station access denied"
+
+#: railway_station_ui.lua
+msgid "Station or track is protected"
+msgstr "Station or track is protected"
+
+#: railway_station_ui.lua
+msgid "Offline protection could not be verified"
+msgstr "Offline protection could not be verified"
+
+#: railway_station_ui.lua
+msgid "The station owner needs interact privilege"
+msgstr "The station owner needs interact privilege"
+
+#: railway_station_ui.lua
+msgid "The station is out of reach"
+msgstr "The station is out of reach"
+
+#: railway_station_ui.lua
+msgid "Station placement is unavailable"
+msgstr "Station placement is unavailable"
+
+#: railway_station_ui.lua
+msgid "No compatible rail in front"
+msgstr "No compatible rail in front"
+
+#: railway_station_ui.lua
+msgid "The rail needs a straight continuation"
+msgstr "The rail needs a straight continuation"
+
+#: railway_station_ui.lua
+msgid "The rail needs solid support"
+msgstr "The rail needs solid support"
+
+#: railway_station_ui.lua
+msgid "The rail must run straight across the station front"
+msgstr "The rail must run straight across the station front"
+
+#: railway_station_ui.lua
+msgid "The station rail has a junction"
+msgstr "The station rail has a junction"
+
+#: railway_station_ui.lua
+msgid "The rail already serves another station"
+msgstr "The rail already serves another station"
+
+#: railway_station_ui.lua
+msgid "Waiting for map data"
+msgstr "Waiting for map data"
+
+#: railway_station_ui.lua
+msgid "The station is handling a resource transaction"
+msgstr "The station is handling a resource transaction"
+
+#: railway_station_ui.lua
+msgid "The coal bunker is full"
+msgstr "The coal bunker is full"
+
+#: railway_station_ui.lua
+msgid "Put ordinary Coal Lumps in your inventory"
+msgstr "Put ordinary Coal Lumps in your inventory"
+
+#: railway_station_ui.lua
+msgid "Make room in your inventory for Coal Lumps"
+msgstr "Make room in your inventory for Coal Lumps"
+
+#: railway_station_ui.lua
+msgid "Railway storage needs administrator reconciliation"
+msgstr "Railway storage needs administrator reconciliation"
+
+#: railway_station_ui.lua
+msgid "Railway storage could not save the change"
+msgstr "Railway storage could not save the change"
+
+#: railway_station_ui.lua
+msgid "Waiting for an arriving train"
+msgstr "Waiting for an arriving train"
+
+#: railway_station_ui.lua
+msgid "Refueling"
+msgstr "Refueling"
+
+#: railway_station_ui.lua
+msgid "Automatic refueling is disabled"
+msgstr "Automatic refueling is disabled"
+
+#: railway_station_ui.lua
+msgid "This train does not use station coal"
+msgstr "This train does not use station coal"
+
+#: railway_station_ui.lua
+msgid "The coal bunker is empty"
+msgstr "The coal bunker is empty"
+
+#: railway_station_ui.lua
+msgid "No room for another Coal Lump in the locomotive"
+msgstr "No room for another Coal Lump in the locomotive"
+
+#: railway_station_ui.lua
+msgid "Station operation unavailable"
+msgstr "Station operation unavailable"
+
+#: railway_station_ui.lua
+msgid "Train @1"
+msgstr "Train @1"
+
+#: railway_station_ui.lua
+msgid "Station name"
+msgstr "Station name"
+
+#: railway_station_ui.lua
+msgid "Rename"
+msgstr "Rename"
+
+#: railway_station_ui.lua
+msgid "Rail position @1"
+msgstr "Rail position @1"
+
+#: railway_station_ui.lua
+msgid "Coal @1 / @2"
+msgstr "Coal @1 / @2"
+
+#: railway_station_ui.lua
+msgid "Deposit coal"
+msgstr "Deposit coal"
+
+#: railway_station_ui.lua
+msgid "Recover coal"
+msgstr "Recover coal"
+
+#: railway_station_ui.lua
+msgid "Automatic refueling enabled"
+msgstr "Automatic refueling enabled"
+
+#: railway_station_ui.lua
+msgid "Automatic refueling disabled"
+msgstr "Automatic refueling disabled"
+
+#: railway_station_ui.lua
+msgid "Enter a station name of up to 96 UTF-8 bytes"
+msgstr "Enter a station name of up to 96 UTF-8 bytes"

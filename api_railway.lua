@@ -31,7 +31,7 @@ if type(store) ~= "table" or store.version ~= 1 or not integer(store.serial, 0, 
     failure, store = "invalid_store", {}
     core.log("error", "[Luantorio] Railway store quarantined")
 end
-for _, field in ipairs({"routes", "groups", "tickets", "intents"}) do
+for _, field in ipairs({"routes", "groups", "tickets", "intents", "stations"}) do
     if store[field] == nil then store[field] = {} end
     if type(store[field]) ~= "table" then failure, store[field] = "invalid_store", {} end
 end
@@ -47,7 +47,7 @@ local dirty = false
 local statistics = {steps = 0, substeps = 0, checkpoints = 0, checkpoint_bytes = 0,
     callback_us = 0, worst_callback_us = 0, validation = 0, samples_us = {}}
 local frozen = false
-local passengers, minecart_projection, cargo_ui
+local passengers, minecart_projection, cargo_ui, stations
 local boot_nonce = core.sha1(SecureRandom():next_bytes(32)):sub(1, 32)
 
 local function commit()
@@ -168,6 +168,11 @@ function api.register_vehicle(def)
             if not finite(p[name], .1, 64) then return nil, "invalid_propulsion" end
             parsed.propulsion[name] = p[name]
         end
+    end
+    local supply = def.fuel_supply
+    if parsed.propulsion and type(supply) == "table" and supply.kind == "solid_item"
+            and named(supply.item) and integer(supply.units_per_item, 1, parsed.propulsion.capacity) then
+        parsed.solid_fuel = {item = supply.item, units_per_item = supply.units_per_item}
     end
     if def.speed_limit ~= nil and not finite(def.speed_limit, .1, 64) then return nil, "invalid_speed" end
     parsed.speed_limit = def.speed_limit
@@ -1090,7 +1095,7 @@ function api.change_fuel(id, amount, context, exact)
     local prop = definitions[v.type].propulsion
     if not prop then return 0, "no_propulsion" end
     local before = v.fuel
-    local space = math.max(0, prop.capacity - before - math.ceil(v.fuel_credit))
+    local space = fuel.space(prop, v)
     local moved = math.max(-before, math.min(amount, space))
     if exact and moved ~= amount then
         return 0, amount > 0 and "tank_full" or "insufficient_fuel"
@@ -1141,6 +1146,16 @@ local function forward_limit(g, path)
     return destination(g, path, g.direction == 1 and "end" or "start")
 end
 
+stations = dofile(modpath .. "/railway_stations.lua")(api, {
+    records = store.stations, groups = store.groups, definitions = definitions,
+    actor = actor, authorized = authorized, allocate = allocate, commit = commit,
+    failure = function() return failure end,
+    routes = routes, path = group_path, extent = extent, destination = destination,
+    group_guard = group_guard, stationary = stationary, quarantined = function(g) return quarantine[g.id] end,
+    verify = verify, coordinate_index = coordinate_index, propulsion = propulsion, fuel_space = fuel.space,
+    inventory = luantorio.railway_player_inventory,
+})
+
 function api.request_departure(id, target, context)
     local g = store.groups[id]
     local route, reason = group_guard(g, context, true)
@@ -1172,10 +1187,12 @@ function api.request_departure(id, target, context)
     if not ok and (local_run or (reason ~= "unavailable_map" and reason ~= "map_unavailable"
             and reason ~= "waiting_for_map")) then return nil, reason end
     result.goal, result.state, result.reason, result.service_stop = goal, "preparing", nil, nil
+    result.station_arrival = nil
     store.groups[id] = result
     ok, reason = commit()
     if not ok then store.groups[id] = g; return nil, reason end
     active[id] = local_run and {refresh_at = result.distance + result.direction * 2} or {}
+    stations.leave(id)
     cargo_ui.invalidate(id)
     return true
 end
@@ -1346,7 +1363,11 @@ local function advance(id, dt)
     for _ = 1, 48 do
         if dt <= 1e-6 then return end
         local remaining = (goal - g.distance) * g.direction
-        if remaining <= 1e-8 then stopped(g, resident and "stopped" or "at_station"); return end
+        if remaining <= 1e-8 then
+            stopped(g, resident and "stopped" or "at_station")
+            if route.id and not g.service_stop then stations.arrive(g, route) end
+            return
+        end
         local slice = math.min(dt, .05, .24 / (g.speed + p.acceleration * .05))
         dt = dt - slice
         local limit = speed_limit(route, g, p, left, right, slice)
@@ -1383,7 +1404,11 @@ local function advance(id, dt)
             contacts.remaining = 0
         end
         if active[id] ~= run or store.groups[id] ~= g then return end
-        if target == goal then stopped(g, resident and "stopped" or "at_station"); return end
+        if target == goal then
+            stopped(g, resident and "stopped" or "at_station")
+            if route.id and not g.service_stop then stations.arrive(g, route) end
+            return
+        end
         if exhausted then stopped(g, "blocked", "out_of_fuel"); return end
         if g.service_stop and new_speed <= 1e-8 then stopped(g, "stopped"); return end
     end
@@ -1629,6 +1654,11 @@ local function restore()
             dirty = true
         end
     end
+    local valid, reason = stations.restore()
+    if not valid then
+        failure = reason
+        core.log("error", "[Luantorio] Railway stations held: " .. failure)
+    end
 end
 core.register_on_mods_loaded(restore)
 
@@ -1644,7 +1674,7 @@ local elapsed, checkpoint_time, sim_time, last = 0, 0, 0, ""
 local visible_time = 0
 core.register_globalstep(function(dt)
     if not frozen then return end
-    if failure then passengers.cleanup(); cargo_ui.step(); return end
+    if failure then stations.suspend(); passengers.cleanup(); cargo_ui.step(); return end
     elapsed = elapsed + dt
     if elapsed < .05 then return end
     sim_time = sim_time + elapsed
@@ -1671,6 +1701,7 @@ core.register_globalstep(function(dt)
             if core.get_us_time() - started > 16000 then break end
         end
     end
+    stations.step(sim_time)
     passengers.step(visible_time >= .2, quarantine)
     minecart_projection.step(step)
     cargo_ui.step()

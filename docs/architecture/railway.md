@@ -123,6 +123,36 @@ On join, the railway resolves the current vehicle and checks the rider's `intera
 
 Temporary failures retain the reservation. Reconnecting retries restoration. `/rail_exit` also allows a rider to relinquish their own reservation using verified local clearance. A legacy or explicitly abandoned claim can carry a local fallback position. The store migrates older route-bound tickets by retaining the player, stable vehicle, seat and optional fallback. A missing vehicle or definition leaves recovery available. Invalid or duplicate active reservations hold the checkpoint for review. Offline claims do not create projections, load mapblocks, or add movement work.
 
+## Stations
+
+Railway Station T1 (`luantorio:railway_station_t1`) is an unpowered, single-node railway stop for any supported consist. The front is local −Z, facing the placing player. Local +Z is the rear conveyor input. The node only accepts the four horizontal facedirs. The Factory Wrench rotates it by 90 degrees with owner and protection checks. Players configure the name, refueling toggle and coal buffer through the native formspec.
+
+The station record has a monotonic, boot-fenced ID shared with its placement metadata. The railway checkpoint owns the station's name, owner, tier, orientation, revision, refueling setting and Coal Lumps. The node carries the placement ID. The position and front-rail indexes are derived. Names can repeat, support UTF-8 and are bounded to 96 bytes. Normal digging requires an authorized owner, empty coal buffer and no pending resource transaction. Dismantling retires the identity and returns one ordinary station item.
+
+The front neighbor is the only candidate rail. The shared track inspector checks rail registration, support and compatible neighbors. A station marker needs one or two level continuations across its front. Curves, grades, junctions and track facing the station fail association. The earliest eligible placement takes precedence when multiple stations face the same marker. Rotation checks for an existing association before proceeding. Connections are computed from live data, and topology edits touching a claimed marker release the current validation and transfer credit. Unavailable data suspends service and preserves the records. A later placement gets a new identity, and a mismatched world node cannot inherit an old balance.
+
+### Station Lua API
+
+These queries use the same live player authorization as the railway controls. Snapshots can be modified by the caller without changing station data.
+
+| Method | Contract |
+| --- | --- |
+| `list_stations(context)` | Return the player's station snapshots in placement order, including records with temporarily unavailable map data. |
+| `get_station(id, context)`, `get_station_at(pos, context)` | Resolve an owned placement. Report its ID, tier, owner, name, position, orientation, candidate rail, connection result, coal balance, enabled state and live service status. |
+| `get_station_stop(id, consist, direction, context)` | Resolve a legal numeric destination on the consist's commissioned route for direction `1` or `-1`. Use the number with `request_departure`. |
+| `release_station_service(consist, context)` | Release a stationary consist's arrival and service claim. A successful departure performs this automatically. |
+| `rotate_station(pos, player)` | Rotate an authorized live station by one horizontal step. This invalidates arrivals for the previous orientation revision. |
+
+The leading end of a correctly arriving consist stops at the center of the station rail. The target is marker distance minus the high-side extent for a positive approach or plus the low-side extent for a negative approach. Both use the movement solver's existing geometry and endpoint reserve. Completing a numeric destination records the arrival direction, route and station revisions and consist generation. Reversing while still parked preserves the original approach and the parked coordinate. A passing train or a train arriving at a different coordinate does not claim service. A station and consist each have at most one claim. The shared railway step visits the arrival queue in bounded order and lets a waiting consist claim a free station. Claims are independent of track sharing and collision behavior.
+
+Station T1 accepts up to 99 plain Coal Lumps. Service transfers whole items to an eligible Coal Locomotive with the same owner, at up to four lumps per second. It reserves free locomotive space including prepaid fractional credit and uses the locomotive's registered denomination. Each checkpoint contains both resource changes. Confirmed rejection rolls both back, and an ambiguous write fences the railway checkpoint. The service validates each live placement, stopped consist, route slice, authorization and inventory conflict before a transfer. Existing-data requests are bounded and temporary. No new terrain or active map lease is required. Reconstructed claims start with zero transfer credit.
+
+Manual coal exchange uses the railway player-inventory guard and verifies the exact slot changes. Conveyor insertion leaves rejected items in the line. The engine saves the station node, player inventory, conveyor queue and railway checkpoint independently. An interruption between engine saves can leave mismatched placement or transfer evidence for reconciliation. A confirmed mismatch suspends service while retaining any coal from the old placement in the checkpoint.
+
+### Planned Station T2
+
+`luantorio:railway_station_t2` keeps the one-node footprint, rear 99-lump coal input, four-lump/s refueling rate and zero FE use. The right face will take Ethanol into a 200 L buffer through the fluid network. Refueling will deliver up to 4 L/s directly to a Biofuel Locomotive's existing 50 L tank. The approved upgrade uses Reinforced Plates in the four corners, a Brass Tube above Station T1, a Bearing and Steel Impeller to its sides and a Fluid Tank below it. Cargo handling remains a separate planned feature. [Task 10.1i.1 specification](../../Task%2010.1i.1.md) · [Station T1 verification](../../tests/tier2p10/railway_station_t1/README.md)
+
 ## Persistence and external endpoints
 
 Version 1 stores a monotonic identity allocator with boot-fenced IDs, route records, group records, seat reservations and bounded transfer intents in one ModStorage value. A group owns ordered per-vehicle records, position, speed, direction, membership generation and an optional dispatch target. The store checkpoints motion approximately every five seconds and on orderly shutdown. Structural and resource operations write the whole coherent record. Restart reconstructs route indexes and validates vehicle definitions, membership, local paths and balances. Interrupted hand pushes and local powered runs stop on restart. Unknown definitions and conflicting records hold the affected resources. Routed dispatches may resume after live validation. Saved passengers begin offline.

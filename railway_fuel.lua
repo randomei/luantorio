@@ -1,5 +1,9 @@
 local fuel = {}
 
+function fuel.space(propulsion, vehicle)
+    return math.max(0, propulsion.capacity - vehicle.fuel - math.ceil(vehicle.fuel_credit))
+end
+
 local function number(value, lower, upper)
     return type(value) == "number" and value >= lower and value <= upper
 end
