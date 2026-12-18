@@ -3824,3 +3824,79 @@ msgstr "Nearby stopped locomotives"
 #: railway_station_ui.lua
 msgid "Transfer fuel"
 msgstr "Transfer fuel"
+
+#: railway_timetable_ui.lua:11
+msgid "Automatic Service"
+msgstr "Automatic Service"
+
+#: railway_timetable_ui.lua:11
+msgid "Service Timeout"
+msgstr "Service Timeout"
+
+#: railway_timetable_ui.lua:11
+msgid "Minimum Stop Time"
+msgstr "Minimum Stop Time"
+
+#: railway_timetable_ui.lua:17
+msgid "Select an owned station and a timing policy"
+msgstr "Select an owned station and a timing policy"
+
+#: railway_timetable_ui.lua:32
+msgid "Waiting for minimum stop time"
+msgstr "Waiting for minimum stop time"
+
+#: railway_timetable_ui.lua:33
+msgid "Review the converted timetable before resuming"
+msgstr "Review the converted timetable before resuming"
+
+#: railway_timetable_ui.lua:85
+msgid "Unloading"
+msgstr "Unloading"
+
+#: railway_timetable_ui.lua:85
+msgid "Loading"
+msgstr "Loading"
+
+#: railway_timetable_ui.lua:86
+msgid "Service complete"
+msgstr "Service complete"
+
+#: railway_timetable_ui.lua:86
+msgid "Service timeout expired"
+msgstr "Service timeout expired"
+
+#: railway_timetable_ui.lua:86
+msgid "Departing"
+msgstr "Departing"
+
+#: railway_timetable_ui.lua:104
+msgid "Waiting for station · @1 in queue"
+msgstr "Waiting for station · @1 in queue"
+
+#: railway_timetable_ui.lua:113
+msgid "@1 · @2 s"
+msgstr "@1 · @2 s"
+
+#: railway_timetable_ui.lua:117
+msgid "Service can finish with partial cargo or fuel."
+msgstr "Service can finish with partial cargo or fuel."
+
+#: railway_timetable_ui.lua:222
+msgid "Timing policy"
+msgstr "Timing policy"
+
+#: railway_timetable_ui.lua:227
+msgid "Set policy"
+msgstr "Set policy"
+
+#: railway_station_ui.lua:79
+msgid "Waiting trains @1"
+msgstr "Waiting trains @1"
+
+#: locomotive.lua:640
+msgid "Depart ends service early"
+msgstr "Depart ends service early"
+
+#: locomotive.lua:642
+msgid "Release station service"
+msgstr "Release station service"

@@ -62,6 +62,8 @@ To recover an externally connected incompatible or oversized component, remove t
 
 The station supplies an allocator-only view with whole-liter free capacity and an Ethanol filter. The shared allocator retains the source and station limits. A guarded endpoint callback checks the live pipe face, segment ID and revision, station placement ID and revision, both balances and owner protection. Other code accesses the station through its railway record and owner controls.
 
+A train's stop policy gates only automatic locomotive transfers. The station may still accept whole liters while a train waits for minimum dwell or after a timeout. Locomotive refueling shares the railway checkpoint, preserves fractional fuel at 400 units/L and runs alongside either cargo phase. A closed visit cannot consume a later delivery.
+
 The railway checkpoints a prepared intake before the pipe debits. The pipe checkpoints the debit with a receipt and holds transfers and topology changes that would destroy its evidence. The railway credits the same intent once, then the fluid checkpoint marks the receipt finished. Successful completion retires the intent and releases the hold. Startup holds finished receipts until the validated railway records identify which intents still require settlement. A confirmed rejected debit leaves the source unchanged. An observed debit with an uncredited destination can be settled from the receipt after restart. An ambiguous save latches a recovery hold. An unresolved intent blocks further consumption or teardown of that station buffer. StorageRef readback verifies the value visible to Lua. Engine saves of node metadata, player inventories and ModStorage remain separate.
 
 ### Recipes and player interactions

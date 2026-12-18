@@ -9,6 +9,7 @@ mods="$world/worldmods"
 mkdir -p "$output"
 mkdir "$world"
 mkdir -p "$mods/checkpoint_fault_support" "$mods/timetable_fixture" "$output/client"
+cp "$fixture/../railway_integration/queue.lua" "$mods/timetable_fixture/"
 cp "$fixture/init.lua" "$mods/timetable_fixture/"
 cp "$fixture/../biofuel_locomotive/checkpoint_fault_support.lua" "$mods/checkpoint_fault_support/init.lua"
 ln -s "$repo" "$mods/luantorio"
@@ -28,6 +29,7 @@ disallow_empty_password = false
 default_privs = interact, shout
 luantorio_railway_route_slice = 4
 EOT
+printf 'railway_queue = %s\n' "${TIMETABLE_TEST_QUEUE:-false}" >> "$output/server.conf"
 printf 'railway_timetable_matrix = %s\n' "${TIMETABLE_TEST_MATRIX:-false}" >> "$output/server.conf"
 printf 'railway_timetable_native = %s\n' "${TIMETABLE_TEST_NATIVE:-false}" >> "$output/server.conf"
 printf 'railway_timetable_faults = %s\ncoal_locomotive_fixture = %s\n'     "${TIMETABLE_TEST_FAULTS:-false}" "${TIMETABLE_TEST_FAULTS:-false}" >> "$output/server.conf"

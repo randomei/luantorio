@@ -22,7 +22,7 @@ local show = core.show_formspec
 core.show_formspec = function(name, token, spec)
     if name == driver then
         form, rendered = token, spec
-        if native and spec:find("Make room in the unloader buffer", 1, true) then log("NATIVE reason") end
+        if native and spec:find("Service complete", 1, true) then log("NATIVE reason") end
     end
     return show(name, token, spec)
 end
@@ -52,13 +52,13 @@ local function run(body)
     step()
 end
 
-local function place(pos, name, player)
+local function place(pos, name, player, reverse)
     local below = V.offset(pos, 0, -1, 0)
     core.set_node(below, {name = "default:stone"})
-    player:set_pos(V.offset(pos, -2, 0, 0))
+    player:set_pos(V.offset(pos, reverse and 2 or -2, 0, 0))
     local left = core.registered_nodes[name].on_place(ItemStack(name), player,
         {type = "node", under = below, above = pos})
-    assert(left:is_empty() and core.get_node(pos).param2 == 1, "device placement")
+    assert(left:is_empty() and core.get_node(pos).param2 == (reverse and 3 or 1), "device placement")
 end
 
 local function open(pos, player)
@@ -309,8 +309,8 @@ local function first(player)
     local b = assert(api.get_station_at(pos_b, ctx))
     local id = assert(api.create_timetable("Freight Shuttle", ctx))
     assert(api.update_timetable(id, 1, {mode = "shuttle", stops = {
-        {station = a.id, condition = {kind = "full_cargo"}},
-        {station = b.id, condition = {kind = "empty_cargo"}},
+        {station = a.id, service = {mode = "automatic"}},
+        {station = b.id, service = {mode = "minimum", seconds = 55}},
     }}, ctx))
     local route_id = await_route(assert(api.compile_timetable(id, 2, ctx)))
     local route = assert(api.get_route(route_id))
@@ -347,6 +347,10 @@ local function first(player)
     place(u2, unloader, player)
     local missing_id = core.get_meta(u2):get_string("railway_freight_id")
     core.remove_node(u2)
+    place(u2, unloader, player)
+    assert(device(u2, player).id ~= missing_id)
+    open(u2, player)
+    submit(player, {apply = true, mode = "2", filter = iron})
     local lu1, lu2 = V.offset(l1, 1, 0, 0), V.offset(l2, 1, 0, 0)
     local peer = V.offset(lp, 1, 0, 0)
     local destination1, destination2 = V.offset(u1, 1, 0, 0), V.offset(u2, 1, 0, 0)
@@ -364,6 +368,16 @@ local function first(player)
     assert(luantorio.storage.insert(pos_a, "default:coal_lump", 3, coal_source) == 0)
     local marked = special(small_ore, 4)
     assert(api.insert_stack(v2, marked, info(engine)):is_empty())
+    for _, pos in ipairs({l1, l2}) do
+        open(pos, player)
+        for _ = 1, 4 do
+            player:get_inventory():set_stack("main", 1, small_ore .. " 4")
+            submit(player, {deposit = true})
+        end
+        assert(tally(device(pos, player).slots, small_ore) == 16)
+    end
+    assert(luantorio.storage.insert(lu1, small_ore, 16) == 0)
+    for i = 1, 11 do loading_box:set_stack("main", i, small_ore .. " 4") end
     assert(api.assign_timetable(train, id, timetable.revision, ctx))
     assert(api.start_timetable(train, ctx))
 
@@ -378,20 +392,6 @@ local function first(player)
         return g.timetable.index == index and g.timetable.phase == "docked" and g
     end
     wait_for(function() return docked(1) end, 20, "loading arrival")
-    wait_for(function()
-        local current = assert(api.get_timetable_status(train, ctx))
-        return current.cargo_wait and current.cargo_wait.reason == "no_input"
-    end, 8, "loader input exhausted")
-    for _, pos in ipairs({l1, l2}) do
-        open(pos, player)
-        for _ = 1, 4 do
-            player:get_inventory():set_stack("main", 1, small_ore .. " 4")
-            submit(player, {deposit = true})
-        end
-        assert(tally(device(pos, player).slots, small_ore) == 16)
-    end
-    assert(luantorio.storage.insert(lu1, small_ore, 16) == 0)
-    for i = 1, 11 do loading_box:set_stack("main", i, small_ore .. " 4") end
     local start_time = core.get_us_time()
     local start1, start2 = cargo_count(v1), cargo_count(v2)
     wait_for(function() return cargo_count(v1) >= start1 + 12 and cargo_count(v2) >= start2 + 12 end, 10, "parallel loading")
@@ -435,49 +435,37 @@ local function first(player)
     pause(.45)
     assert(cargo_count(v1) == 32 and cargo_count(v2) == 64)
     protection = nil
-    wait_for(function() return cargo_count(v1) == 16 end, 8, "offline unload reaches full buffer")
     assert(not core.get_player_by_name(driver))
     log("RECONNECT")
     player = wait_for(function() return core.get_player_by_name(driver) end, 20, "reconnected at unloader")
     ctx.player = player
-    local function wait_reason(cart, reason)
-        return wait_for(function()
-            local current = assert(api.get_timetable_status(train, ctx))
-            return current.cargo_wait and current.cargo_wait.vehicle == cart and current.cargo_wait.reason == reason
-        end, 8, reason)
-    end
+    if not api.get_consist(train).timetable.enabled then assert(api.start_timetable(train, ctx)) end
+    wait_for(function() return status().timetable.stage == "complete" end, 10, "blocked buffers complete service")
+    assert(cargo_count(v1) == 16 and cargo_count(v2) == 64)
     if native then
         local engine_center = route.positions[1].z + direction * (status().distance + api.get_vehicle(engine).offset)
         player:set_pos(V.new(-3, -.49, engine_center))
         player:set_look_horizontal(core.dir_to_yaw(V.new(1, 0, 0)))
         player:set_look_vertical(math.atan(.72 / 3))
-        wait_reason(v1, "output_full")
         log("NATIVE locomotive")
-        wait_for(function() return rendered and rendered:find("Make room in the unloader buffer", 1, true) end,
-            35, "native wait reason")
-        pause(.5)
+        wait_for(function() return rendered and rendered:find("Service complete", 1, true) end,
+            35, "native service status")
+        pause(1.5)
     end
-    wait_reason(v1, "output_full")
     luantorio.storage.extract(destination1, iron, 5000)
-    wait_for(function() return cargo_count(v1) == 0 end, 10, "T1 cargo drainage")
-    wait_reason(v2, "no_device")
     assert(tally(saved().freight_devices[wrong_id].slots, small_ore) == 0 and cargo_count(v2) == 64)
-    place(u2, unloader, player)
-    assert(device(u2, player).id ~= missing_id)
     open(u2, player)
-    submit(player, {apply = true, mode = "2", filter = iron})
-    -- The sealed stack takes precedence over a filter mismatch in the wait
-    -- diagnostic. Temporarily remove it to exercise the filter reason.
-    local recovered = assert(api.extract_stack(v2, 1, 4, info(engine)))
-    assert(recovered:equals(marked))
-    wait_reason(v2, "filter_mismatch")
-    assert(api.insert_stack(v2, marked, info(engine)):is_empty())
     submit(player, {apply = true, mode = "1", filter = ""})
     for i = 1, 11 do receiving_box:set_stack("main", i, "") end
-    wait_for(function() return cargo_count(v2) == 4 end, 10, "plain cargo moved and sealed cargo held")
-    wait_reason(v2, "special_stack")
+    pause(1.3)
+    assert(cargo_count(v1) == 16 and cargo_count(v2) == 64)
+    assert(api.depart_timetable_stop(train, ctx))
+    wait_for(function() return docked(1) end, 20, "partial return")
+    wait_for(function() return docked(2) and status().timetable.stage == "complete" end, 26, "next unload")
+    assert(cargo_count(v1) == 0 and cargo_count(v2) == 4)
     assert(box_count(destination2, small_ore) == 44 and tally(device(u2, player).slots, small_ore) == 16)
     assert(api.extract_stack(v2, 1, 4, info(engine)):equals(marked))
+    assert(api.depart_timetable_stop(train, ctx))
     wait_for(function() return status().direction == -direction and status().speed > 0 end, 8, "return motion")
     assert(cargo_count(v1) == 0 and cargo_count(v2) == 0)
     core.kick_player(driver, "Fixture verifies the reverse leg unattended")
@@ -513,6 +501,14 @@ local function restart()
     end
     log("PASS restart")
     core.request_shutdown("Freight verification complete", false, 0)
+end
+
+if core.settings:get_bool("freight_availability", false) then
+    first, restart = dofile(core.get_modpath("freight_fixture") .. "/availability.lua")(
+        api, storage, place, await_route, wait_for, pause, open, submit, set_cache, saved, tally, log)
+elseif core.settings:get_bool("freight_fleet", false) then
+    first, restart = dofile(core.get_modpath("freight_fixture") .. "/fleet.lua")(
+        api, storage, place, await_route, wait_for, set_cache, saved, tally, log)
 end
 
 core.register_on_mods_loaded(function()

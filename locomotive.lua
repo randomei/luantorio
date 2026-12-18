@@ -637,7 +637,9 @@ local function show_locomotive(player, viewer, message)
             end
             if timetable_status.enabled and timetable_status.phase == "docked" then
                 button(parts, .55, 8.08, 2.3, "depart_timetable", S("Depart"))
-                label(parts, 3.03, 8.41, S("Depart overrides the waiting condition"))
+                label(parts, 3.03, 8.41, S("Depart ends service early"))
+            elseif not viewer.passenger_vehicle and timetable_status.phase == "docked" and group.station_arrival then
+                button(parts, .55, 8.08, 4.2, "release_service", S("Release station service"))
             end
         end
         button(parts, .55, 9.84, 2.3, "back", S("Back"))
@@ -764,12 +766,14 @@ local function handle_locomotive(player, viewer, fields)
                 if group.timetable or fields.stop then
                     ok, reason = dispatch(group, context, fields, viewer.dispatch_timetable)
                 end
-            elseif fields.depart_timetable or fields.reset_timetable then
+            elseif fields.depart_timetable or fields.reset_timetable or fields.release_service then
                 local previous, current = viewer.timetable_status, group.timetable
                 if not previous or not current or previous.serial ~= current.serial
                         or previous.revision ~= current.revision or previous.leg ~= current.leg
                         or previous.phase ~= current.phase then
                     reason = "stale_timetable"
+                elseif fields.release_service and not viewer.passenger_vehicle then
+                    ok, reason = railway.release_station_service(group.id, context)
                 elseif fields.depart_timetable then
                     ok, reason = railway.depart_timetable_stop(group.id, context)
                 elseif not viewer.passenger_vehicle then

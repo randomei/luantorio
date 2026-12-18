@@ -17,6 +17,13 @@ return function(api, env)
     local by_position, by_rail = {}, {}
     local queue, pending, claims, waiting, busy = {}, {}, {}, {}, {}
     local stations = {}
+    local lines, sequence = {}, 0
+
+    local function clear_credit(entry)
+        entry.clock, entry.last, entry.credit = nil, nil, 0
+        entry.freight, entry.probe, entry.fuel = nil, nil, nil
+        entry.cargo_availability, entry.freight_problem = nil, nil
+    end
     local audit, audit_index, audit_cursor = {}, {}, 0
 
     local function watch(s)
@@ -132,16 +139,35 @@ return function(api, env)
     local function release(entry)
         if claims[entry.station] == entry then claims[entry.station] = nil end
         if waiting[entry.station] == entry then waiting[entry.station] = nil end
-        entry.last, entry.credit, entry.status = nil, 0, nil
-        entry.freight = nil
+        clear_credit(entry)
+        entry.status = nil
         loading.cancel_data(entry.load_key)
+    end
+
+    local function unlink(entry)
+        local line = lines[entry.station]
+        for i, member in ipairs(line) do
+            if member == entry then table.remove(line, i); break end
+        end
+        if #line == 0 then lines[entry.station] = nil end
+        pending[entry.id] = nil
+    end
+
+    function stations.position(g)
+        local entry = pending[g.id]
+        if not entry then return end
+        local incumbent = claims[entry.station]
+        if incumbent == entry then return nil, entry.fuel == "possible" or entry.fuel == "interval" end
+        for i, member in ipairs(lines[entry.station]) do
+            if member == entry then return i - (incumbent and 1 or 0) end
+        end
     end
 
     function stations.leave(id)
         local entry = pending[id]
         if not entry then return end
         release(entry)
-        pending[id] = nil
+        unlink(entry)
         for i, current in ipairs(queue) do
             if current == entry then table.remove(queue, i); break end
         end
@@ -151,13 +177,30 @@ return function(api, env)
         local arrival = g.station_arrival
         local entry = {id = g.id, station = arrival.station, arrival = arrival,
             load_key = "railway:station:" .. g.id, credit = 0}
+        if not arrival.order then
+            sequence = sequence + 1
+            arrival.order = sequence
+            env.changed()
+        end
+        local line = lines[arrival.station] or {}
+        lines[arrival.station] = line
+        local i = #line + 1
+        while i > 1 and line[i - 1].arrival.order > arrival.order do i = i - 1 end
+        table.insert(line, i, entry)
         pending[g.id] = entry
         queue[#queue + 1] = entry
     end
 
     function stations.pause(id)
         local entry = pending[id]
-        if entry and claims[entry.station] ~= entry then stations.leave(id) end
+        if not entry then return end
+        clear_credit(entry)
+        local x = groups[id] and groups[id].timetable
+        if claims[entry.station] ~= entry or (x and x.reason and entry.problem) then
+            entry.arrival.order = nil
+            stations.leave(id)
+            env.changed()
+        end
     end
 
     function stations.resume(g)
@@ -271,12 +314,23 @@ return function(api, env)
         network.restore_station_intakes(pending_intakes)
         local ids = {}
         for id, g in pairs(groups) do
-            if valid_arrival(g.station_arrival) then ids[#ids + 1] = id else g.station_arrival = nil end
+            local a = g.station_arrival
+            if valid_arrival(a) then
+                if a.order ~= nil then
+                    if type(a.order) ~= "number" or a.order % 1 ~= 0 or a.order < 1 or a.order >= 2^52 then
+                        return nil, "invalid_station_store"
+                    end
+                    sequence = math.max(sequence, a.order)
+                end
+                ids[#ids + 1] = id
+            else g.station_arrival = nil end
         end
         table.sort(ids)
         for _, id in ipairs(ids) do
             local g = groups[id]
-            if not g.timetable or g.timetable.enabled then enqueue(g) end
+            local x = g.timetable
+            if not x or (x.enabled and x.phase == "docked") then enqueue(g)
+            else g.station_arrival.order = nil end
         end
         return true
     end
@@ -307,6 +361,11 @@ return function(api, env)
             ethanol_pending = s.intake ~= nil,
             discardable = s.tier == 2 and (s.ethanol > 0 or s.ethanol_credit > 0)
                 and s.ethanol < luantorio.fluid_containers.get("ethanol_canister").capacity * ethanol_unit,
+            waiting = #(lines[s.id] or {}) - (entry and 1 or 0),
+            execution = entry and groups[entry.id].timetable and table.copy(groups[entry.id].timetable),
+            problem = entry and (entry.problem or entry.freight_problem),
+            freight = entry and entry.cargo_availability,
+            refueling = entry and entry.fuel,
             consist = entry and entry.id, service = entry and entry.status or blocked and blocked.status or "idle"}
     end
 
@@ -420,7 +479,8 @@ return function(api, env)
             return nil, "stale_arrival"
         end
         if claims[id] ~= entry then
-            return nil, claims[id] and "station_contended" or entry.status or "station_pending"
+            if lines[id][1] ~= entry then return nil, "station_contended" end
+            return nil, entry.status or "station_pending"
         end
         local ok, reason = docked(entry, s, g, routes.read)
         if not ok then return nil, reason end
@@ -547,7 +607,10 @@ return function(api, env)
             or busy[s.id] and "station_busy"
         if reason then
             entry.last, entry.credit = nil, 0
-            return reason
+            local unresolved = s.enabled and (ethanol or coal) and s.intake
+            if unresolved then return reason, "pending" end
+            if busy[s.id] or env.inventory.is_busy(s.owner) then return reason, "failed" end
+            return reason, "none"
         end
 
         local elapsed = entry.last and math.min(now - entry.last, .25) or 0
@@ -555,15 +618,15 @@ return function(api, env)
         entry.credit = entry.credit + elapsed * rate * (ethanol and ethanol_unit or 1)
         if ethanol then
             if entry.credit < 1 and entry.credit < room
-                    and entry.credit < s.ethanol + s.ethanol_credit then return "refueling" end
-            if entry.credit <= 0 then return "refueling" end
+                    and entry.credit < s.ethanol + s.ethanol_credit then return "refueling", "interval" end
+            if entry.credit <= 0 then return "refueling", "interval" end
             local ok, denied, moved = move_ethanol(s, v, prop, entry.credit)
             entry.credit = ok and math.min(1, math.max(0, entry.credit - moved)) or 0
             if not ok then entry.last = nil end
-            return ok and "refueling" or denied
+            return ok and "refueling" or denied, ok and "possible" or "failed"
         end
         local amount = math.min(s.coal, room, math.floor(entry.credit + 1e-9))
-        if amount == 0 then return "refueling" end
+        if amount == 0 then return "refueling", "interval" end
 
         local before, fuel_before = s.coal, v.fuel
         busy[s.id] = true
@@ -577,7 +640,7 @@ return function(api, env)
             entry.credit = math.max(0, entry.credit - amount)
         end
         busy[s.id] = nil
-        return ok and "refueling" or reason
+        return ok and "refueling" or reason, ok and "possible" or "failed"
     end
 
     local function audit_placements()
@@ -609,7 +672,46 @@ return function(api, env)
         end
     end
 
-    function stations.step(now)
+    local function service_visit(entry, s, g, now, timetable)
+        local x = g.timetable
+        entry.problem = nil
+        if x then
+            local open, reason = timetable.window(g, entry, now)
+            if not open then
+                entry.last, entry.credit, entry.freight, entry.probe = nil, 0, nil, nil
+                entry.cargo_availability, entry.freight_problem = nil, nil
+                if s.intake and x.enabled then reason = reason or "station_intake_pending" end
+                if reason or not x.enabled then entry.clock = nil end
+                entry.fuel, entry.status, entry.problem = nil, reason or "idle", reason
+                return
+            end
+        end
+        entry.status, entry.fuel = refuel(entry, s, g, now)
+        if entry.fuel == "failed" then entry.problem = entry.status; return end
+        -- At most two discovery passes, even at an empty stop. A confirmed
+        -- write is the boundary between the two independent matching sets.
+        while not x or x.stage == "unload" or x.stage == "load" do
+            local stage = x and x.stage
+            local availability, problem = env.freight.visit(g, env.path(g), entry, function()
+                return g.timetable == x and (not x or (x.enabled and x.stage == stage))
+                    and stations.service(g, s.id, entry.arrival.index) == entry
+            end, stage, now)
+            entry.cargo_availability, entry.freight_problem = availability, nil
+            if not x or availability ~= "none" then
+                entry.problem = problem
+                return availability == "pending"
+            end
+            local ok, reason = timetable.transition(x, stage == "unload" and "load" or "fuel")
+            if not ok then entry.problem = reason; return end
+            entry.freight, entry.probe = nil, nil
+        end
+        if entry.fuel == "none" then
+            local ok, reason = timetable.transition(x, "complete")
+            if not ok then entry.problem = reason end
+        end
+    end
+
+    function stations.step(now, timetable)
         audit_placements()
         local started = core.get_us_time()
         for _ = 1, math.min(16, #queue) do
@@ -619,22 +721,20 @@ return function(api, env)
             if s then
                 local incumbent = claims[s.id]
                 if incumbent and not current(incumbent) then release(incumbent); incumbent = nil end
-                if (not incumbent or incumbent == entry) and now >= (entry.retry_at or 0) then
+                if lines[s.id][1] == entry and (not incumbent or incumbent == entry) and now >= (entry.retry_at or 0) then
                     local ok, reason = docked(entry, s, g, station_reader(entry))
                     if ok then
+                        entry.unavailable_since = nil
                         waiting[s.id] = nil
                         if claims[s.id] ~= entry then entry.epoch = (entry.epoch or 0) + 1 end
                         claims[s.id] = entry
-                        entry.status = refuel(entry, s, g, now)
-                        local pending_map = env.freight.visit(g, env.path(g), entry, function()
-                            return stations.service(g, s.id, entry.arrival.index) == entry
-                        end)
+                        local pending_map = service_visit(entry, s, g, now, timetable)
                         if not pending_map then loading.cancel_data(entry.load_key) end
                     elseif reason == "waiting_for_map" then
                         -- Retain the pending data request for the loader, but
                         -- require a fresh live validation before another debit.
                         if claims[s.id] == entry then claims[s.id] = nil end
-                        entry.last, entry.credit = nil, 0
+                        clear_credit(entry)
                         entry.retry_at = now + .05
                         entry.status, waiting[s.id] = reason, entry
                     else
@@ -645,11 +745,27 @@ return function(api, env)
                             entry.retry_at = now + .25
                         end
                     end
+                    if not ok and s then
+                        -- Automatic waiters have the timetable retry budget.
+                        -- Manual arrivals have no cursor to retire them.
+                        if g.timetable then
+                            if not g.timetable.enabled then s = nil end
+                        elseif reason ~= "stop_required" then
+                            entry.unavailable_since = entry.unavailable_since or now
+                            if now - entry.unavailable_since >= 30 then
+                                g.station_arrival = nil
+                                env.changed()
+                                s = nil
+                            end
+                        end
+                    end
                 end
             end
             if s then queue[#queue + 1] = entry else
                 release(entry)
-                pending[entry.id] = nil
+                entry.arrival.order = nil
+                unlink(entry)
+                env.changed()
             end
             if core.get_us_time() - started > 4000 then break end
         end
@@ -657,7 +773,7 @@ return function(api, env)
 
     function stations.suspend()
         for _, entry in ipairs(queue) do release(entry) end
-        queue, pending = {}, {}
+        queue, pending, lines = {}, {}, {}
     end
 
     local function create(pos, player, tier)

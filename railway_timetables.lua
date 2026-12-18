@@ -6,7 +6,11 @@ return function(api, env)
     local loading = luantorio.maploading
     local valid_name = dofile(core.get_modpath("luantorio") .. "/railway_names.lua")
     local modes = {single = true, repeat_trip = true, shuttle = true}
-    local kinds = {time = true, full_cargo = true, empty_cargo = true, refuel = true, manual = true}
+    local policies = {automatic = true, minimum = true, timeout = true}
+    local stages = {unload = true, load = true, fuel = true, complete = true, expired = true, override = true}
+    local function closed(x)
+        return x.stage == "complete" or x.stage == "expired" or x.stage == "override"
+    end
     local phases = {approach = true, traveling = true, arrived = true, docked = true, completed = true}
     local max_records, max_owner, max_stops = 128, 16, 16
     local epsilon = 1e-8
@@ -25,7 +29,7 @@ return function(api, env)
     local function transient(reason)
         return reason == "unavailable_map" or reason == "waiting_for_map" or reason == "pending"
             or reason == "reservation_rebuilding" or reason == "station_contended" or reason == "station_pending"
-            or reason == "stop_required" or reason == "station_busy"
+            or reason == "stop_required" or reason == "station_busy" or reason == "station_intake_pending"
     end
 
     local function waiting_for_map(reason)
@@ -52,25 +56,25 @@ return function(api, env)
         end
         for i = 1, #input do
             local stop = input[i]
-            local condition = type(stop) == "table" and stop.condition
-            local kind = type(condition) == "table" and condition.kind
-            if not kind or not kinds[kind] or not station_id(stop.station) then
-                return nil, "invalid_timetable_stop"
+            if type(stop) ~= "table" or not station_id(stop.station) then return nil, "invalid_timetable_stop" end
+            for key in pairs(stop) do
+                if key ~= "station" and key ~= "service" then return nil, "invalid_timetable_stop" end
             end
-            if stops[i - 1] and stops[i - 1].station == stop.station then
-                return nil, "duplicate_timetable_stop"
+            local policy = stop.service
+            if policy == nil then policy = {mode = "automatic"} end
+            if type(policy) ~= "table" or not policies[policy.mode] then return nil, "invalid_timetable_stop" end
+            for key in pairs(policy) do
+                if key ~= "mode" and key ~= "seconds" then return nil, "invalid_timetable_stop" end
             end
-            local value
-            if kind == "time" then
-                value = condition.seconds
-                if value == nil then value = 10 end
-                if not integer(value, 0, 3600) then return nil, "invalid_timetable_wait" end
-            elseif kind == "refuel" then
-                value = condition.target
-                if not integer(value, 1, 100) then return nil, "invalid_timetable_fuel" end
+            if stops[i - 1] and stops[i - 1].station == stop.station then return nil, "duplicate_timetable_stop" end
+            local seconds = policy.seconds
+            if policy.mode == "automatic" then
+                if seconds ~= nil then return nil, "invalid_timetable_wait" end
+            else
+                if seconds == nil then seconds = 10 end
+                if not integer(seconds, 0, 3600) then return nil, "invalid_timetable_wait" end
             end
-            stops[i] = {station = stop.station, condition = {kind = kind,
-                seconds = kind == "time" and value or nil, target = kind == "refuel" and value or nil}}
+            stops[i] = {station = stop.station, service = {mode = policy.mode, seconds = seconds}}
         end
         return stops
     end
@@ -91,6 +95,16 @@ return function(api, env)
             end
         end
         return true
+    end
+
+    local function invalidate_arrivals(id)
+        for group_id, g in pairs(store.groups) do
+            if g.timetable and g.timetable.id == id and g.station_arrival then
+                stations.leave(group_id)
+                g.station_arrival = nil
+                env.changed()
+            end
+        end
     end
 
     local function job_status(id)
@@ -167,8 +181,8 @@ return function(api, env)
     local function same_stops(a, b)
         if #a ~= #b then return false end
         for i, stop in ipairs(a) do
-            local c, d = stop.condition, b[i].condition
-            if stop.station ~= b[i].station or c.kind ~= d.kind or c.seconds ~= d.seconds or c.target ~= d.target then
+            local c, d = stop.service, b[i].service
+            if stop.station ~= b[i].station or c.mode ~= d.mode or c.seconds ~= d.seconds then
                 return false
             end
         end
@@ -214,6 +228,7 @@ return function(api, env)
         local ok
         ok, reason = env.commit()
         if not ok then records[id] = original; return nil, reason end
+        if structural then invalidate_arrivals(id) end
         return true
     end
 
@@ -280,6 +295,7 @@ return function(api, env)
             local saved
             saved, denied = env.commit()
             if not saved then records[id] = current; return nil, denied end
+            invalidate_arrivals(id)
             if current.compiled then retired[current.compiled.route] = true end
             return true
         end
@@ -310,15 +326,20 @@ return function(api, env)
         local affected = {}
         for group_id, g in pairs(store.groups) do
             if g.timetable and g.timetable.id == id then
-                affected[group_id], g.timetable = g.timetable, nil
+                affected[group_id] = {execution = g.timetable, arrival = g.station_arrival}
+                g.timetable, g.station_arrival = nil, nil
             end
         end
         ok, reason = env.commit()
         if not ok then
             records[id] = record
-            for group_id, x in pairs(affected) do store.groups[group_id].timetable = x end
+            for group_id, prior in pairs(affected) do
+                local g = store.groups[group_id]
+                g.timetable, g.station_arrival = prior.execution, prior.arrival
+            end
             return nil, reason
         end
+        for group_id in pairs(affected) do stations.leave(group_id) end
         jobs[id] = nil
         if record.compiled then retired[record.compiled.route] = true end
         return true
@@ -391,17 +412,6 @@ return function(api, env)
 
     local function compatible(g, record, route, plan, index, traversal, approach)
         if not env.propulsion(g) then return nil, "no_propulsion" end
-        local freight = false
-        for _, v in ipairs(g.vehicles) do
-            if env.cargo_slots(v) then freight = true; break end
-        end
-        for _, stop in ipairs(record.stops) do
-            local kind = stop.condition.kind
-            if (kind == "full_cargo" or kind == "empty_cargo") and not freight then
-                return nil, "timetable_no_freight"
-            end
-        end
-
         local function check(from, to, incoming)
             local a, b = plan.stations[from], plan.stations[to]
             local start = station_target(g, route, a, incoming)
@@ -613,7 +623,7 @@ return function(api, env)
         next_x.index, next_x.traversal, next_x.phase = index, traversal, "traveling"
         next_x.leg = x.leg + 1
         next_x.from = x.phase == "docked" and x.index or x.from
-        next_x.seconds, next_x.reason = nil, nil
+        next_x.seconds, next_x.reason, next_x.stage = nil, nil, nil
         local function fence()
             local record, current_route, refs = execution(g)
             if not record then return nil, current_route end
@@ -635,68 +645,49 @@ return function(api, env)
         return ok, reason
     end
 
-    local conditions = {}
-
-    function conditions.time(g, x, condition, runtime, now, claim)
-        local left = x.seconds or condition.seconds
-        if runtime.claim == claim and runtime.claim_epoch == claim.epoch and runtime.last then
-            left = math.max(0, left - math.min(.25, now - runtime.last))
-        end
-        runtime.last, runtime.claim, runtime.claim_epoch = now, claim, claim.epoch
-        if x.seconds ~= left then
-            x.seconds = left
-            env.changed()
-        end
-        return left == 0, "timetable_time"
+    -- Only a freshly validated incumbent can advance the clock. A stage
+    -- checkpoint must succeed before any work of the following stage.
+    function timetable.transition(x, stage)
+        local before = x.stage
+        x.stage = stage
+        local ok, reason = env.commit()
+        if not ok then x.stage = before end
+        return ok, reason
     end
 
-    local function cargo_condition(g, full, claim, now)
-        local has_freight, waiting, detail = false, false
-        for index, vehicle in ipairs(g.vehicles) do
-            local size = env.cargo_slots(vehicle)
-            if size then
-                has_freight = true
-                local slots = env.decode(vehicle.cargo, size)
-                if not slots then return nil, "invalid_resources" end
-                for _, stack in ipairs(slots) do
-                    if (full and (stack:is_empty() or stack:get_count() ~= stack:get_stack_max()))
-                            or (not full and not stack:is_empty()) then
-                        waiting = true
-                        local problem = env.freight_reason(claim, vehicle, full, now)
-                        if problem and problem ~= "working"
-                                and (not detail or (detail.reason == "no_device" and problem ~= "no_device")) then
-                            detail = {reason = problem, index = index, type = vehicle.type, vehicle = vehicle.id}
-                        end
-                        break
-                    end
-                end
+    function timetable.window(g, entry, now)
+        local x = g.timetable
+        if not x.enabled then return false end
+        local record, reason, refs = execution(g)
+        if not record then return nil, reason end
+        local ref = refs[x.index]
+        if x.phase ~= "docked" or not ref or ref.id ~= entry.station or ref.index ~= entry.arrival.index
+                or ref.revision ~= entry.arrival.revision then return nil, "stale_arrival" end
+        local ok
+        ok, reason = env.available(g)
+        if not ok then return nil, reason end
+        local mode = record.stops[x.index].service.mode
+        local dwelling = x.stage == "complete" and mode == "minimum"
+        if x.seconds and x.seconds > 0 and (dwelling or not closed(x)) then
+            if entry.clock then
+                x.seconds = math.max(0, x.seconds - math.min(.25, now - entry.clock))
+                if x.seconds < 1e-8 then x.seconds = 0 end
+                env.changed()
             end
+            entry.clock = now
         end
-        if not has_freight then return nil, "timetable_no_freight" end
-        if waiting then return false, full and "timetable_cargo_full" or "timetable_cargo_empty", detail end
-        return true
-    end
-
-    function conditions.full_cargo(g, _, _, _, now, claim) return cargo_condition(g, true, claim, now) end
-    function conditions.empty_cargo(g, _, _, _, now, claim) return cargo_condition(g, false, claim, now) end
-    function conditions.manual() return false, "timetable_manual" end
-
-    function conditions.refuel(g, x, condition, runtime, now, claim, service)
-        local vehicle, prop = env.propulsion(g)
-        if not vehicle then return nil, "no_propulsion" end
-        local supply = env.definitions[vehicle.type].solid_fuel
-        if condition.target == 100 and supply then
-            if env.fuel_space(prop, vehicle) < supply.units_per_item then return true end
-        elseif vehicle.fuel + vehicle.fuel_credit >= prop.capacity * condition.target / 100 then
-            return true
+        if mode == "timeout" and x.seconds == 0 and not closed(x) then
+            ok, reason = timetable.transition(x, "expired")
+            if not ok then return nil, reason end
         end
-        return false, service or "timetable_fuel"
+        return not closed(x)
     end
 
     local function depart_stop(g, x, record, route, refs)
         local next_index, traversal = next_stop(record, x.index, x.traversal)
         if not next_index then
             local finished = table.copy(x)
+            finished.stage = nil
             finished.phase, finished.enabled, finished.seconds, finished.reason = "completed", false, nil, nil
             local arrival = g.station_arrival
             g.station_arrival = nil
@@ -722,10 +713,16 @@ return function(api, env)
         claim, reason = stations.service(g, ref.id, ref.index)
         if not claim then return nil, reason end
         local ok
+        if claim.problem or claim.freight_problem then return nil, claim.problem or claim.freight_problem end
+        if x.stage ~= "expired" and x.stage ~= "override" then
+            ok, reason = timetable.transition(x, "override")
+            if not ok then return nil, reason end
+        end
+        claim.freight, claim.last, claim.credit = nil, nil, 0
         ok, reason = depart_stop(g, x, record, route, refs)
         if not ok then
             if transient(reason) and running[id] then
-                running[id].override, running[id].reason = x, reason
+                running[id].reason = reason
                 return true
             end
             loading.cancel_data("railway:timetable:" .. id)
@@ -741,8 +738,8 @@ return function(api, env)
         ok, reason = env.safe(g, true, read_for(g))
         if not ok then return nil, reason end
         loading.cancel_data("railway:timetable:" .. g.id)
-        local condition = record.stops[x.index].condition
-        if condition.kind == "time" then x.seconds = x.seconds or condition.seconds end
+        x.seconds = x.seconds or record.stops[x.index].service.seconds
+        x.stage = x.stage or "unload"
         local arrival = g.station_arrival
         if not arrival or arrival.station ~= s.id or arrival.direction ~= direction or arrival.index ~= ref.index
                 or arrival.revision ~= s.revision or arrival.generation ~= g.generation
@@ -756,10 +753,9 @@ return function(api, env)
         return true
     end
 
-    local function tick(g, runtime, now)
+    local function tick(g, runtime)
         local x = g.timetable
         if not env.stationary(g) then
-            runtime.last, runtime.claim = nil, nil
             return true
         end
         local record, route, refs = execution(g)
@@ -783,7 +779,6 @@ return function(api, env)
         end
         local claim, service = stations.service(g, ref.id, ref.index)
         if not claim then
-            runtime.last, runtime.claim = nil, nil
             if transient(service) then
                 -- Queue processing owns the map requests. Check placement
                 -- separately in case the queue has discarded a stale entry.
@@ -793,14 +788,20 @@ return function(api, env)
             end
             return nil, service
         end
-        if runtime.override == x then return depart_stop(g, x, record, route, refs) end
-        local condition = record.stops[x.index].condition
-        local ready, detail
-        ready, reason, detail = conditions[condition.kind](g, x, condition, runtime, now, claim, service)
-        if ready then return depart_stop(g, x, record, route, refs) end
-        if ready == nil then return nil, reason end
-        runtime.reason = reason
-        runtime.cargo_wait = detail
+        if claim.problem then return nil, claim.problem end
+        -- A rejected cargo write remains an eligible operation. Report the
+        -- failure while the freight scheduler revalidates the next attempt.
+        if claim.freight_problem then
+            runtime.reason = claim.freight_problem
+            return true
+        end
+        if closed(x) then
+            local minimum = record.stops[x.index].service.mode == "minimum"
+            if x.stage ~= "complete" or not minimum or x.seconds == 0 then
+                return depart_stop(g, x, record, route, refs)
+            end
+            runtime.reason = "timetable_time"
+        end
         return true
     end
 
@@ -862,6 +863,7 @@ return function(api, env)
             result.timetable.generation = result.generation
             result.timetable.enabled = false
             result.timetable.reason = nil
+            result.timetable.stage, result.timetable.seconds = nil, nil
             if x.phase ~= "completed" then result.timetable.phase = "approach" end
         end
     end
@@ -883,9 +885,9 @@ return function(api, env)
                 loading.cancel_data("railway:timetable:" .. id)
             elseif now >= (runtime.retry_at or 0) then
                 runtime.retry_at = now + .2
-                runtime.reason, runtime.cargo_wait = nil, nil
+                runtime.reason = nil
                 statistics.visits = statistics.visits + 1
-                local ok, reason = tick(g, runtime, now)
+                local ok, reason = tick(g, runtime)
                 -- Active motion owns its map wait. The stationary queue
                 -- tracks its own continuous unavailability.
                 if env.stationary(g) then reason = retry_map(runtime, now, reason) end
@@ -917,7 +919,7 @@ return function(api, env)
     end
 
     function timetable.restore()
-        local total, owners = 0, {}
+        local total, owners, review = 0, {}, {}
         for id, record in pairs(records) do
             if type(id) ~= "string" or not id:match("^timetable_%d+_%x+$") or type(record) ~= "table"
                     or record.id ~= id or type(record.owner) ~= "string" or record.owner == ""
@@ -926,6 +928,24 @@ return function(api, env)
                 return nil, "invalid_timetable_store"
             end
             record.stops = record.stops or {}
+            if type(record.stops) ~= "table" then return nil, "invalid_timetable_store" end
+            for _, stop in ipairs(record.stops) do
+                if type(stop) ~= "table" then return nil, "invalid_timetable_store" end
+                local old = stop.condition
+                if old ~= nil and stop.service == nil then
+                    if type(old) ~= "table" then return nil, "invalid_timetable_store" end
+                    local kind = old.kind
+                    if kind == "time" and integer(old.seconds, 0, 3600) then
+                        stop.service = {mode = "minimum", seconds = old.seconds}
+                    elseif kind == "full_cargo" or kind == "empty_cargo" or kind == "manual"
+                            or (kind == "refuel" and integer(old.target, 1, 100)) then
+                        stop.service = {mode = "automatic"}
+                        if kind == "manual" then review[id] = true end
+                    else return nil, "invalid_timetable_store" end
+                    stop.condition = nil
+                    env.changed()
+                end
+            end
             local stops = parse_stops(record.stops, true)
             if not stops then return nil, "invalid_timetable_store" end
             record.stops = stops
@@ -965,6 +985,21 @@ return function(api, env)
                     return nil, "invalid_timetable_store"
                 end
                 local record = records[x.id]
+                if review[x.id] and x.phase ~= "completed" then
+                    x.enabled, x.reason = false, "review_service"
+                end
+                if x.phase == "docked" then
+                    x.stage = x.stage or "unload"
+                    if not stages[x.stage] then return nil, "invalid_timetable_store" end
+                    if record and record.plan_revision == x.revision and record.stops[x.index] then
+                        local policy = record.stops[x.index].service
+                        if (policy.seconds == nil) ~= (x.seconds == nil)
+                                or (x.seconds and x.seconds > policy.seconds)
+                                or (x.stage == "expired" and (policy.mode ~= "timeout" or x.seconds ~= 0)) then
+                            return nil, "invalid_timetable_store"
+                        end
+                    end
+                elseif x.stage then return nil, "invalid_timetable_store" end
                 if x.enabled and (x.phase == "completed" or not record or x.revision ~= record.plan_revision
                         or not record.stops[x.index]) then
                     x.enabled, x.reason = false, "stale_timetable_assignment"
@@ -1009,7 +1044,10 @@ return function(api, env)
         result.current_station, result.next_station = station_label(current), station_label(following)
         local runtime = running[id]
         result.reason = x.reason or (runtime and (runtime.travel_reason or runtime.reason)) or g.reason
-        if runtime and result.reason == runtime.reason then result.cargo_wait = table.copy(runtime.cargo_wait) end
+        if x.phase == "docked" and record.stops[x.index] then
+            result.service = table.copy(record.stops[x.index].service)
+            result.queue_position, result.refueling = stations.position(g)
+        end
         return result
     end
 

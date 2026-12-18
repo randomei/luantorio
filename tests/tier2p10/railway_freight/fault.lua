@@ -12,6 +12,7 @@ end
 core._freight_fixture = {
     read = function(key) return railway:get_string(key or "railway:v1") end,
     arm = function(wagon, device, mode) target = {wagon = wagon, device = device, mode = mode}; result = nil end,
+    reject_phase = function(train) target = {train = train}; result = nil end,
     clear = function() target = nil end,
     result = function() return result end,
 }
@@ -22,6 +23,14 @@ core.get_mod_storage = function()
             if name == "get_string" and key == "railway:v1" then railway = store end
             if name == "set_string" and key == "railway:v1" and target then
                 local previous, proposed = core.parse_json(store:get_string(key)), core.parse_json(value)
+                if target.train then
+                    if proposed.groups[target.train].timetable.stage == "load" then
+                        result = previous.groups[target.train].timetable.stage
+                        target = nil
+                        return false
+                    end
+                    return store[name](store, key, value)
+                end
                 local before_wagon, before_buffer = contents(previous, target)
                 local after_wagon, after_buffer = contents(proposed, target)
                 if before_wagon and table.concat(before_wagon, "|") ~= table.concat(after_wagon, "|")

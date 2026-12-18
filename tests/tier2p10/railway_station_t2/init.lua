@@ -288,8 +288,9 @@ local function initial(player)
     end
     local plan = assert(api.create_timetable("Station T2 fixture", ctx))
     assert(api.update_timetable(plan, 1, {mode = "shuttle", stops = {
-        {station = stop.id, condition = {kind = "refuel", target = intermediate and 75 or 100}},
-        {station = other.id, condition = {kind = "manual"}},
+        {station = stop.id, service = docked and {mode = "minimum", seconds = 7}
+            or intermediate and {mode = "timeout", seconds = 3} or {mode = "automatic"}},
+        {station = other.id, service = {mode = "minimum", seconds = 60}},
     }}, ctx))
     local job = assert(api.compile_timetable(plan, 2, ctx))
     local route = wait_for(function()
@@ -344,13 +345,13 @@ local function initial(player)
     if docked then
         wait_for(function()
             local current = api.get_timetable_status(train, ctx)
-            return current.phase == "docked" and current.reason == "ethanol_empty"
+            return current.phase == "docked" and current.stage == "complete"
         end, 20, "docked without ethanol")
         local vehicle = api.get_vehicle(engine)
         storage:set_string("expected", core.write_json({id = stop.id, ethanol = 0, engine = engine,
             fuel = vehicle.fuel, credit = vehicle.fuel_credit, train = train, route = approach}))
         storage:set_string("phase", "docked")
-        log("RESULT exact fractional train balance saved while waiting for Ethanol")
+        log("RESULT exact fractional train balance saved during minimum dwell")
         return
     end
     local full_seen, depart_seen = false, false
@@ -362,11 +363,11 @@ local function initial(player)
             local amount = state(player).ethanol
             if not first_time and amount < 16 then first_amount, first_time = amount, core.get_us_time() end
             if current.index == 2 then
-                assert(vehicle.fuel + vehicle.fuel_credit >= 15000 and vehicle.fuel < 20000)
+                assert(vehicle.fuel > 13800 and vehicle.fuel < 15000)
                 assert(first_time)
                 local rate = (first_amount - amount) * 1e6 / (core.get_us_time() - first_time)
                 assert(rate >= 3.5 and rate <= 4.25, rate)
-                log(("RESULT 75 percent departure with %.3f L/s docked refueling"):format(rate))
+                log(("RESULT three-second timeout departure with %.3f L/s docked refueling"):format(rate))
                 return true
             end
             return false
@@ -440,7 +441,7 @@ local function restart(player)
         local ctx = {player = player}
         wait_for(function()
             local current = api.get_timetable_status(expected.train, ctx)
-            return current and current.phase == "docked" and current.reason == "ethanol_empty"
+            return current and current.phase == "docked" and current.stage == "complete"
         end, 8, "docked service after restart")
         local saved = api.get_vehicle(expected.engine)
         assert(saved.fuel == expected.fuel and saved.fuel_credit == expected.credit and state(player).ethanol == 0)
@@ -460,9 +461,9 @@ local function restart(player)
             end, 15, "offline shuttle departed and all supplied liters settled")
             local station_record = fault.read("railway:v1").stations[expected.id]
             local units = station_record.ethanol + station_record.ethanol_credit
-            assert(math.abs(800 - units - (20000 - saved.fuel - saved.fuel_credit)) < 1e-8)
+            assert(units == 800)
             assert(not core.get_player_by_name(driver))
-            log("RESULT owner offline, tank supplied Ethanol, exact 100 percent departure and conservation")
+            log("RESULT owner offline, tank supplied Ethanol, completed window stayed closed")
             return
         end
         feed(pipe, "ethanol", 2, player)
@@ -471,8 +472,8 @@ local function restart(player)
             return current and current.index == 2
         end, 10, "shuttle left the reloaded fuel stop")
         local amount = state(player).ethanol
-        assert(math.abs((2 - amount) * 400 - (20000 - saved.fuel - saved.fuel_credit)) < 1e-8)
-        log("RESULT docked restart, exact balance conservation and 100 percent departure")
+        assert(amount == 2)
+        log("RESULT docked restart, late delivery retained in station")
         return
     end
     assert(api.get_vehicle(expected.engine))

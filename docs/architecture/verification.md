@@ -2,7 +2,7 @@
 
 [Architecture index](README.md)
 
-Current railway station results are tracked with the [Railway Station T1 verification fixture](../../tests/tier2p10/railway_station_t1/README.md).
+See [unified station service and queue verification](../../tests/tier2p10/railway_integration/README.md) for current railway results and [Station T1](../../tests/tier2p10/railway_station_t1/README.md) for the original station fixture.
 
 ## 16. Verification
 

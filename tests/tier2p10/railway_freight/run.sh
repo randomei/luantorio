@@ -9,6 +9,8 @@ mods="$world/worldmods"
 mkdir -p "$output"
 mkdir "$world"
 mkdir -p "$mods/freight_fault" "$mods/freight_fixture" "$output/client"
+cp "$fixture/../railway_integration/fleet.lua" "$mods/freight_fixture/"
+cp "$fixture/../railway_integration/availability.lua" "$mods/freight_fixture/"
 cp "$fixture/init.lua" "$mods/freight_fixture/"
 cp "$fixture/fault.lua" "$mods/freight_fault/init.lua"
 ln -s "$repo" "$mods/luantorio"
@@ -27,6 +29,9 @@ disallow_empty_password = false
 default_privs = interact, shout
 EOT
 printf 'freight_test_uncertain = %s\nfreight_test_native = %s\n' "${FREIGHT_TEST_UNCERTAIN:-false}" "${FREIGHT_TEST_NATIVE:-false}" >> "$output/server.conf"
+printf 'freight_timeout = %s\n' "${FREIGHT_TEST_TIMEOUT:-false}" >> "$output/server.conf"
+printf 'freight_fleet = %s\n' "${FREIGHT_TEST_FLEET:-false}" >> "$output/server.conf"
+printf 'freight_availability = %s\n' "${FREIGHT_TEST_AVAILABILITY:-false}" >> "$output/server.conf"
 printf 'freight_test_station_t2 = %s\n' "${FREIGHT_TEST_STATION_T2:-false}" >> "$output/server.conf"
 printf 'enable_sound = false\nscreen_w = 1100\nscreen_h = 820\nfps_max = 25\n' > "$output/client.conf"
 
@@ -69,6 +74,8 @@ for phase in first restart; do
         if [[ ${FREIGHT_TEST_NATIVE:-false} == true ]]; then
             DISPLAY="$display" python3 "$fixture/native.py" "$output" setup
         fi
+    fi
+    if [[ $phase == first && ${FREIGHT_TEST_FLEET:-false} != true && ${FREIGHT_TEST_AVAILABILITY:-false} != true ]]; then
         wait_marker 'FREIGHT RECONNECT' "$output/first.log"
         kill "$client" 2>/dev/null || true
         wait "$client" 2>/dev/null || true

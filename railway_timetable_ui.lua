@@ -6,37 +6,31 @@ local esc = core.formspec_escape
 
 local modes = {"single", "repeat_trip", "shuttle"}
 local mode_labels = {single = S("Single Journey"), repeat_trip = S("Repeat Timetable"), shuttle = S("Shuttle")}
-local kinds = {"time", "full_cargo", "empty_cargo", "refuel", "manual"}
+local kinds = {"automatic", "timeout", "minimum"}
 local condition_labels = {
-    time = S("Wait for time"), full_cargo = S("Full Cargo"), empty_cargo = S("Empty Cargo"),
-    refuel = S("Fuel target"), manual = S("Manual departure"),
+    automatic = S("Automatic Service"), timeout = S("Service Timeout"), minimum = S("Minimum Stop Time"),
 }
 local reasons = {
     invalid_timetable_name = S("Enter a timetable name of up to 96 UTF-8 bytes"),
     timetable_stop_count = S("A timetable needs 2 to 16 stops"),
     duplicate_timetable_stop = S("Adjacent timetable stops must use different stations"),
-    invalid_timetable_stop = S("Select an owned station and a departure condition"),
+    invalid_timetable_stop = S("Select an owned station and a timing policy"),
     invalid_timetable_mode = S("Select an operating mode"),
     invalid_timetable_wait = S("Enter a whole number from 0 to 3600 seconds"),
-    invalid_timetable_fuel = S("Enter a whole fuel percentage from 1 to 100"),
     timetable_limit = S("The timetable registry is full"),
     stale_timetable = S("The timetable changed. Review the current revision"),
     stale_timetable_assignment = S("The timetable changed. Reset or reassign it before starting"),
     timetable_uncompiled = S("Compile the saved timetable before assigning it"),
     timetable_compiling = S("Compilation is already in progress"),
     timetable_spacing = S("The stations are too close for this consist or its approach"),
-    timetable_no_freight = S("This timetable requires a freight minecart"),
     timetable_completed = S("Reset the completed timetable before starting again"),
     timetable_unassigned = S("Select a timetable for this train"),
     timetable_interrupted = S("The scheduled leg was interrupted"),
     timetable_service_required = S("Depart requires an active stop with station service"),
     timetable_manual_mode = S("Select Local Travel or Manual Route to use manual movement controls"),
     pause_timetable_first = S("Stop and pause automatic operation first"),
-    timetable_time = S("Waiting for the timer"),
-    timetable_cargo_full = S("Waiting for full cargo slots"),
-    timetable_cargo_empty = S("Waiting for empty cargo slots"),
-    timetable_manual = S("Waiting for the owner to depart"),
-    timetable_fuel = S("Waiting for the fuel target"),
+    timetable_time = S("Waiting for minimum stop time"),
+    review_service = S("Review the converted timetable before resuming"),
     station_contended = S("Another train has station service"),
     station_pending = S("Waiting for station service"),
     station_off_route = S("A required station marker is outside the compiled path"),
@@ -87,13 +81,19 @@ local function describe(reason)
     return reasons[reason] or railway.describe_station_error(reason)
 end
 
-local cargo_reasons = {
-    no_device = S("Place an eligible freight device"),
-    filter_mismatch = S("Check the freight device filter"),
-    special_stack = S("Remove worn or marked cargo manually"),
-    no_input = S("Supply compatible cargo to the loader"),
-    output_full = S("Make room in the unloader buffer"),
+local stages = {
+    unload = S("Unloading"), load = S("Loading"), fuel = S("Refueling"),
+    complete = S("Service complete"), expired = S("Service timeout expired"), override = S("Departing"),
 }
+
+function railway.service_stage(status)
+    local stage = stages[status.stage]
+    if not status.enabled then
+        local state = status.reason and S("Automatic operation blocked") or S("Automatic operation paused")
+        return stage and S("@1 · @2", stage, state) or state
+    end
+    return stage
+end
 
 function railway.timetable_status_lines(status)
     if not status then return {} end
@@ -101,14 +101,25 @@ function railway.timetable_status_lines(status)
     if not status.enabled and status.phase ~= "completed" then
         state = status.reason and S("Automatic operation blocked") or S("Automatic operation paused")
     end
-    if status.seconds and status.phase == "docked" then
-        state = S("@1 · @2 s remaining", state, math.ceil(status.seconds))
+    if status.stage and not status.enabled then
+        state = S("@1 · @2", stages[status.stage], state)
+    end
+    if status.stage and status.enabled then
+        state = status.queue_position and S("Waiting for station · @1 in queue", status.queue_position)
+            or stages[status.stage]
+        if status.refueling and status.stage ~= "fuel" then state = S("@1 · @2", state, stages.fuel) end
     end
     local stops = S("Current @1 · Next @2", status.current_station or "—", status.next_station or "—")
-    local detail = status.cargo_wait
-    local reason = detail and S("Cart @1 (@2): @3", detail.index, ItemStack(detail.type):get_description(),
-        cargo_reasons[detail.reason]) or status.reason and describe(status.reason)
-    return {S("@1 · @2", status.name, state), stops, reason}
+    local reason = status.reason and describe(status.reason)
+    if status.service and status.seconds and status.stage ~= "override" and status.stage ~= "expired"
+            and (status.service.mode == "minimum" or status.stage ~= "complete")
+            and (not reason or status.reason == "timetable_time" or status.queue_position) then
+        local policy = S("@1 · @2 s", condition_labels[status.service.mode], status.service.seconds)
+        reason = S("@1 · @2 s remaining", policy, math.ceil(status.seconds))
+    end
+    local title = S("@1 · @2", status.name, state)
+    if status.stage and status.enabled and not reason then reason = S("Service can finish with partial cargo or fuel.") end
+    return {title, stops, reason}
 end
 
 local function label(parts, x, y, value)
@@ -188,13 +199,9 @@ local function render(player, session, message)
         end
         for i, stop in ipairs(session.stops) do
             local s = stations_by_id[stop.station]
-            local condition = stop.condition
-            local text = condition_labels[condition.kind]
-            if condition.kind == "time" then
-                text = S("Wait @1 s", condition.seconds)
-            elseif condition.kind == "refuel" then
-                text = S("Fuel @1%", condition.target)
-            end
+            local condition = stop.service
+            local text = condition_labels[condition.mode]
+            if condition.seconds then text = S("@1 · @2 s", text, condition.seconds) end
             local station_text
             if s then
                 station_text = station_label(s)
@@ -215,15 +222,13 @@ local function render(player, session, message)
 
         local stop = session.stops[session.selected]
         if stop then
-            local condition = stop.condition
-            label(parts, .4, 7.58, S("Departure condition"))
-            dropdown(parts, .4, 7.86, 4.1, "timetable_condition", kinds, condition_labels, condition.kind)
-            if condition.kind == "time" or condition.kind == "refuel" then
-                field(parts, 4.72, 7.86, 3.2, "condition_value",
-                    condition.kind == "time" and S("Seconds (0–3600)") or S("Fuel percent (1–100)"),
-                    tostring(condition.seconds or condition.target))
+            local condition = stop.service
+            label(parts, .4, 7.58, S("Timing policy"))
+            dropdown(parts, .4, 7.86, 4.1, "timetable_condition", kinds, condition_labels, condition.mode)
+            if condition.seconds then
+                field(parts, 4.72, 7.86, 3.2, "condition_value", S("Seconds (0–3600)"), tostring(condition.seconds))
             end
-            button(parts, 8.13, 7.86, 2.6, "set_condition", S("Set condition"))
+            button(parts, 8.13, 7.86, 2.6, "set_condition", S("Set policy"))
         end
         local active = job and job.state ~= "cancelled" and job.state ~= "rejected" and job.state ~= "completed"
         button(parts, .4, 8.95, 3.1, active and "cancel" or "compile",
@@ -231,7 +236,7 @@ local function render(player, session, message)
         button(parts, 3.7, 8.95, 2.15, "refresh", S("Refresh"))
         button(parts, 11.1, 8.95, 2.5, "delete", session.confirm and S("Confirm deletion") or S("Delete"))
     end
-    if message then label(parts, .4, 10.05, message) end
+    label(parts, .4, 10.05, message or S("Service can finish with partial cargo or fuel."))
     session.token = core.sha1(SecureRandom():next_bytes(16)):sub(1, 24)
     sessions[player:get_player_name()] = session
     core.show_formspec(player:get_player_name(), prefix .. session.token, table.concat(parts))
@@ -255,20 +260,14 @@ end
 local function change_condition(session, fields)
     local stop = session.stops[session.selected]
     if not stop then return true end
-    local condition = stop.condition
-    local kind = kinds[tonumber(fields.timetable_condition) or 0] or condition.kind
-    if kind ~= condition.kind then
-        stop.condition = {kind = kind, seconds = kind == "time" and 10 or nil,
-            target = kind == "refuel" and 100 or nil}
-    elseif fields.condition_value and (kind == "time" or kind == "refuel") then
+    local condition = stop.service
+    local kind = kinds[tonumber(fields.timetable_condition) or 0] or condition.mode
+    if kind ~= condition.mode then
+        stop.service = {mode = kind, seconds = kind ~= "automatic" and 10 or nil}
+    elseif fields.condition_value and kind ~= "automatic" then
         local value = tonumber(fields.condition_value)
-        if kind == "time" then
-            if not value or value % 1 ~= 0 or value < 0 or value > 3600 then return nil, "invalid_timetable_wait" end
-            condition.seconds = value
-        else
-            if not value or value % 1 ~= 0 or value < 1 or value > 100 then return nil, "invalid_timetable_fuel" end
-            condition.target = value
-        end
+        if not value or value % 1 ~= 0 or value < 0 or value > 3600 then return nil, "invalid_timetable_wait" end
+        condition.seconds = value
     end
     return true
 end
@@ -324,7 +323,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
         ok, reason = railway.cancel_timetable_compile(record.id, record.revision, context)
     elseif fields.add then
         if session.station and #session.stops < 16 then
-            session.stops[#session.stops + 1] = {station = session.station, condition = {kind = "time", seconds = 10}}
+            session.stops[#session.stops + 1] = {station = session.station, service = {mode = "automatic"}}
             session.selected = #session.stops
         elseif #session.stops >= 16 then
             reason = "timetable_stop_count"

@@ -1,5 +1,7 @@
 # Railway Station T2 verification (Task 10.1i.4)
 
+The results below describe the original task. The current fixture uses [unified service and timing policies](../railway_integration/README.md).
+
 The December 18, 2026 verification used Luanti 5.18.1, LuaJIT 2.1.1795877850 and Minetest Game release 38214. The fixtures use disposable SQLite worlds, loopback servers and real PlayerRefs. The native run also sends X11 mouse events to a Luanti client. See the [implementation contract](../../../docs/architecture/railway.md#station-t2-and-ethanol) and [fluid handoff](../../../docs/architecture/fluids.md#railway-station-t2-intake).
 
 ## Results

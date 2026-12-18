@@ -118,16 +118,11 @@ return function(api, env, codec)
         return nil, 0
     end
 
-    local function container_exchange(d)
-        if d.mode == "disabled" or not live(d) then return end
-        local pos = rear(d)
-        local node = read(pos)
-        if not node or not (storage.is_cache(node.name) or node.name == "luantorio:strongbox")
-                or not authorized(d, pos) then return end
-        local before, after, plan = d.slots
+    local function container_plan(d, pos)
+        local before, after, plan, denied = d.slots
         local function guard(member) return authorized(d, member) end
         if nodes[d.node] == "load" then
-            plan = storage.prepare_container_transfer(pos, nil, function(item, count)
+            plan, denied = storage.prepare_container_transfer(pos, nil, function(item, count)
                 if not selected(d, item) then return 0 end
                 local amount
                 after, amount = codec.insert_plain(before, item, math.min(count, 4))
@@ -137,9 +132,10 @@ return function(api, env, codec)
             local counts, names = codec.counts(before, true)
             for _, item in ipairs(names) do
                 if selected(d, item) then
-                    plan = storage.prepare_container_transfer(pos, item, function(_, space)
+                    plan, denied = storage.prepare_container_transfer(pos, item, function(_, space)
                         return math.min(space, counts[item], 4)
                     end, guard)
+                    if denied then break end
                     if plan then
                         after = codec.extract_plain(before, item, plan.amount)
                         break
@@ -147,6 +143,17 @@ return function(api, env, codec)
                 end
             end
         end
+        return plan, after, denied
+    end
+
+    local function container_exchange(d)
+        if d.mode == "disabled" or not live(d) then return end
+        local pos = rear(d)
+        local node = read(pos)
+        if not node or not (storage.is_cache(node.name) or node.name == "luantorio:strongbox")
+                or not authorized(d, pos) then return end
+        local before = d.slots
+        local plan, after = container_plan(d, pos)
         if not plan or not live(d) or d.slots ~= before or not plan.matches("before") then return end
         local ran, written = pcall(plan.write, "after", "before")
         if not ran or not written then
@@ -187,7 +194,6 @@ return function(api, env, codec)
             if loading_cart then return moved, updated_source, updated_dest end
             return moved, updated_dest, updated_source
         end
-        if not loading_cart and special then return 0, "special_stack" end
         if matched then return 0, loading_cart and "no_input" or "output_full" end
         if #names > 0 then return 0, "filter_mismatch" end
         return 0, special and "special_stack" or "no_input"
@@ -202,20 +208,71 @@ return function(api, env, codec)
 
     local neighbors = {vector.new(1, 0, 0), vector.new(-1, 0, 0), vector.new(0, 0, 1), vector.new(0, 0, -1)}
 
-    function service.visit(g, route, entry, claim_guard)
-        if env.failure() or env.player_inventory.is_busy(g.owner) then return end
+    -- Only probe a rear container when the wagon itself cannot move
+    -- an item. Reuse positive answers until the next external interval.
+    local function external(d, v, visit, now, read_near)
+        local pos = rear(d)
+        local node = read_near(pos)
+        if not node or not (storage.is_cache(node.name) or node.name == "luantorio:strongbox") then return end
+        if not authorized(d, pos) then visit.problem = "access_denied"; return end
+        local probe = visit.entry.probe
+        if probe and probe.device == d.id and probe.wagon == v.id and probe.revision == d.revision
+                and now < probe.until_time then return true end
+        local plan, after, denied = container_plan(d, pos)
+        if denied == "unavailable_map" then visit.pending = denied; return end
+        if denied then visit.problem = denied; return end
+        if not plan then return end
+        if not plan.matches("before") then visit.problem = "inventory_conflict"; return end
+        local buffer = {slots = after, node = d.node, mode = d.mode, filter = d.filter}
+        -- Draining even part of an incompatible stack can eventually
+        -- free a slot. Loading requires legal capacity for this item.
+        if nodes[d.node] == "unload" or plan_cargo(buffer, v, 1) > 0 then
+            visit.entry.probe = {device = d.id, wagon = v.id, revision = d.revision, until_time = now + .25}
+            return true
+        end
+    end
+
+    function service.visit(g, route, entry, claim_guard, stage, now)
+        if env.failure() or env.player_inventory.is_busy(g.owner) then return "failed", "inventory_conflict" end
         local cargo = entry.freight or {}
         local visit = {entry = entry, guard = claim_guard, route = route, owner = g.owner,
-            previous = cargo.epoch == entry.epoch and cargo.credits or {}, reasons = {load = {}, unload = {}},
-            credits = {}}
-        visits[#visits + 1] = visit
-        local pending_map = false
+            previous = cargo.epoch == entry.epoch and cargo.credits or {}, credits = {}}
+        local first_pair, blocked_pairs = #candidates + 1, {}
         local function read_near(pos)
             local node, reason = read(pos, entry.load_key)
-            if reason == "waiting_for_map" then pending_map = true end
+            if not node then visit.pending = reason end
             return node
         end
         visit.offline = not core.get_player_by_name(g.owner)
+        local function consider(pos, rail, i, gap, v)
+            if not loading.valid_position(pos) or not positions[hash(pos)] then return end
+            local node = read_near(pos)
+            if not node then return end
+            -- A removed device can still own an orphaned buffer in the
+            -- checkpoint. A readable non-device node confirms its absence.
+            if not nodes[node.name] then return end
+            local d = at(pos, node)
+            if not d then visit.problem = "stale_arrival"; return end
+            local role = nodes[d.node]
+            if d.owner ~= g.owner or not vector.equals(rail, front(d)) or d.mode == "disabled" then return end
+            activate(d)
+            if stage and role ~= stage then return end
+            if role == "load" and full(v) or role == "unload" and codec.is_empty(v.cargo) then return end
+            if not available(d) then visit.problem = "inventory_conflict"; return end
+            if not authorized(d, pos) then visit.problem = "access_denied"; return end
+            local valid, reason = env.routes.check(route, i, g.owner, nil, visit.offline)
+            if not valid then visit.problem = reason or "stale_arrival"; return end
+            local amount, blocked = plan_cargo(d, v, 1)
+            if amount > 0 then
+                entry.probe = nil
+                candidates[#candidates + 1] = {device = d, wagon = v, visit = visit, rail = i, gap = gap}
+                read_near(rear(d))
+            elseif not stage then
+                read_near(rear(d))
+            elseif role == "load" or blocked == "output_full" then
+                blocked_pairs[#blocked_pairs + 1] = {device = d, wagon = v}
+            end
+        end
         for _, v in ipairs(g.vehicles) do
             if env.cargo_slots(v) then
                 local distance = g.distance + v.offset
@@ -224,29 +281,34 @@ return function(api, env, codec)
                     local gap = math.abs(route.distances[i] - distance)
                     if gap <= tolerance + 1e-8 then
                         local rail = route.positions[i]
-                        for _, dir in ipairs(neighbors) do
-                            local pos = vector.add(rail, dir)
-                            local d = loading.valid_position(pos) and positions[hash(pos)] and at(pos, read_near(pos))
-                            if d and d.owner == g.owner and vector.equals(rail, front(d)) and live(d) then
-                                activate(d)
-                                -- The idle scheduler uses resident data. Request the rear neighbor
-                                -- here if the station and device span more than one mapblock.
-                                if d.mode ~= "disabled" then read_near(rear(d)) end
-                                local role = nodes[d.node]
-                                if d.mode ~= "disabled" and (role == "load" and not full(v)
-                                        or role == "unload" and not codec.is_empty(v.cargo))
-                                        and env.routes.check(route, i, g.owner, nil, visit.offline) then
-                                    local amount, reason = plan_cargo(d, v, 1)
-                                    candidates[#candidates + 1] = {device = d, wagon = v, visit = visit,
-                                        rail = i, gap = gap, viable = amount > 0, reason = reason}
-                                end
-                            end
-                        end
+                        for _, dir in ipairs(neighbors) do consider(vector.add(rail, dir), rail, i, gap, v) end
                     end
                 end
             end
         end
-        return pending_map
+        -- One viable pair keeps the whole phase open. Only scan rear
+        -- networks when the phase would otherwise finish.
+        if #candidates < first_pair and not visit.problem and not visit.pending then
+            for _, pair in ipairs(blocked_pairs) do
+                if external(pair.device, pair.wagon, visit, now, read_near) then
+                    visit.external = true
+                    break
+                end
+            end
+        end
+        if stage and (visit.problem or visit.pending) then
+            for i = #candidates, first_pair, -1 do candidates[i] = nil end
+            entry.freight = nil
+            if visit.problem then return "failed", visit.problem end
+            return "pending", visit.pending
+        end
+        if #candidates >= first_pair then
+            visits[#visits + 1] = visit
+            return "possible"
+        end
+        entry.freight = nil
+        if visit.pending then return "pending", visit.pending end
+        return visit.external and "interval" or "none"
     end
 
     local function transfer_cargo(now)
@@ -258,12 +320,8 @@ return function(api, env, codec)
         local used_devices, used_wagons, changes = {}, {}, {}
         for _, pair in ipairs(candidates) do
             local d, v, visit = pair.device, pair.wagon, pair.visit
-            local role = nodes[d.node]
-            if not pair.viable then
-                visit.reasons[role][v.id] = visit.reasons[role][v.id] or pair.reason
-            elseif not used_devices[d.id] and not used_wagons[v.id] then
+            if not used_devices[d.id] and not used_wagons[v.id] then
                 used_devices[d.id], used_wagons[v.id] = true, true
-                visit.reasons[role][v.id] = "working"
                 local prior = visit.previous[d.id]
                 local credit = prior and prior.wagon == v.id and prior.revision == d.revision and now - prior.last <= .25
                     and prior.fraction + (now - prior.last) * rate or 0
@@ -273,23 +331,25 @@ return function(api, env, codec)
                     local amount, buffer, wagon = plan_cargo(d, v, limit)
                     -- Revalidate the claim and live placement before including
                     -- the pair in the coordinated railway write.
-                    if visit.valid == nil then visit.valid = visit.guard() end
-                    if amount > 0 and visit.valid and live(d)
+                    if amount > 0 and visit.guard() and live(d)
                             and env.routes.check(visit.route, pair.rail, visit.owner, nil, visit.offline) then
                         changes[#changes + 1] = {device = d, vehicle = v, buffer = buffer, wagon = wagon,
                             old_buffer = d.slots, old_wagon = v.cargo}
+                    else
+                        visit.failed = true
                     end
                     if amount < limit then fraction = 0 end
                 end
+                visit.ready = visit.ready or limit > 0
                 visit.credits[d.id] = {wagon = v.id, last = now, fraction = fraction, revision = d.revision}
             end
         end
-        local ok = true
+        local ok, reason = true, nil
         if #changes > 0 then
             for _, change in ipairs(changes) do
                 change.device.slots, change.vehicle.cargo = change.buffer, change.wagon
             end
-            ok = env.commit()
+            ok, reason = env.commit()
             if not ok then
                 for _, change in ipairs(changes) do
                     change.device.slots, change.vehicle.cargo = change.old_buffer, change.old_wagon
@@ -298,16 +358,12 @@ return function(api, env, codec)
         end
         for _, visit in ipairs(visits) do
             local entry = visit.entry
-            entry.freight = {credits = ok and visit.credits or {}, reasons = visit.reasons, epoch = entry.epoch, at = now}
+            local valid = ok and not visit.failed
+            entry.cargo_availability = not valid and "failed" or visit.ready and "possible" or "interval"
+            entry.freight_problem = not valid and (reason or "stale_arrival") or nil
+            entry.freight = {credits = valid and visit.credits or {}, epoch = entry.epoch}
         end
         visits, candidates = {}, {}
-    end
-
-    function service.reason(entry, v, full_cargo, now)
-        local cargo = entry.freight
-        if cargo and cargo.epoch == entry.epoch and now - cargo.at <= .25 then
-            return cargo.reasons[full_cargo and "load" or "unload"][v.id] or "no_device"
-        end
     end
 
     local next_external = 0

@@ -29,6 +29,7 @@ Luantorio is an industrial and logistics mod for Luanti. Its internal mod ID is 
 - Keep minecart ItemStacks on the stable vehicle record. Detached inventories and decorative objects are transient views. Reconcile native cargo moves after engine callbacks and preserve exact remainders for dropped-item pickup.
 - Keep Coal and Ethanol denominations in locomotive fuel adapters. Use the common distance-based solver, guarded inventory exchange, and core consist validation for both locomotives.
 - Keep station fuel in the railway checkpoint with locomotive fuel. Fence station service by placement, orientation, route and consist identity. Live map data must confirm the station ID and stopping marker before any automatic transfer.
+- Persist railway arrival order, service stage and remaining eligible time. Only the verified FIFO head can service a train. Check timeout before fuel and cargo, checkpoint the end of consist-wide unloading before loading, and keep completed or expired visits closed across pause and restart.
 - Keep timetables and consist cursors in the railway checkpoint. Commit each automatic target and cursor together before releasing station service. Resume a saved leg only after validating the plan, route, consist and expected station. Keep timed waits tied to verified live service and preserve explicit Stop across passenger restoration and restart.
 
 ## Protection and lifecycle

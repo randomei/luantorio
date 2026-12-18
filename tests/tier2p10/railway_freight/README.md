@@ -1,5 +1,7 @@
 # Task 10.1i.3 verification
 
+The results below describe the original task. The current fixture uses [unified service and timing policies](../railway_integration/README.md).
+
 [Task specification](../../../Task%2010.1i.3.md) · [Freight device architecture](../../../docs/architecture/railway.md#freight-devices)
 
 The fixtures run Luanti 5.18.1 with LuaJIT 2.1.1795877850 and Minetest Game release 38214 in disposable SQLite worlds. The server cases use real PlayerRefs for setup and manual interactions. The native run uses keyboard and mouse events on a Luanti client under Xvfb.

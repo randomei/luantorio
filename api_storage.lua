@@ -45,7 +45,7 @@ end
 
 -- Oversized physical components use local storage until split into smaller ones.
 -- Discover independent of item type so every access point makes the same choice.
-function luantorio.storage.get_cache_component(start_pos, limit)
+function luantorio.storage.get_cache_component(start_pos, limit, strict)
     local queue = {start_pos}
     local visited = {[core.hash_node_position(start_pos)] = true}
     local head = 1
@@ -58,7 +58,9 @@ function luantorio.storage.get_cache_component(start_pos, limit)
             local hash = core.hash_node_position(neighbor)
             if not visited[hash] then
                 visited[hash] = true
-                if is_cache(get_cache_node(neighbor).name) then
+                local node = get_cache_node(neighbor)
+                if strict and node.name == "ignore" then return nil, "unavailable_map" end
+                if is_cache(node.name) then
                     queue[#queue + 1] = neighbor
                 end
             end
@@ -68,13 +70,15 @@ function luantorio.storage.get_cache_component(start_pos, limit)
 end
 
 -- Breadth-First Search (BFS) to find all connected Caches of the same item type
-function luantorio.storage.get_cache_network(start_pos, forced_item)
+function luantorio.storage.get_cache_network(start_pos, forced_item, strict)
     local start_node = core.get_node(start_pos)
     if not is_cache(start_node.name) then
         return {}, "", 0, 0
     end
 
-    if not luantorio.storage.get_cache_component(start_pos, luantorio.MAX_NETWORK_SIZE) then
+    local component, reason = luantorio.storage.get_cache_component(start_pos, luantorio.MAX_NETWORK_SIZE, strict)
+    if reason then return {}, "", 0, 0, reason end
+    if not component then
         local meta = core.get_meta(start_pos)
         local item = meta:get_string("item_name")
         if forced_item and forced_item ~= "" and item ~= "" and item ~= forced_item then
@@ -340,6 +344,7 @@ end
 -- select(name, available) chooses a withdrawal from a compatible stack.
 function luantorio.storage.prepare_container_transfer(pos, item, select, authorized)
     local node = core.get_node(pos)
+    if node.name == "ignore" then return nil, "unavailable_map" end
     local function plan(name, amount, changes, read, write)
         if amount == 0 then return end
         local function matches(side)
@@ -358,14 +363,15 @@ function luantorio.storage.prepare_container_transfer(pos, item, select, authori
         }
     end
     if is_cache(node.name) then
-        local net, name, total, capacity = luantorio.storage.get_cache_network(pos, item)
+        local net, name, total, capacity, reason = luantorio.storage.get_cache_network(pos, item, true)
+        if reason then return nil, reason end
         name = item or name
         if #net == 0 or name == "" then return end
         local amount = select(name, item and capacity - total or total)
         if amount == 0 then return end
         local remaining, changes = total + (item and amount or -amount), {}
         for _, member in ipairs(net) do
-            if not authorized(member) then return end
+            if not authorized(member) then return nil, "access_denied" end
             local meta = core.get_meta(member)
             local after = math.min(remaining, luantorio.CACHE_CAPACITY)
             changes[#changes + 1] = {pos = member, name = core.get_node(member).name,

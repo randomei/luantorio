@@ -42,7 +42,8 @@ return function(station)
     }
 
     local function describe(code)
-        return reasons[code] or S("Station operation unavailable")
+        return reasons[code] or (luantorio.railway.describe_timetable_error
+            and luantorio.railway.describe_timetable_error(code)) or S("Station operation unavailable")
     end
 
     local valid_name = dofile(core.get_modpath("luantorio") .. "/railway_names.lua")
@@ -63,6 +64,10 @@ return function(station)
         end
         local ethanol = state.tier == 2
         local shift = ethanol and 2.45 or 0
+        local stage = state.execution and luantorio.railway.service_stage(state.execution)
+        local problem = state.problem or (state.execution and state.execution.reason)
+        local detail = problem and describe(problem)
+            or (stage and state.service ~= "idle" and describe(state.service))
         local text = {
             "formspec_version[6]size[10.5," .. (10.65 + shift) .. "]",
             "label[0.4,0.4;" .. esc(title) .. "]",
@@ -74,13 +79,13 @@ return function(station)
             "label[0.4,2.47;" .. esc(S("Rail position @1", core.pos_to_string(state.rail))) .. "]",
             "button[7.7,2.19;2.4,0.66;refresh;" .. esc(S("Refresh")) .. "]",
             "button[7.7,2.95;2.4,0.66;timetables;" .. esc(S("Timetables")) .. "]",
-            "label[0.4,2.93;" .. esc(S("Coal @1 / @2", state.coal, state.capacity)) .. "]",
-            "label[0.4,3.39;" .. esc(describe(state.service) .. (driver and "  ·  " .. driver or "")) .. "]",
+            "label[0.4,2.93;" .. esc(S("Coal @1 / @2", state.coal, state.capacity) .. "  ·  " .. S("Waiting trains @1", state.waiting)) .. "]",
+            "label[0.4,3.39;" .. esc((driver and driver .. "  ·  " or "") .. (stage or describe(state.service))) .. "]",
             "button[0.4,3.85;2.4,0.7;deposit;" .. esc(S("Deposit coal")) .. "]",
             "button[2.95,3.85;2.4,0.7;recover;" .. esc(S("Recover coal")) .. "]",
             "button[5.5,3.85;4.6,0.7;toggle;" .. esc(state.enabled and S("Automatic refueling enabled")
                 or S("Automatic refueling disabled")) .. "]",
-            "label[0.4," .. (4.93 + shift) .. ";" .. esc(message or "") .. "]",
+            "label[0.4," .. (4.93 + shift) .. ";" .. esc(message or detail or "") .. "]",
             "list[current_player;main;0.4," .. (5.53 + shift) .. ";8,1;]",
             "list[current_player;main;0.4," .. (6.8 + shift) .. ";8,3;8]",
         }

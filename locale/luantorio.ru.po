@@ -3824,3 +3824,79 @@ msgstr "Остановленные локомотивы поблизости"
 #: railway_station_ui.lua
 msgid "Transfer fuel"
 msgstr "Перелить в локомотив"
+
+#: railway_timetable_ui.lua:11
+msgid "Automatic Service"
+msgstr "Автоматическое обслуживание"
+
+#: railway_timetable_ui.lua:11
+msgid "Service Timeout"
+msgstr "Лимит времени обслуживания"
+
+#: railway_timetable_ui.lua:11
+msgid "Minimum Stop Time"
+msgstr "Минимальная стоянка"
+
+#: railway_timetable_ui.lua:17
+msgid "Select an owned station and a timing policy"
+msgstr "Выберите свою станцию и режим стоянки"
+
+#: railway_timetable_ui.lua:32
+msgid "Waiting for minimum stop time"
+msgstr "До конца минимальной стоянки"
+
+#: railway_timetable_ui.lua:33
+msgid "Review the converted timetable before resuming"
+msgstr "Проверьте обновлённое расписание перед возобновлением"
+
+#: railway_timetable_ui.lua:85
+msgid "Unloading"
+msgstr "Разгрузка"
+
+#: railway_timetable_ui.lua:85
+msgid "Loading"
+msgstr "Погрузка"
+
+#: railway_timetable_ui.lua:86
+msgid "Service complete"
+msgstr "Обслуживание завершено"
+
+#: railway_timetable_ui.lua:86
+msgid "Service timeout expired"
+msgstr "Время обслуживания истекло"
+
+#: railway_timetable_ui.lua:86
+msgid "Departing"
+msgstr "Отправление"
+
+#: railway_timetable_ui.lua:104
+msgid "Waiting for station · @1 in queue"
+msgstr "Ожидание станции · № @1 в очереди"
+
+#: railway_timetable_ui.lua:113
+msgid "@1 · @2 s"
+msgstr "@1 · @2 с"
+
+#: railway_timetable_ui.lua:117
+msgid "Service can finish with partial cargo or fuel."
+msgstr "Поезд может отправиться с неполной загрузкой или заправкой."
+
+#: railway_timetable_ui.lua:222
+msgid "Timing policy"
+msgstr "Режим стоянки"
+
+#: railway_timetable_ui.lua:227
+msgid "Set policy"
+msgstr "Применить"
+
+#: railway_station_ui.lua:79
+msgid "Waiting trains @1"
+msgstr "В очереди @1"
+
+#: locomotive.lua:640
+msgid "Depart ends service early"
+msgstr "Отправление досрочно завершает обслуживание"
+
+#: locomotive.lua:642
+msgid "Release station service"
+msgstr "Освободить станцию"

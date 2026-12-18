@@ -44,7 +44,7 @@ local definitions, memberships, route_groups, active = {}, {}, {}, {}
 local max_wagons, max_vehicles = 8, 9
 local quarantine = {}
 local dirty = false
-local statistics = {steps = 0, substeps = 0, checkpoints = 0, checkpoint_bytes = 0,
+local statistics = {steps = 0, substeps = 0, checkpoints = 0, checkpoint_bytes = 0, checkpoint_us = 0,
     callback_us = 0, worst_callback_us = 0, validation = 0, samples_us = {}}
 local frozen = false
 local passengers, minecart_projection, cargo_ui, stations
@@ -53,6 +53,7 @@ local boot_nonce = core.sha1(SecureRandom():next_bytes(32)):sub(1, 32)
 
 local function commit()
     if failure then return nil, failure end
+    local started = core.get_us_time()
     local ok, json = pcall(core.write_json, store)
     if not ok or not json then return nil, "checkpoint_failed" end
     local written
@@ -74,6 +75,7 @@ local function commit()
     checkpoint = json
     dirty = false
     statistics.checkpoints = statistics.checkpoints + 1
+    statistics.checkpoint_us = statistics.checkpoint_us + core.get_us_time() - started
     statistics.checkpoint_bytes = #json
     return true
 end
@@ -800,12 +802,12 @@ function api.assign_route(id, route_id, context)
         local ok
         ok, reason = live_guard(g, path)
         if not ok or not g.timetable then return ok, reason end
-        local prior = g.timetable
-        g.timetable = nil
+        local prior, arrival = g.timetable, g.station_arrival
+        g.timetable, g.station_arrival = nil, nil
         ok, reason = commit()
-        if not ok then g.timetable = prior; return nil, reason end
+        if not ok then g.timetable, g.station_arrival = prior, arrival; return nil, reason end
+        stations.leave(id)
         timetables.track(g)
-        stations.resume(g)
         return true
     end
     if passengers.occupied(g) then return nil, "passenger_recovery" end
@@ -1218,6 +1220,7 @@ local freight = dofile(modpath .. "/railway_freight.lua")(api, {
 }, inventory)
 
 stations = dofile(modpath .. "/railway_stations.lua")(api, {
+    changed = function() dirty = true end,
     records = store.stations, groups = store.groups, definitions = definitions,
     actor = actor, authorized = authorized, allocate = allocate, commit = commit,
     failure = function() return failure end,
@@ -1304,8 +1307,7 @@ timetables = dofile(modpath .. "/railway_timetables.lua")(api, {
     failure = function() return failure end,
     changed = function() dirty = true end,
     available = timetable_available, stationary = stationary, guard = group_guard,
-    propulsion = propulsion, cargo_slots = cargo_slots, decode = inventory.decode, fuel_space = fuel.space,
-    freight_reason = freight.reason,
+    propulsion = propulsion,
     path_in_use = path_in_use, replace = change_group,
     safe = function(g, offline, reader)
         local ok, reason = timetable_available(g)
@@ -1908,7 +1910,7 @@ core.register_globalstep(function(dt)
             if core.get_us_time() - started > 16000 then break end
         end
     end
-    stations.step(sim_time)
+    stations.step(sim_time, timetables)
     if not failure then freight.step(sim_time) end
     if not failure then timetables.step(sim_time) end
     passengers.step(visible_time >= .2, quarantine)

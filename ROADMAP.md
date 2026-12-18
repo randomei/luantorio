@@ -27,7 +27,7 @@ Both locomotives can haul mixed consists of freight and passenger wagons on shar
 | Minecart T2 | 2 | Available |
 | Railway Station T2 with integrated coal and Ethanol refueling | 2 | Available |
 
-Station T1 connects automatically to its adjacent front rail and supplies Coal during a dwell without electricity. Station T2 additionally receives Ethanol by pipe, holds 200 L and refuels Biofuel Locomotives directly during station service. Named stations provide stops for Single Journey, Repeat Timetable and Shuttle. Each stop can wait for time, full cargo, empty cargo, a fuel target or an owner's departure command. Minecart Loaders and Unloaders automate freight transfer during station service and are craftable in Tier 1. [Station design](docs/architecture/railway.md#stations) · [Station T2 verification](tests/tier2p10/railway_station_t2/README.md) · [Timetable verification](tests/tier2p10/railway_timetables/README.md)
+Station T1 connects automatically to its adjacent front rail and supplies Coal during a dwell without electricity. Station T2 additionally receives Ethanol by pipe, holds 200 L and refuels Biofuel Locomotives directly during station service. Named stations provide stops for Single Journey, Repeat Timetable and Shuttle. Automatic Service prioritizes unloading across the whole consist, then loads freight, with concurrent refueling. Ordinary resource limits permit partial service. Each stop can instead cap service with a timeout or require a minimum passenger dwell. A logical FIFO serves both directions while trains can still overlap and pass on shared rails. Minecart Loaders and Unloaders automate freight transfer during station service and are craftable in Tier 1. [Station design](docs/architecture/railway.md#stations) · [Station T2 verification](tests/tier2p10/railway_station_t2/README.md) · [Unified service verification](tests/tier2p10/railway_integration/README.md)
 
 ## Railway development
 
@@ -43,7 +43,7 @@ Station T1 connects automatically to its adjacent front rail and supplies Coal d
 | [10.1i.2](Task%2010.1i.2.md) | Timetable System and Automatic Dispatch | Implemented |
 | [10.1i.3](Task%2010.1i.3.md) | Minecart Loader and Minecart Unloader | [Implemented and runtime-verified](tests/tier2p10/railway_freight/README.md) |
 | [10.1i.4](Task%2010.1i.4.md) | Railway Station T2 and Ethanol refueling | [Implemented and runtime-verified](tests/tier2p10/railway_station_t2/README.md) |
-| 10.1i.5 | Automated Railway Integration and Balancing | Planned |
+| [10.1i.5](Task%2010.1i.5.md) | Unified Station Service, Logical Queues and Railway Integration | [Implemented and verified](tests/tier2p10/railway_integration/README.md) |
 | 10.1j | Railway Integration and Acceptance | Planned |
 | 10.2 | Technology Progression Audit | Planned |
 | 10.3 | Tier 2 System Integration | Planned |
@@ -51,6 +51,6 @@ Station T1 connects automatically to its adjacent front rail and supplies Coal d
 | 10.5 | Performance and Persistence Verification | Planned |
 | 10.6 | Final Tier 2 Acceptance and Freeze | Planned |
 
-Task 10.1i.5 covers the remaining automated service and rolling-stock balance checks. Task 10.1j covers mixed-fleet gameplay, persistence, route and native interaction acceptance. [Railway verification index](docs/architecture/README.md#verification) · [Station T1 verification](tests/tier2p10/railway_station_t1/README.md)
+Task 10.1j covers mixed-fleet gameplay, persistence, route and native interaction acceptance. [Railway verification index](docs/architecture/README.md#verification) · [Station T1 verification](tests/tier2p10/railway_station_t1/README.md)
 
 Railway switches, signal blocks, closed physical loops and automatic alternate-path selection remain future work.

@@ -1,5 +1,7 @@
 # Task 10.1i.2 verification
 
+The results below describe the original task. The current fixture uses [unified service and timing policies](../railway_integration/README.md).
+
 The fixtures use disposable SQLite worlds on Luanti 5.18.1 with Minetest Game release 38214. The connected workflows use real Luanti clients and PlayerRefs. Only the native input run drives mouse and keyboard events through X11. The other timetable formspec checks submit fields through the registered server callbacks.
 
 [Task specification](../../../Task%2010.1i.2.md) · [Timetable architecture and Lua APIs](../../../docs/architecture/railway.md#timetables-and-automatic-dispatch)
