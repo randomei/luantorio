@@ -272,10 +272,33 @@ local function competing_trains(player)
     log("RESULT competing trains kept cargo isolated until claim handoff and device map recovery")
 end
 
+local function check_recipes()
+    local conveyor, chest = "luantorio:conveyor", "default:chest"
+    for _, recipe in ipairs({
+        {loader, {conveyor, chest, "luantorio:item_input_port"}},
+        {unloader, {"luantorio:item_output_port", chest, conveyor}},
+    }) do
+        local output, ingredients = recipe[1], recipe[2]
+        local registered = assert(core.get_all_craft_recipes(output))
+        assert(#registered == 1 and registered[1].method == "normal" and registered[1].width == 3)
+        assert(registered[1].output == output)
+        local input = {}
+        for i, name in ipairs(ingredients) do
+            assert(core.registered_items[name] and registered[1].items[i] == name, name)
+            input[i] = ItemStack(name .. " 2")
+        end
+        local craft, remainder = core.get_craft_result({method = "normal", width = 3, items = input})
+        assert(craft.item:get_name() == output and craft.item:get_count() == 1)
+        for i, name in ipairs(ingredients) do
+            assert(remainder.items[i]:get_name() == name and remainder.items[i]:get_count() == 1)
+        end
+    end
+    log("RESULT both Tier 1 freight recipes resolve and consume exactly one of each ingredient")
+end
+
 local function first(player)
     player:get_inventory():set_size("main", 32)
-    assert(not core.registered_items["luantorio:loader"] and not core.registered_items["luantorio:unloader"])
-    assert(not core.get_all_craft_recipes(loader) and not core.get_all_craft_recipes(unloader))
+    check_recipes()
     manual_and_logistics(player)
     competing_trains(player)
     local ctx = {player = player}

@@ -41,8 +41,17 @@ The runners retain server logs for the first boot and restart. The native runner
 | Native client | Keyboard and mouse input placed both blocks from the rail side and opened both forms. The loader's **Filter by held item** control set Selected Item mode. Clicking deposit and the occupied buffer slot moved eight iron lumps in and back out. A native right-click opened the locomotive and the **Route** page displayed the stalled cart and full-buffer reason. |
 | Regression and static | Station T1 service, refueling and fault recovery, timetable condition matrix and restart, freight minecart native inventory, T1/T2 belt and lift timing, machine transfer, offline route and Coal fuel tests passed. Lua syntax, shell syntax, Python parsing, both catalogs with `msgfmt --check` and `git diff --check` passed. |
 
-## Crafting and persistence limits
+## Crafting completion (December 18, 2026)
 
-The live Tier 1 item registry has neither `luantorio:loader` nor `luantorio:unloader` and registers no recipes for the new devices. The devices are available in creative inventory and by item ID. Recipe progression needs approved ingredients.
+The initial live registry check confirmed that regular `luantorio:loader` and `luantorio:unloader` items were absent and neither freight device had a craft. The approved replacement recipes each produce one block using an existing Tier 1 Conveyor, Chest and the appropriate item port. The Loader's row is Conveyor / Chest / Item Input Port. The Unloader's row is Item Output Port / Chest / Conveyor.
+
+```bash
+LUANTI_TEST_PORT=32478 bash tests/tier2p10/run.sh core
+LUANTI_TEST_PORT=32479 bash tests/tier2p10/railway_freight/run.sh /tmp/freight-recipe-completion
+```
+
+The fresh progression core passed on Luanti 5.18.1 with 20 checkpoints and 768 recipe/infrastructure edges. Both outputs are reachable with Tier 2 production excluded. The freight fixture passed on both the first boot and orderly restart. It verified the registered shape, engine craft output and exact consumption of one of each ingredient with surplus ingredients retained, then exercised the existing station, logistics, unattended Shuttle and cargo conservation cases. The recipe checks use the server crafting API. Native recipe-grid input was outside this follow-up run. The native freight placement and controls recorded above are from the preceding verification.
+
+## Persistence limits
 
 The restart cases use orderly engine shutdown. The injected storage outcomes exercise application rollback and fencing. Engine saves for nodes, containers, conveyor queues and player inventories span separate persistence domains. Abrupt engine interruption across those domains, custom protection providers beyond the fixture authorization hook, and larger fleets beyond the two-train contention case were outside this verification.

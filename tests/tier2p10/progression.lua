@@ -135,7 +135,8 @@ return function()
     local have, proof = closure({})
     local checkpoints = {
         {P .. "forge", P .. "iron_gear", P .. "silver_wire"},
-        {"@LV"}, {P .. "constructor", P .. "coal_locomotive", P .. "railway_station_t1"},
+        {"@LV"}, {P .. "constructor", P .. "coal_locomotive", P .. "railway_station_t1",
+            P .. "minecart_loader", P .. "minecart_unloader"},
         {"@industrial_sieve"}, {"@industrial_sawmill"},
         {"@coke_oven"}, {"@alloy_furnace"}, {P .. "steel_ingot", P .. "electrum_ingot"},
         {"@coal_power_plant", "@water"}, {P .. "cable_mv", "@transformer_mv_lv"}, {"@assembler"},
@@ -176,6 +177,7 @@ return function()
         fermenter = true, filler = true}, tier_two)
     assert(tier_one[P .. "coal_locomotive"] and tier_one[P .. "bronze_bushing"] and tier_one["@LV"])
     assert(tier_one[P .. "railway_station_t1"])
+    assert(tier_one[P .. "minecart_loader"] and tier_one[P .. "minecart_unloader"])
     for unavailable in pairs(tier_two) do
         assert(not tier_one[unavailable], unavailable)
     end

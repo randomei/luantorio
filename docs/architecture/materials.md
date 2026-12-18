@@ -34,6 +34,8 @@ Both freight minecart items stack to one. Craft each in the ordinary 3×3 grid. 
 | `luantorio:minecart_t1` | `luantorio:iron_plate`, `group:wood`, `luantorio:iron_plate` | `luantorio:iron_plate`, `luantorio:industrial_casing`, `luantorio:iron_plate` | `luantorio:bronze_bushing`, `luantorio:iron_rod`, `luantorio:bronze_bushing` |
 | `luantorio:minecart_t2` | `luantorio:reinforced_plate`, empty, `luantorio:reinforced_plate` | `luantorio:bearing`, `luantorio:minecart_t1`, `luantorio:bearing` | empty, `luantorio:steel_shaft`, empty |
 
+Each Tier 1 freight device has a one-row shaped craft using the T1 Conveyor, vanilla Chest and a matching item port. The Minecart Loader uses `luantorio:conveyor` / `default:chest` / `luantorio:item_input_port`. The Minecart Unloader uses `luantorio:item_output_port` / `default:chest` / `luantorio:conveyor`. Each craft yields one device. The progression fixture checks reachability with Tier 2 production excluded. [Freight devices](railway.md#freight-devices)
+
 ## 11. Tier 2 materials and components
 
 ### Vanilla Iron display names

@@ -50,6 +50,8 @@ shaped("luantorio:railway_station_t1", {
     {industrial_casing, "default:chest", industrial_casing},
     {iron_plate, "luantorio:bronze_bushing", iron_plate},
 })
+shaped("luantorio:minecart_loader", {{conveyor, "default:chest", "luantorio:item_input_port"}})
+shaped("luantorio:minecart_unloader", {{"luantorio:item_output_port", "default:chest", conveyor}})
 shaped("luantorio:minecart_t1", {
     {"luantorio:iron_plate", "group:wood", "luantorio:iron_plate"},
     {"luantorio:iron_plate", "luantorio:industrial_casing", "luantorio:iron_plate"},

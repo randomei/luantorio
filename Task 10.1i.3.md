@@ -16,7 +16,7 @@ Inspect the current checkout and preserve unrelated changes. Start with [AGENTS.
 
 - Provide three modes: `Any Item`, `Selected Item` (one item type), and `Disabled` (pause automatic transfers and retain the buffer). Do not move stacks with wear or custom metadata. Preserve buffer contents when the filter changes. Apply existing ownership and protection rules to controls and manual buffer operations.
 
-- Proposed recipes: one regular Loader for a Minecart Loader and one regular Unloader for a Minecart Unloader. Verify the actual item IDs and Tier 1 availability. If a component is missing or the recipe conflicts, report it without changing progression or inventing a substitute without approval.
+- Approved recipes (one output each, one horizontal row of the crafting grid): `luantorio:conveyor` / `default:chest` / `luantorio:item_input_port` for the Minecart Loader, and `luantorio:item_output_port` / `default:chest` / `luantorio:conveyor` for the Minecart Unloader. These use existing Tier 1 components. The originally proposed regular Loader and Unloader items were absent from the live registry; the replacement ingredients were approved on December 18, 2026. Verify recipe resolution, exact ingredient consumption and Tier 1 reachability.
 
 ## Station service, timetable behavior, and diagnostics
 
