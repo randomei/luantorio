@@ -275,6 +275,9 @@ function fluid.register_endpoint(name, def)
     assert(not endpoints[name] and type(def.faces) == "function" and type(def.requests) == "function",
         "Invalid or duplicate fluid endpoint")
     assert(def.max_transfer == nil or fluid.integer(def.max_transfer), "Invalid shared endpoint throughput")
+    assert((def.commit_intake == nil and def.intake_space == nil)
+        or (type(def.commit_intake) == "function" and type(def.intake_space) == "function"),
+        "Guarded intake requires both capacity and commit callbacks")
     endpoints[name] = table.copy(def)
 end
 

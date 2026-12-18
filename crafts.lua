@@ -176,6 +176,11 @@ end
 local tube = "luantorio:brass_tube"
 local bushing = "luantorio:brass_bushing"
 local impeller = "luantorio:steel_impeller"
+shaped("luantorio:railway_station_t2", {
+    {reinforced_plate, tube, reinforced_plate},
+    {"luantorio:bearing", "luantorio:railway_station_t1", impeller},
+    {reinforced_plate, "luantorio:fluid_tank", reinforced_plate},
+})
 local shaft = "luantorio:steel_shaft"
 local coil = "luantorio:induction_coil"
 local lv_cable = "luantorio:cable_lv"

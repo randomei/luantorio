@@ -3772,3 +3772,55 @@ msgstr "Освободите место в буфере разгрузчика"
 
 msgid "Cart @1 (@2): @3"
 msgstr "Вагонетка @1 (@2): @3"
+
+#: railway_stations.lua
+msgid "Railway Station T2"
+msgstr "Железнодорожная станция T2"
+
+#: railway_station_ui.lua
+msgid "The station Ethanol tank is empty"
+msgstr "Бак этанола на станции пуст"
+
+#: railway_station_ui.lua
+msgid "The locomotive Ethanol tank is full"
+msgstr "Бак этанола локомотива полон"
+
+#: railway_station_ui.lua
+msgid "Station Ethanol transfer needs reconciliation"
+msgstr "Передача этанола на станцию требует сверки"
+
+#: railway_station_ui.lua
+msgid "Select a nearby stopped Biofuel Locomotive"
+msgstr "Выберите остановленный биотопливный локомотив поблизости"
+
+#: railway_station_ui.lua
+msgid "The station needs at least 5 L of Ethanol to fill a canister"
+msgstr "Для заполнения канистры на станции нужно хотя бы 5 л этанола"
+
+#: railway_station_ui.lua
+msgid "Put an ordinary Empty Fuel Canister in your inventory"
+msgstr "Положите обычную пустую топливную канистру в инвентарь"
+
+#: railway_station_ui.lua
+msgid "Make room in your inventory for an Ethanol Canister"
+msgstr "Освободите место для канистры с этанолом в инвентаре"
+
+#: railway_station_ui.lua
+msgid "The fuel balance changed"
+msgstr "Количество топлива изменилось"
+
+#: railway_station_ui.lua
+msgid "Ethanol @1 / @2 L"
+msgstr "Этанол @1 / @2 л"
+
+#: railway_station_ui.lua
+msgid "Fill canister"
+msgstr "Наполнить канистру"
+
+#: railway_station_ui.lua
+msgid "Nearby stopped locomotives"
+msgstr "Остановленные локомотивы поблизости"
+
+#: railway_station_ui.lua
+msgid "Transfer fuel"
+msgstr "Перелить в локомотив"

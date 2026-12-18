@@ -99,7 +99,12 @@ end
 
 local function request(pos, uid, def, request, i)
     if type(request) ~= "table" or not fluid.integer(request.limit, 1, 2000) then return end
-    local destination = evaluate(request.target, "input")
+    local destination
+    if def.commit_intake and not request.production then
+        destination = def.intake_space(pos, request.target)
+    else
+        destination = evaluate(request.target, "input")
+    end
     if not destination then return end
     local source, id, demand
     if request.production then
@@ -278,7 +283,19 @@ local function commit(entry)
     local amount = entry.granted
     if entry.cost > 0 then amount = math.min(amount, math.floor(meta:get_int("energy") / entry.cost)) end
     local actual
-    if entry.production then
+    if def.commit_intake and not entry.production then
+        local source = evaluate(entry.source_ref, "output")
+        local target = def.intake_space(entry.pos, entry.target_ref)
+        if not source or not target or source.fluid_id ~= entry.id then return end
+        amount = math.min(amount, fluid.available(source, entry.id), fluid.space(target, entry.id),
+            transfer.allowance(source, "output"), transfer.allowance(target, "input", entry.id))
+        if amount <= 0 then return end
+        actual = def.commit_intake(entry.pos, entry.source_ref, entry.target_ref, amount)
+        if actual > 0 then
+            transfer.account(source, "output", actual, entry.id)
+            transfer.account(target, "input", actual, entry.id)
+        end
+    elseif entry.production then
         actual = amount - fluid.insert_ref(entry.target_ref, entry.id, amount, {kind = "internal"})
     else
         actual = fluid.transfer(entry.source_ref, entry.target_ref, amount)

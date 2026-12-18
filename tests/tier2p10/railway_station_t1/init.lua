@@ -2,6 +2,8 @@ local api, V = luantorio.railway, vector
 local storage, fault = core.get_mod_storage(), core._checkpoint_fault_test
 local driver = "station_driver"
 local id, coal, engine = "luantorio:railway_station_t1", "default:coal_lump", "luantorio:coal_locomotive"
+local with_ethanol = core.settings:get_bool("station_test_t2", false)
+if with_ethanol then id = "luantorio:railway_station_t2" end
 local main = V.new(1, 0, 24)
 local rail = V.new(0, 0, 24)
 local rear = V.new(2, 0, 24)
@@ -153,7 +155,8 @@ local function lifecycle(player)
     local state = place(player, main, 1)
     assert(not state.connected and state.reason == "missing_rail" and state.enabled)
     assert(not luantorio.energy.get_grid(main))
-    assert(station_def.mesh == "luantorio_railway_station_t1.obj" and station_def.paramtype2 == "facedir")
+    assert(station_def.mesh == ("luantorio_railway_station_t%s.obj"):format(with_ethanol and "2" or "1")
+        and station_def.paramtype2 == "facedir")
     for rotation = 0, 3 do
         local pos = V.new(20 + rotation * 5, 0, 20)
         local back = core.facedir_to_dir(rotation)
@@ -216,7 +219,11 @@ local function lifecycle(player)
     assert(not api.get_station(superseded.id, info))
     local replacement = place(player, replace_pos, 3)
     assert(replacement.id ~= superseded.id and replacement.coal == 0)
-    assert(read_store().stations[superseded.id].coal == 1)
+    if with_ethanol then
+        wait_for(function() return not read_store().stations[superseded.id] end, 6, "replaced T2 buffers")
+    else
+        assert(read_store().stations[superseded.id].coal == 1)
+    end
 
     near(player, V.new(3, -.4, 25))
     open(player, main)
@@ -390,7 +397,8 @@ local function travel(player, station_id, name, outpost_id)
     arrive(bio_g, bio_target)
     wait_for(function() return state().consist == bio_g end, 4, "biofuel dock")
     pause(.4)
-    assert(state().coal == stored and state().service == "incompatible_fuel" and vehicle(bio).fuel < 1000)
+    assert(state().coal == stored and state().service == (with_ethanol and "ethanol_empty" or "incompatible_fuel")
+        and vehicle(bio).fuel < 1000)
     assert(api.release_station_service(bio_g, info))
 
     local last, last_g = create(engine, 19, 1, 8000)

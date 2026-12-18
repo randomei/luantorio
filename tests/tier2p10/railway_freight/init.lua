@@ -4,6 +4,7 @@ local driver = "freight_driver"
 local loader, unloader = "luantorio:minecart_loader", "luantorio:minecart_unloader"
 local t1, t2, passenger = "luantorio:minecart_t1", "luantorio:minecart_t2", "luantorio:passenger_minecart"
 local locomotive, station = "luantorio:coal_locomotive", "luantorio:railway_station_t1"
+if core.settings:get_bool("freight_test_station_t2", false) then station = "luantorio:railway_station_t2" end
 local small_ore, iron = "freight_fixture:ore", "default:iron_lump"
 local uncertain = core.settings:get_bool("freight_test_uncertain", false)
 local native = core.settings:get_bool("freight_test_native", false)

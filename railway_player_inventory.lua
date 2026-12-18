@@ -11,7 +11,8 @@ local function quarantine(name, context, operation, changes, detail, cargo, hold
     local record = {operation = operation, vehicle = context.vehicle, station = context.station, device = context.device,
         generation = context.generation,
         route = context.route, placement = context.placement, fuel_before = context.fuel_before,
-        fuel_after = context.fuel_after, cargo = cargo, detail = tostring(detail), slots = {}}
+        fuel_after = context.fuel_after, fuel_credit = context.fuel_credit,
+        cargo = cargo, detail = tostring(detail), slots = {}}
     for _, change in ipairs(changes) do
         local before, after = change.before:to_string(), change.after:to_string()
         record.slots[#record.slots + 1] = {list = change.list, index = change.index,

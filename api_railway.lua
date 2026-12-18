@@ -1224,7 +1224,7 @@ stations = dofile(modpath .. "/railway_stations.lua")(api, {
     routes = routes, path = group_path, extent = extent, destination = destination,
     group_guard = group_guard, stationary = stationary, quarantined = function(g) return quarantine[g.id] end,
     verify = verify, coordinate_index = coordinate_index, propulsion = propulsion, fuel_space = fuel.space,
-    inventory = luantorio.railway_player_inventory, freight = freight,
+    inventory = luantorio.railway_player_inventory, freight = freight, lookup = lookup, pose = projected_pose,
 })
 
 local function depart(g, route, target, direction, execution, fence)

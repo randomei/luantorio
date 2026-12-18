@@ -58,6 +58,12 @@ Pipe records are stored together in versioned ModStorage under `fluid_networks`.
 
 To recover an externally connected incompatible or oversized component, remove the offending links and rebuild the affected positions. Very large external edits can extend beyond one bounded topology pass. Send notifications for the edited area so each affected segment can be blocked and inspected, then restore segments within the 1024-pipe limit. For a saved member missing after a crash, restore the matching pipe at that position and rebuild. For malformed or incompatible storage records, stop the server, back up the world, and recover the matching map and ModStorage backup. Luanti saves those stores independently, so a crash can lose, replay or partially save transfers. Plan offline production only from locally persisted machine resources. Historical transport is excluded. The built-in Water Pump skips uncertain offline production because its intake source history is unavailable.
 
+#### Railway Station T2 intake
+
+The station supplies an allocator-only view with whole-liter free capacity and an Ethanol filter. The shared allocator retains the source and station limits. A guarded endpoint callback checks the live pipe face, segment ID and revision, station placement ID and revision, both balances and owner protection. Other code accesses the station through its railway record and owner controls.
+
+The railway checkpoints a prepared intake before the pipe debits. The pipe checkpoints the debit with a receipt and holds transfers and topology changes that would destroy its evidence. The railway credits the same intent once, then the fluid checkpoint marks the receipt finished. Successful completion retires the intent and releases the hold. Startup holds finished receipts until the validated railway records identify which intents still require settlement. A confirmed rejected debit leaves the source unchanged. An observed debit with an uncredited destination can be settled from the receipt after restart. An ambiguous save latches a recovery hold. An unresolved intent blocks further consumption or teardown of that station buffer. StorageRef readback verifies the value visible to Lua. Engine saves of node metadata, player inventories and ModStorage remain separate.
+
 ### Recipes and player interactions
 
 | Output | Ingredients |

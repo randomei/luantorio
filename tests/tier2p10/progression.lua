@@ -142,7 +142,7 @@ return function()
         {P .. "rotor", P .. "stator", P .. "basic_control_circuit"},
         {P .. "conveyor_t2", P .. "conveyor_lift_t2"},
         {P .. "drill_t1", P .. "drill_t2", P .. "chainsaw_t1", P .. "chainsaw_t2", "@biofuel_tools"},
-        {P .. "ethanol_engine", P .. "biofuel_locomotive"},
+        {P .. "ethanol_engine", P .. "biofuel_locomotive", P .. "railway_station_t2"},
         {"@refractory_furnace"}, {P .. "molybdenum_steel_ingot", P .. "cemented_carbide"},
         {P .. "carbide_drill_head"}, {"@mv_quarry", P .. "industrial_drill_bit"},
         {P .. "filter_splitter"}, {P .. "mulched_dirt", P .. "fertilized_dirt", P .. "enriched_dirt"},
@@ -168,6 +168,7 @@ return function()
     assert(not no_constructor[P .. "organic_fertilizer"])
     assert(not no_constructor[P .. "bronze_bushing"] and not no_constructor[P .. "coal_locomotive"])
     assert(not no_constructor[P .. "railway_station_t1"])
+    assert(not no_constructor[P .. "railway_station_t2"])
     local tier_two = {[P .. "steel_ingot"] = true, [P .. "coal_coke"] = true, ["@coke_oven"] = true,
         ["@alloy_furnace"] = true, ["@MV"] = true, ["@assembler"] = true,
         ["@ethanol"] = true, [P .. "ethanol_engine"] = true}
@@ -179,6 +180,7 @@ return function()
         assert(not tier_one[unavailable], unavailable)
     end
     assert(not tier_one[P .. "biofuel_locomotive"])
+    assert(not tier_one[P .. "railway_station_t2"])
     local coal_recipe = {P .. "iron_plate", P .. "iron_rod", P .. "iron_plate",
         P .. "industrial_casing", "default:furnace", P .. "industrial_casing",
         P .. "bronze_bushing", P .. "iron_gear", P .. "bronze_bushing"}
@@ -194,6 +196,14 @@ return function()
     assert(#station_crafts == 1 and station_crafts[1].method == "normal" and station_crafts[1].width == 3)
     assert(station_crafts[1].output == station)
     for i, name in ipairs(station_recipe) do assert(station_crafts[1].items[i] == name, name) end
+    local station_t2 = P .. "railway_station_t2"
+    local station_t2_recipe = {P .. "reinforced_plate", P .. "brass_tube", P .. "reinforced_plate",
+        P .. "bearing", station, P .. "steel_impeller",
+        P .. "reinforced_plate", P .. "fluid_tank", P .. "reinforced_plate"}
+    local station_t2_crafts = core.get_all_craft_recipes(station_t2)
+    assert(#station_t2_crafts == 1 and station_t2_crafts[1].method == "normal" and station_t2_crafts[1].width == 3)
+    assert(station_t2_crafts[1].output == station_t2)
+    for i, name in ipairs(station_t2_recipe) do assert(station_t2_crafts[1].items[i] == name, name) end
     local basic_components = {}
     for _, row in ipairs(recipes.forging) do basic_components[ItemStack(row.output):get_name()] = true end
     for _, row in ipairs(recipes.constructing) do

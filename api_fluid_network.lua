@@ -11,6 +11,9 @@ local retries, retry_head = {}, 1
 local serial, revision = 0, 0
 local dirty, incompatible_save = false, false
 local version = 1
+local save_key = "fluid_networks"
+local conflict_key = "fluid_networks_checkpoint_conflict"
+local checkpoint = storage:get_string(save_key)
 
 function network.register_pipe(name, spec)
     assert(not pipes[name] and fluid.integer(spec.capacity, 1, 32768)
@@ -53,17 +56,34 @@ local function watch(key)
 end
 
 local function save()
-    if incompatible_save then return end
+    if incompatible_save then return nil, "recovery_required" end
     local encoded, count = {}, 0
     for id, record in pairs(records) do
         count = count + 1
         encoded[id] = {revision = record.revision, fluid_id = record.fluid_id, amount = record.amount,
-            members = record.members, quarantined = record.quarantined or nil}
+            members = record.members, quarantined = record.quarantined or nil, intake = record.intake}
     end
-    storage:set_string("fluid_networks", core.write_json({
+    local ok, encoded_save = pcall(core.write_json, {
         version = version, serial = serial, revision = revision, count = count, networks = encoded,
-    }))
+    })
+    if not ok or not encoded_save then return nil, "checkpoint_failed" end
+    local written
+    ok, written = pcall(storage.set_string, storage, save_key, encoded_save)
+    if not ok or written == false then
+        local read_ok, observed_save = pcall(storage.get_string, storage, save_key)
+        if not read_ok or observed_save ~= encoded_save then
+            if read_ok and observed_save == checkpoint then return nil, "checkpoint_failed" end
+            incompatible_save = true
+            for _, record in pairs(records) do record.state = "recovery_required" end
+            pcall(storage.set_string, storage, conflict_key,
+                core.sha1(checkpoint) .. ":" .. core.sha1(encoded_save))
+            core.log("error", "[Luantorio] Fluid checkpoint needs reconciliation")
+            return nil, "ambiguous_checkpoint"
+        end
+    end
+    checkpoint = encoded_save
     dirty = false
+    return true
 end
 
 local function index(record)
@@ -125,12 +145,15 @@ end
 
 function network.ref(pos)
     local record = owners[hash(pos)]
-    if record and record.state == "ready" then return {kind = "network", id = record.id, revision = record.revision} end
+    if record and record.state == "ready" and not record.intake_held then
+        return {kind = "network", id = record.id, revision = record.revision}
+    end
 end
 
 function network.resolve(ref)
     local record = records[ref.id]
-    if not record or record.revision ~= ref.revision or record.state ~= "ready" then return end
+    if incompatible_save or not record or record.revision ~= ref.revision
+            or record.state ~= "ready" or record.intake_held then return end
     return {
         key = record.id .. ":" .. record.revision, rate_key = record.id,
         state = record.state, amount = record.amount,
@@ -141,6 +164,76 @@ function network.resolve(ref)
             dirty = true
         end,
     }
+end
+
+-- Debit and receipt live in the same fluid snapshot. Hold topology and all
+-- other transfers until the railway has checkpointed the matching credit.
+function network.station_intake_debit(intent)
+    local ref = {id = intent.network, revision = intent.revision}
+    local source = network.resolve(ref)
+    if not source or source.fluid_id ~= "ethanol" or source.amount ~= intent.before
+            or not fluid.integer(intent.liters, 1, source.amount) then return nil, "checkpoint_failed" end
+    local record = records[ref.id]
+    local previous, previous_dirty = record.intake, dirty
+    record.intake = {id = intent.id, station = intent.station, after = intent.before - intent.liters}
+    record.intake_held = true
+    source.write("ethanol", record.intake.after)
+    local ok, reason = save()
+    if not ok and reason == "checkpoint_failed" then
+        record.amount, record.fluid_id = intent.before, "ethanol"
+        record.intake, record.intake_held, dirty = previous, nil, previous_dirty
+    end
+    return ok, reason
+end
+
+function network.station_intake_status(intent)
+    local record = records[intent.network]
+    if incompatible_save or not record or record.quarantined or record.revision ~= intent.revision then return end
+    local receipt = record.intake
+    if receipt and receipt.id == intent.id then
+        if receipt.station ~= intent.station or receipt.after ~= intent.before - intent.liters then return end
+        if record.amount == receipt.after and record.fluid_id == (receipt.after > 0 and "ethanol" or "") then
+            return receipt.finished and "finished" or "debited"
+        end
+    elseif not record.intake_held then
+        -- With this revision still present, any persisted debit would have
+        -- its receipt. A pre-debit snapshot may also predate upstream inflow.
+        return "unchanged"
+    end
+end
+
+-- A finished source receipt can still have a live railway intent if the
+-- last railway checkpoint was rejected. Restore that hold before any
+-- map-driven network rebuild can replace the record and discard its proof.
+function network.restore_station_intakes(pending)
+    if incompatible_save then return end
+    for _, record in pairs(records) do
+        local receipt = record.intake
+        if receipt and receipt.finished and not pending[receipt.id] then
+            record.intake_held = nil
+        end
+    end
+end
+
+function network.finish_station_intake(intent)
+    if network.station_intake_status(intent) ~= "debited" then return end
+    local record = records[intent.network]
+    record.intake.finished = true
+    local ok, reason = save()
+    if not ok then record.intake.finished = nil end
+    return ok, reason
+end
+
+function network.release_station_intake(intent)
+    local record = records[intent.network]
+    if not incompatible_save and record and record.revision == intent.revision
+            and record.intake and record.intake.id == intent.id then
+        record.intake_held = nil
+        if record.state == "station_intake_pending" then
+            record.state = "unavailable"
+            for _, member in ipairs(record.members) do pending[member.key] = true end
+        end
+    end
 end
 
 local function registered_neighbor(pos, other, node, def)
@@ -172,7 +265,9 @@ function network.neighbor(pos, dir)
     local p = vector.add(pos, dir)
     local node = core.get_node_or_nil(p)
     local spec = node and pipes[node.name]
-    if spec and permits(spec, p, vector.multiply(dir, -1), node) then return network.ref(p) end
+    local record = owners[hash(p)]
+    if spec and record and record.member_types[hash(p)] == spec.family
+            and permits(spec, p, vector.multiply(dir, -1), node) then return network.ref(p) end
 end
 
 function network.get_endpoints(id)
@@ -390,6 +485,9 @@ end
 
 local function validate_plan(plan)
     if incompatible_save then return "recovery_required" end
+    for _, record in pairs(plan.old or {}) do
+        if record.intake_held then return "station_intake_pending" end
+    end
     if plan.problem then return plan.problem end
     return apportion(plan)
 end
@@ -436,7 +534,10 @@ local function commit(plan)
             end
         end
     end
-    if next(plan.old) or #plan.groups > 0 then save() end
+    if next(plan.old) or #plan.groups > 0 then
+        dirty = true
+        save()
+    end
 end
 
 function network.rebuild(pos)
@@ -488,7 +589,11 @@ function network.activate(pos, node)
 end
 
 local function restore()
-    local raw = storage:get_string("fluid_networks")
+    if storage:get_string(conflict_key) ~= "" then
+        incompatible_save = true
+        core.log("error", "[Luantorio] Fluid checkpoint held for reconciliation")
+    end
+    local raw = checkpoint
     if raw == "" then return end
     local data = core.parse_json(raw)
     if type(data) ~= "table" or data.version ~= version
@@ -509,6 +614,16 @@ local function restore()
             id = id, revision = saved.revision, fluid_id = saved.fluid_id or "", amount = saved.amount,
             members = {}, state = "unavailable", recovering = true,
         }
+        if saved.intake ~= nil then
+            local receipt = saved.intake
+            if type(receipt) ~= "table" or type(receipt.id) ~= "string" or type(receipt.station) ~= "string"
+                    or not fluid.integer(receipt.after)
+                    or (receipt.finished ~= nil and receipt.finished ~= true) then
+                incompatible_save = true
+                break
+            end
+            record.intake, record.intake_held = receipt, true
+        end
         local keys = {}
         for _, member in ipairs(saved.members) do
             if type(member) ~= "table" or not fluid.integer(member.key, 0, 281474976710655)

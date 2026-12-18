@@ -28,6 +28,7 @@ coal_locomotive_fixture = true
 disallow_empty_password = false
 default_privs = interact, shout
 EOT
+printf 'station_test_t2 = %s\n' "${STATION_TEST_T2:-false}" >> "$output/server.conf"
 printf 'enable_sound = false\nscreen_w = 850\nscreen_h = 600\nfps_max = 25\n' > "$output/client.conf"
 
 pids=()

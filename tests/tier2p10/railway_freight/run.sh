@@ -27,6 +27,7 @@ disallow_empty_password = false
 default_privs = interact, shout
 EOT
 printf 'freight_test_uncertain = %s\nfreight_test_native = %s\n' "${FREIGHT_TEST_UNCERTAIN:-false}" "${FREIGHT_TEST_NATIVE:-false}" >> "$output/server.conf"
+printf 'freight_test_station_t2 = %s\n' "${FREIGHT_TEST_STATION_T2:-false}" >> "$output/server.conf"
 printf 'enable_sound = false\nscreen_w = 1100\nscreen_h = 820\nfps_max = 25\n' > "$output/client.conf"
 
 pids=()

@@ -37,6 +37,10 @@ The offline previews cover both models. A fresh Luanti client capture used the r
 
 Task 07.2 can use the schema and JSON diagnostics directly. A useful workflow is to draft an approved pattern, run `all` in a temporary output root, review the geometry and selection overlays, and compare the actual Luanti registration before shipping assets.
 
+### Standalone railway station models
+
+The one-node Station T1 and T2 use the toolkit's geometry, material atlas, OBJ export and preview rendering through `python3 -m tools.generate_railway_station` with `--tier 1` or `--tier 2`. Their standalone Lua registration supplies the collision and selection boxes. The T2 atlas and inventory icon are generated from the same model, with the rear coal inlet and local +X Ethanol connector inside the one-node bounds. Run each tier with `--check` to validate and compare the installed files. [Station T2 model and native verification](../../tests/tier2p10/railway_station_t2/README.md)
+
 ## 19. Luantorio Multiblock Modeler Codex skill
 
 Task 07.2 adds the repository skill

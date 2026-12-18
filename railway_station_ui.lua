@@ -30,6 +30,15 @@ return function(station)
         incompatible_fuel = S("This train does not use station coal"),
         coal_empty = S("The coal bunker is empty"),
         tank_full = S("No room for another Coal Lump in the locomotive"),
+        ethanol_empty = S("The station Ethanol tank is empty"),
+        ethanol_tank_full = S("The locomotive Ethanol tank is full"),
+        station_intake_pending = S("Station Ethanol transfer needs reconciliation"),
+        select_ethanol_train = S("Select a nearby stopped Biofuel Locomotive"),
+        not_enough_ethanol = S("The station needs at least 5 L of Ethanol to fill a canister"),
+        missing_ethanol_canister = S("Put an ordinary Empty Fuel Canister in your inventory"),
+        ethanol_return_space = S("Make room in your inventory for an Ethanol Canister"),
+        recover_ethanol_first = S("Recover the full canisters first"),
+        fuel_changed = S("The fuel balance changed"),
     }
 
     local function describe(code)
@@ -38,16 +47,27 @@ return function(station)
 
     local valid_name = dofile(core.get_modpath("luantorio") .. "/railway_names.lua")
 
-    local function show(player, s, token, message)
+    local function show(player, s, session, message)
         local state = station.snapshot(s)
-        local title = station.title
+        local title = state.title
         local esc = core.formspec_escape
         local driver = state.consist and S("Train @1", state.consist:match("^train_(%d+)_") or state.consist)
+        if session.discard then
+            core.show_formspec(player:get_player_name(), prefix .. session.token, table.concat({
+                "formspec_version[6]size[10.5,3]",
+                "label[0.4,0.65;" .. esc(S("Discard @1 L of Ethanol?", ("%.15g"):format(session.discard.liters))) .. "]",
+                "button[0.4,1.5;3.1,0.7;confirm_discard;" .. esc(S("Confirm disposal")) .. "]",
+                "button[3.75,1.5;2.4,0.7;cancel_discard;" .. esc(S("Cancel")) .. "]",
+            }))
+            return
+        end
+        local ethanol = state.tier == 2
+        local shift = ethanol and 2.45 or 0
         local text = {
-            "formspec_version[6]size[10.5,10.65]",
+            "formspec_version[6]size[10.5," .. (10.65 + shift) .. "]",
             "label[0.4,0.4;" .. esc(title) .. "]",
             "field[0.4,1.02;7.1,0.7;station_name;" .. esc(S("Station name")) .. ";"
-                .. esc(state.name == station.default_name and title or state.name) .. "]",
+                .. esc(state.name == state.default_name and title or state.name) .. "]",
             "field_close_on_enter[station_name;false]",
             "button[7.7,1.02;2.4,0.7;rename;" .. esc(S("Rename")) .. "]",
             "label[0.4,2.01;" .. esc(state.connected and S("Connected") or describe(state.reason)) .. "]",
@@ -60,11 +80,33 @@ return function(station)
             "button[2.95,3.85;2.4,0.7;recover;" .. esc(S("Recover coal")) .. "]",
             "button[5.5,3.85;4.6,0.7;toggle;" .. esc(state.enabled and S("Automatic refueling enabled")
                 or S("Automatic refueling disabled")) .. "]",
-            "label[0.4,4.93;" .. esc(message or "") .. "]",
-            "list[current_player;main;0.4,5.53;8,1;]",
-            "list[current_player;main;0.4,6.8;8,3;8]",
+            "label[0.4," .. (4.93 + shift) .. ";" .. esc(message or "") .. "]",
+            "list[current_player;main;0.4," .. (5.53 + shift) .. ";8,1;]",
+            "list[current_player;main;0.4," .. (6.8 + shift) .. ";8,3;8]",
         }
-        core.show_formspec(player:get_player_name(), prefix .. token, table.concat(text))
+        if ethanol then
+            local rows, selected = {}, 0
+            session.trains = station.nearby(s, player)
+            for i, target in ipairs(session.trains) do
+                rows[i] = esc(S("Train @1", target.train:match("^train_(%d+)_") or target.train))
+                if target.id == session.selected then selected = i end
+            end
+            text[#text + 1] = "label[0.4,4.9;" .. esc(S("Ethanol @1 / @2 L",
+                ("%.15g"):format(state.ethanol), state.ethanol_capacity)) .. "]"
+            if state.ethanol_pending then
+                text[#text + 1] = "label[4.4,4.9;" .. esc(describe("station_intake_pending")) .. "]"
+            else
+                text[#text + 1] = "button[7.25,4.65;2.85,0.65;fill_canister;" .. esc(S("Fill canister")) .. "]"
+                if state.discardable then
+                    text[#text + 1] = "button[7.25,5.48;2.85,0.65;discard_ethanol;" .. esc(S("Discard fuel")) .. "]"
+                end
+                text[#text + 1] = "label[0.4,5.45;" .. esc(S("Nearby stopped locomotives")) .. "]"
+                text[#text + 1] = "textlist[0.4,5.75;3.9,1.35;ethanol_train;" .. table.concat(rows, ",")
+                    .. ";" .. selected .. ";false]"
+                text[#text + 1] = "button[4.5,5.75;2.5,0.65;ethanol_transfer;" .. esc(S("Transfer fuel")) .. "]"
+            end
+        end
+        core.show_formspec(player:get_player_name(), prefix .. session.token, table.concat(text))
     end
 
     core.register_on_player_receive_fields(function(player, formname, fields)
@@ -80,7 +122,26 @@ return function(station)
             return true
         end
         local ok, reason, message
-        if fields.timetables then
+        if session.discard then
+            if fields.confirm_discard then ok, reason = station.discard(s, player, session.discard)
+            elseif not fields.cancel_discard then return true end
+            session.discard = nil
+        elseif fields.ethanol_train then
+            local event = core.explode_textlist_event(fields.ethanol_train)
+            local target = session.trains and session.trains[event.index or 0]
+            if target then session.selected = target.id end
+        elseif fields.fill_canister then
+            ok, reason = station.fill_canister(s, player)
+        elseif fields.ethanol_transfer then
+            local target
+            for _, candidate in ipairs(session.trains or {}) do
+                if candidate.id == session.selected then target = candidate; break end
+            end
+            ok, reason = station.handoff(s, player, target)
+        elseif fields.discard_ethanol then
+            ok, reason = station.discard(s, player)
+            session.discard = ok
+        elseif fields.timetables then
             sessions[name] = nil
             luantorio.railway.open_timetable_editor(player)
             return true
@@ -96,7 +157,7 @@ return function(station)
         elseif fields.deposit or fields.recover then
             ok, reason = station.exchange(s, player, fields.recover ~= nil)
         end
-        show(player, s, session.token, message or (not ok and reason and describe(reason)))
+        show(player, s, session, message or (not ok and reason and describe(reason)))
         return true
     end)
     core.register_on_leaveplayer(function(player) sessions[player:get_player_name()] = nil end)
@@ -110,7 +171,7 @@ return function(station)
         end
         local token = core.sha1(SecureRandom():next_bytes(16)):sub(1, 24)
         sessions[player:get_player_name()] = {id = s.id, pos = vector.copy(pos), revision = s.revision, token = token}
-        show(player, s, token)
+        show(player, s, sessions[player:get_player_name()])
     end
 
     return {open = open, describe = describe}

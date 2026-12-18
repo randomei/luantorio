@@ -4,12 +4,36 @@ return function(api, env)
     local S = core.get_translator("luantorio")
     local loading, routes = luantorio.maploading, env.routes
     local records, groups = env.records, env.groups
-    local node_name, item = "luantorio:railway_station_t1", "default:coal_lump"
-    local default_name = "Railway Station T1"
+    local item = "default:coal_lump"
+    local types = {
+        {node = "luantorio:railway_station_t1", name = "Railway Station T1", title = S("Railway Station T1")},
+        {node = "luantorio:railway_station_t2", name = "Railway Station T2", title = S("Railway Station T2")},
+    }
+    local ethanol_unit, ethanol_capacity = 400, 200
+    local ethanol_limit = ethanol_unit * ethanol_capacity
+    local biofuel = "luantorio:biofuel_locomotive"
+    local fluid, network = luantorio.fluids, luantorio.fluid_network
     local capacity, rate, reach = 99, 4, 6
     local by_position, by_rail = {}, {}
     local queue, pending, claims, waiting, busy = {}, {}, {}, {}, {}
     local stations = {}
+    local audit, audit_index, audit_cursor = {}, {}, 0
+
+    local function watch(s)
+        if s.tier == 2 and not audit_index[s.id] then
+            audit[#audit + 1] = s.id
+            audit_index[s.id] = #audit
+        end
+    end
+
+    local function unwatch(id)
+        local i = audit_index[id]
+        if not i then return end
+        local last = table.remove(audit)
+        if i <= #audit then audit[i], audit_index[last] = last, i end
+        audit_index[id] = nil
+        if i <= audit_cursor then audit_cursor = audit_cursor - 1 end
+    end
 
     local function hash(pos)
         return core.hash_node_position(pos)
@@ -17,6 +41,11 @@ return function(api, env)
 
     local function rear(s)
         return core.facedir_to_dir(s.param2)
+    end
+
+    local function right(s)
+        local back = rear(s)
+        return vector.new(back.z, 0, -back.x)
     end
 
     local function marker(s)
@@ -35,17 +64,34 @@ return function(api, env)
             by_rail[rail][s.id] = true
         else
             if by_position[key] == s.id then by_position[key] = nil end
-            by_rail[rail][s.id] = nil
-            if not next(by_rail[rail]) then by_rail[rail] = nil end
+            if by_rail[rail] then
+                by_rail[rail][s.id] = nil
+                if not next(by_rail[rail]) then by_rail[rail] = nil end
+            end
         end
+    end
+
+    local function same_placement(s, node)
+        return node.name == types[s.tier].node and core.get_meta(s.pos):get_string("railway_station_id") == s.id
+    end
+
+    local function valid_intake(s, intent)
+        return type(intent) == "table" and intent.station == s.id
+            and type(intent.id) == "string" and intent.id:match("^intake_%d+_%x+$")
+            and type(intent.network) == "string" and intent.network:match("^fluid_net_%d+$")
+            and fluid.integer(intent.revision, 1) and fluid.integer(intent.liters, 1, 2)
+            and fluid.integer(intent.before, intent.liters) and fluid.integer(intent.station_before, 0, ethanol_limit)
+            and intent.station_before + intent.liters * ethanol_unit <= ethanol_limit
+            and (intent.station_before + intent.liters * ethanol_unit < ethanol_limit or s.ethanol_credit == 0)
+            and (intent.credited == nil or intent.credited == true)
+            and s.ethanol == intent.station_before + (intent.credited and intent.liters * ethanol_unit or 0)
     end
 
     local function live(s, read)
         if by_position[hash(s.pos)] ~= s.id or records[s.id] ~= s then return nil, "station_missing" end
         local node, reason = read(s.pos)
         if not node then return nil, reason end
-        if node.name ~= node_name or node.param2 ~= s.param2
-                or core.get_meta(s.pos):get_string("railway_station_id") ~= s.id then
+        if not same_placement(s, node) or node.param2 ~= s.param2 then
             return nil, "station_missing"
         end
         return node
@@ -191,8 +237,9 @@ return function(api, env)
     end
 
     function stations.restore()
+        local pending_intakes = {}
         for id, s in pairs(records) do
-            if not ordinal(id) or type(s) ~= "table" or s.id ~= id or s.tier ~= 1
+            if not ordinal(id) or type(s) ~= "table" or s.id ~= id or not types[s.tier]
                     or type(s.owner) ~= "string" or s.owner == "" or type(s.name) ~= "string" or #s.name > 96
                     or type(s.enabled) ~= "boolean" or not loading.valid_position(s.pos)
                     or type(s.coal) ~= "number" or s.coal % 1 ~= 0 or s.coal < 0 or s.coal > capacity
@@ -201,12 +248,27 @@ return function(api, env)
                     or not loading.valid_position(marker(s)) then
                 return nil, "invalid_station_store"
             end
+            if s.tier == 2 then
+                if not luantorio.fluids.integer(s.ethanol, 0, ethanol_limit)
+                        or type(s.ethanol_credit) ~= "number"
+                        or not (s.ethanol_credit >= 0 and s.ethanol_credit < 1)
+                        or (s.ethanol == ethanol_limit and s.ethanol_credit > 0)
+                        or (s.intake ~= nil and not valid_intake(s, s.intake)) then
+                    return nil, "invalid_station_store"
+                end
+                watch(s)
+                if s.intake then
+                    if pending_intakes[s.intake.id] then return nil, "invalid_station_store" end
+                    pending_intakes[s.intake.id] = true
+                end
+            end
             local previous = at(s.pos)
             if not previous or ordinal(id) > ordinal(previous.id) then
                 if previous then index(previous, false) end
                 index(s, true)
             end
         end
+        network.restore_station_intakes(pending_intakes)
         local ids = {}
         for id, g in pairs(groups) do
             if valid_arrival(g.station_arrival) then ids[#ids + 1] = id else g.station_arrival = nil end
@@ -238,7 +300,13 @@ return function(api, env)
         if blocked and not current(blocked) then blocked = nil end
         return {id = s.id, owner = s.owner, name = s.name, tier = s.tier, pos = vector.copy(s.pos),
             param2 = s.param2, rail = marker(s), connected = connected == true, reason = reason,
-            coal = s.coal, capacity = capacity, enabled = s.enabled,
+            coal = s.coal, capacity = capacity, enabled = s.enabled, title = types[s.tier].title,
+            default_name = types[s.tier].name,
+            ethanol = s.tier == 2 and (s.ethanol + s.ethanol_credit) / ethanol_unit or nil,
+            ethanol_capacity = s.tier == 2 and ethanol_capacity or nil,
+            ethanol_pending = s.intake ~= nil,
+            discardable = s.tier == 2 and (s.ethanol > 0 or s.ethanol_credit > 0)
+                and s.ethanol < luantorio.fluid_containers.get("ethanol_canister").capacity * ethanol_unit,
             consist = entry and entry.id, service = entry and entry.status or blocked and blocked.status or "idle"}
     end
 
@@ -359,14 +427,122 @@ return function(api, env)
         return entry, entry.status
     end
 
+    local function ethanol_room(v, prop)
+        return prop.capacity - v.fuel - v.fuel_credit
+    end
+
+    local function move_ethanol(s, v, prop, budget)
+        -- Transfer whole units and a separately calculated fraction. Adding
+        -- the two before splitting would lose precision at large balances.
+        local amount = math.min(s.ethanol, prop.capacity - v.fuel - math.ceil(v.fuel_credit), math.floor(budget))
+        local credit = math.min(s.ethanol_credit + (s.ethanol - amount),
+            prop.capacity - v.fuel - amount - v.fuel_credit, budget - amount)
+        if amount == 0 and credit <= 0 then return nil, "tank_full" end
+        local before, before_credit, fuel, fuel_credit = s.ethanol, s.ethanol_credit, v.fuel, v.fuel_credit
+        local carry = math.ceil(credit - before_credit)
+        local add = math.floor(fuel_credit + credit)
+        s.ethanol, s.ethanol_credit = before - amount - carry, (before_credit + carry) - credit
+        if s.ethanol_credit >= 1 then
+            s.ethanol, s.ethanol_credit = s.ethanol + 1, s.ethanol_credit - 1
+        end
+        v.fuel, v.fuel_credit = fuel + amount + add, fuel_credit + credit - add
+        busy[s.id] = true
+        local ok, reason = env.commit()
+        if not ok then
+            s.ethanol, s.ethanol_credit, v.fuel, v.fuel_credit = before, before_credit, fuel, fuel_credit
+        end
+        busy[s.id] = nil
+        return ok, reason, amount + credit
+    end
+
+    -- The source receipt is definitive for whether the pending debit happened.
+    -- Recovery only finalizes or cancels that debit, never initiates it again.
+    local function settle_intake(s)
+        local intent = s.intake
+        local state = network.station_intake_status(intent)
+        if not intent.credited and (state == "debited" or state == "finished") then
+            s.ethanol, intent.credited = s.ethanol + intent.liters * ethanol_unit, true
+            local ok, reason = env.commit()
+            if not ok then
+                s.ethanol, intent.credited = intent.station_before, nil
+                return nil, reason
+            end
+        end
+        if intent.credited and state == "debited" then
+            local ok, reason = network.finish_station_intake(intent)
+            if not ok then return nil, reason end
+            state = "finished"
+        end
+        if (intent.credited and state ~= "finished") or (not intent.credited and state ~= "unchanged") then
+            return nil, "station_intake_pending"
+        end
+        s.intake = nil
+        local ok, reason = env.commit()
+        if not ok then s.intake = intent; return nil, reason end
+        if intent.credited then network.release_station_intake(intent) end
+        return true
+    end
+
+    local function intake_space(pos, target)
+        if type(target) ~= "table" then return end
+        local s = at(pos)
+        if not s or s.id ~= target.id or s.revision ~= target.revision or s.tier ~= 2 or s.intake
+                or busy[s.id] or env.failure() or env.inventory.is_busy(s.owner)
+                or not live(s, routes.read) or not env.authorized(pos, s.owner, offline(s)) then return end
+        local free = math.floor((ethanol_limit - s.ethanol - math.ceil(s.ethanol_credit)) / ethanol_unit)
+        return {key = s.id, state = "ready", direction = "fluid_input", fluid_id = "ethanol",
+            filter = "ethanol", capacity = ethanol_capacity, amount = ethanol_capacity - free,
+            max_input = rate, max_output = 0}
+    end
+
+    local function intake(pos, source, target, liters)
+        if type(source) ~= "table" or not fluid.integer(liters, 1, 2) then return 0 end
+        local room = intake_space(pos, target)
+        if not room or liters > room.capacity - room.amount then return 0 end
+        local s = at(pos)
+        local dir = right(s)
+        local pipe = vector.add(pos, dir)
+        local adjacent = network.neighbor(pos, dir)
+        if not adjacent or source.kind ~= "network" or source.id ~= adjacent.id
+                or source.revision ~= adjacent.revision or not env.authorized(pipe, s.owner, offline(s)) then return 0 end
+        local resource = network.resolve(source)
+        if not resource or resource.fluid_id ~= "ethanol" or resource.amount < liters then return 0 end
+        local id = env.allocate("intake")
+        if not id then return 0 end
+        local intent = {id = id, station = s.id, network = source.id, revision = source.revision,
+            before = resource.amount, station_before = s.ethanol, liters = liters}
+        s.intake = intent
+        if not env.commit() then s.intake = nil; return 0 end
+        local ok, reason = network.station_intake_debit(intent)
+        if ok or reason == "checkpoint_failed" then settle_intake(s) end
+        return ok and liters or 0
+    end
+
+    fluid.register_endpoint(types[2].node, {
+        faces = function(_, node) return {fluid.face(node, "right")} end,
+        max_transfer = rate, intake_space = intake_space, commit_intake = intake,
+        requests = function(pos)
+            local s = at(pos)
+            if not s or s.tier ~= 2 then return {} end
+            local source = network.neighbor(pos, right(s))
+            if not source then return {} end
+            return {{source = source, target = {id = s.id, revision = s.revision}, limit = rate}}
+        end,
+    })
+
     local function refuel(entry, s, g, now)
         local v, prop = env.propulsion(g)
+        local ethanol = v and v.type == biofuel and s.tier == 2
         local supply = v and env.definitions[v.type].solid_fuel
-        local room = supply and math.floor(env.fuel_space(prop, v) / supply.units_per_item) or 0
+        local coal = supply and supply.item == item and v.type == "luantorio:coal_locomotive"
+        local room = ethanol and ethanol_room(v, prop)
+            or coal and math.floor(env.fuel_space(prop, v) / supply.units_per_item) or 0
         local reason = not s.enabled and "refueling_disabled"
-            or (not supply or supply.item ~= item or v.type ~= "luantorio:coal_locomotive") and "incompatible_fuel"
-            or s.coal == 0 and "coal_empty"
-            or room == 0 and "tank_full"
+            or (not ethanol and not coal) and "incompatible_fuel"
+            or s.intake and "station_intake_pending"
+            or ethanol and s.ethanol == 0 and s.ethanol_credit == 0 and "ethanol_empty"
+            or coal and s.coal == 0 and "coal_empty"
+            or room <= 0 and (ethanol and "ethanol_tank_full" or "tank_full")
             or env.inventory.is_busy(s.owner) and "inventory_conflict"
             or busy[s.id] and "station_busy"
         if reason then
@@ -376,7 +552,16 @@ return function(api, env)
 
         local elapsed = entry.last and math.min(now - entry.last, .25) or 0
         entry.last = now
-        entry.credit = entry.credit + elapsed * rate
+        entry.credit = entry.credit + elapsed * rate * (ethanol and ethanol_unit or 1)
+        if ethanol then
+            if entry.credit < 1 and entry.credit < room
+                    and entry.credit < s.ethanol + s.ethanol_credit then return "refueling" end
+            if entry.credit <= 0 then return "refueling" end
+            local ok, denied, moved = move_ethanol(s, v, prop, entry.credit)
+            entry.credit = ok and math.min(1, math.max(0, entry.credit - moved)) or 0
+            if not ok then entry.last = nil end
+            return ok and "refueling" or denied
+        end
         local amount = math.min(s.coal, room, math.floor(entry.credit + 1e-9))
         if amount == 0 then return "refueling" end
 
@@ -395,7 +580,37 @@ return function(api, env)
         return ok and "refueling" or reason
     end
 
+    local function audit_placements()
+        local started = core.get_us_time()
+        for _ = 1, math.min(16, #audit) do
+            if env.failure() or #audit == 0 then break end
+            audit_cursor = audit_cursor % #audit + 1
+            local s = records[audit[audit_cursor]]
+            if s.intake then settle_intake(s) end
+            local node = routes.read(s.pos)
+            local placed = node and same_placement(s, node)
+            if placed and at(s.pos) ~= s then
+                local indexed = at(s.pos)
+                if indexed then index(indexed, false) end
+                index(s, true)
+            end
+            if not s.intake and node and not placed and not busy[s.id]
+                    and not env.inventory.is_busy(s.owner) then
+                records[s.id] = nil
+                if env.commit() then
+                    if claims[s.id] then release(claims[s.id]) end
+                    index(s, false)
+                    unwatch(s.id)
+                else
+                    records[s.id] = s
+                end
+            end
+            if core.get_us_time() - started > 4000 then break end
+        end
+    end
+
     function stations.step(now)
+        audit_placements()
         local started = core.get_us_time()
         for _ = 1, math.min(16, #queue) do
             if env.failure() then break end
@@ -445,18 +660,19 @@ return function(api, env)
         queue, pending = {}, {}
     end
 
-    local function create(pos, player)
+    local function create(pos, player, tier)
         local owner = env.actor({player = player})
         local node = routes.read(pos)
         local meta = core.get_meta(pos)
-        if env.failure() or not owner or not node or node.name ~= node_name or node.param2 > 3
+        if env.failure() or not owner or not node or node.name ~= types[tier].node or node.param2 > 3
                 or meta:get_string("railway_station_id") ~= "" or not env.authorized(pos, owner, false) then
             return nil, env.failure() or "access_denied"
         end
         local id = env.allocate("station")
         if not id then return nil, "station_limit" end
-        local s = {id = id, pos = vector.copy(pos), param2 = node.param2, tier = 1, revision = 1,
-            owner = owner, name = default_name, coal = 0, enabled = true}
+        local s = {id = id, pos = vector.copy(pos), param2 = node.param2, tier = tier, revision = 1,
+            owner = owner, name = types[tier].name, coal = 0, enabled = true}
+        if tier == 2 then s.ethanol, s.ethanol_credit = 0, 0 end
         if not loading.valid_position(marker(s)) then return nil, "invalid_position" end
         local previous = at(pos)
         records[id] = s
@@ -466,6 +682,7 @@ return function(api, env)
         meta:set_string("railway_station_id", id)
         meta:mark_as_private("railway_station_id")
         index(s, true)
+        watch(s)
         return true
     end
 
@@ -473,7 +690,7 @@ return function(api, env)
         local s = at(pos)
         local node, reason = access(s, player)
         if not node then return nil, reason end
-        if busy[s.id] then return nil, "station_busy" end
+        if busy[s.id] or s.intake then return nil, "station_busy" end
         local rotated = table.copy(s)
         rotated.param2, rotated.revision = (s.param2 + 1) % 4, s.revision + 1
         if not loading.valid_position(marker(rotated)) then return nil, "invalid_position" end
@@ -493,6 +710,7 @@ return function(api, env)
         node.param2 = rotated.param2
         core.swap_node(pos, node)
         luantorio.conveyor.update_adjacent(pos)
+        if s.tier == 2 then luantorio.fluid_transfer.touch(pos) end
         return true
     end
 
@@ -504,10 +722,10 @@ return function(api, env)
         local token = digging[hash(pos)]
         if token and token.player == player then
             local node = routes.read(pos)
-            return node and node.name == node_name and node.param2 == token.station.param2
-                and core.get_meta(pos):get_string("railway_station_id") == token.station.id
+            return node and node.param2 == token.station.param2 and same_placement(token.station, node)
         end
-        return access(s, player) and s.coal == 0 and not busy[s.id] and not env.inventory.is_busy(s.owner)
+        return access(s, player) and s.coal == 0 and (s.ethanol or 0) == 0 and (s.ethanol_credit or 0) == 0
+            and not s.intake and not busy[s.id] and not env.inventory.is_busy(s.owner)
     end
 
     local function dig(pos, node, player)
@@ -526,6 +744,8 @@ return function(api, env)
             records[s.id] = s
             index(s, true)
             env.commit()
+        else
+            unwatch(s.id)
         end
         return removed
     end
@@ -534,7 +754,8 @@ return function(api, env)
         if env.failure() or name ~= item or type(count) ~= "number" or count % 1 ~= 0 or count < 1
                 or not source or not loading.valid_position(source) then return count end
         local s = at(pos)
-        if not s or node.param2 ~= s.param2 or busy[s.id] or env.inventory.is_busy(s.owner)
+        if not s or node.name ~= types[s.tier].node or node.param2 ~= s.param2
+                or busy[s.id] or s.intake or env.inventory.is_busy(s.owner)
                 or not vector.equals(source, vector.add(pos, rear(s))) or not routes.read(source)
                 or not live(s, routes.read) then return count end
         local unattended = offline(s)
@@ -620,6 +841,106 @@ return function(api, env)
         return ok, reason
     end
 
+    local function ethanol_access(s, player)
+        local node, reason = access(s, player)
+        if not node then return nil, reason end
+        if s.tier ~= 2 then return nil, "incompatible_fuel" end
+        if s.intake then return nil, "station_intake_pending" end
+        if busy[s.id] or env.inventory.is_busy(s.owner) then return nil, "station_busy" end
+        return true
+    end
+
+    local function nearby_train(s, player, id, generation)
+        local v, g = env.lookup(id)
+        if not v or v.type ~= biofuel or g.owner ~= s.owner then return nil, "incompatible_fuel" end
+        local pose = env.pose(v, g)
+        if not pose or vector.distance(pose.position, s.pos) > reach then return nil, "out_of_reach" end
+        local ok, reason = api.check_vehicle_access(id, {player = player, generation = generation}, reach, true)
+        if not ok then return nil, reason end
+        return v, env.definitions[v.type].propulsion
+    end
+
+    local function nearby(s, player)
+        local result = {}
+        if not ethanol_access(s, player) then return result end
+        for id, g in pairs(groups) do
+            if g.owner == s.owner and env.stationary(g) then
+                local v = env.propulsion(g)
+                if v and nearby_train(s, player, v.id, g.generation) then
+                    result[#result + 1] = {id = v.id, generation = g.generation, train = id}
+                end
+            end
+        end
+        table.sort(result, function(a, b) return a.train < b.train end)
+        return result
+    end
+
+    local function handoff(s, player, target)
+        local ok, reason = ethanol_access(s, player)
+        if not ok then return nil, reason end
+        if s.ethanol == 0 and s.ethanol_credit == 0 then return nil, "ethanol_empty" end
+        if not target then return nil, "select_ethanol_train" end
+        local v, prop = nearby_train(s, player, target.id, target.generation)
+        if not v then return nil, prop end
+        return move_ethanol(s, v, prop, ethanol_limit)
+    end
+
+    local function fill_canister(s, player)
+        local ok, reason = ethanol_access(s, player)
+        if not ok then return nil, reason end
+        local containers = luantorio.fluid_containers
+        local canister = containers.get("ethanol_canister")
+        local units = canister.capacity * ethanol_unit
+        if s.ethanol < units then return nil, "not_enough_ethanol" end
+        local inv = player:get_inventory()
+        local source
+        for i = 1, math.min(256, inv:get_size("main")) do
+            local stack = inv:get_stack("main", i)
+            if stack:get_name() == canister.empty and luantorio.storage.is_plain_stack(stack)
+                    and (not source or stack:get_count() < source.before:get_count()) then
+                source = {list = "main", index = i, before = stack, after = ItemStack(stack)}
+                if stack:get_count() == 1 then break end
+            end
+        end
+        if not source then return nil, "missing_ethanol_canister" end
+        source.after:take_item(1)
+        local changes = {source}
+        if not containers.plan_return(inv, changes, ItemStack(canister.filled), source) then
+            return nil, "ethanol_return_space"
+        end
+        local before, credit = s.ethanol, s.ethanol_credit
+        local context = {station = s.id, generation = s.revision, placement = s.pos,
+            fuel_before = before, fuel_after = before - units, fuel_credit = credit}
+        busy[s.id] = true
+        ok, reason = env.inventory.commit(player, inv, changes, context, "station_recover_ethanol", function()
+            local valid, denied = access(s, player)
+            if not valid then return nil, denied end
+            if s.intake or s.ethanol ~= before or s.ethanol_credit ~= credit then return nil, "fuel_changed" end
+            s.ethanol = before - units
+            local saved, failure = env.commit()
+            if not saved then s.ethanol = before end
+            return saved, failure
+        end)
+        busy[s.id] = nil
+        return ok, reason
+    end
+
+    local function discard(s, player, expected)
+        local ok, reason = ethanol_access(s, player)
+        if not ok then return nil, reason end
+        local units, credit = s.ethanol, s.ethanol_credit
+        if expected and (expected.units ~= units or expected.credit ~= credit) then return nil, "fuel_changed" end
+        if units == 0 and credit == 0 then return nil, "ethanol_empty" end
+        if units >= luantorio.fluid_containers.get("ethanol_canister").capacity * ethanol_unit then
+            return nil, "recover_ethanol_first"
+        end
+        if not expected then return {units = units, credit = credit, liters = (units + credit) / ethanol_unit} end
+        s.ethanol, s.ethanol_credit = 0, 0
+        ok, reason = env.commit()
+        if not ok then s.ethanol, s.ethanol_credit = units, credit end
+        return ok, reason
+    end
+
     -- A station rail and its adjacent continuation can depend on support up
     -- to two nodes below the marker. Invalidate only the nearby contenders.
     local adjacent = {{0, 0}, {-1, 0}, {1, 0}, {0, -1}, {0, 1}}
@@ -644,16 +965,17 @@ return function(api, env)
 
     local modpath = core.get_modpath("luantorio")
     local controls = {
-        node_name = node_name, default_name = default_name, title = S("Railway Station T1"),
         access = access, at = at, place = create, dig = dig,
         can_dig = can_dig, automate = automate, snapshot = snapshot, configure = configure, exchange = exchange,
+        nearby = nearby, handoff = handoff, fill_canister = fill_canister, discard = discard,
         destroyed = function(pos)
             local s = at(pos)
             if s and claims[s.id] then release(claims[s.id]) end
         end,
     }
     controls.ui = dofile(modpath .. "/railway_station_ui.lua")(controls)
-    dofile(modpath .. "/railway_station_t1.lua")(controls)
+    local register = dofile(modpath .. "/railway_station_t1.lua")
+    for tier, def in ipairs(types) do register(controls, def, tier) end
     api.describe_station_error = controls.ui.describe
     return stations
 end

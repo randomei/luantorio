@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 0 | Primitive Industry | Solid-fuel Forge, bulk storage and basic components |
 | 1 | Electrification | LV generation and processing, passive conveyor logistics, Coal Locomotive, Minecart T1, Passenger Minecart, Railway Station T1 with integrated coal refueling |
-| 2 | Heavy Industry | MV generation, multiblock production, advanced metallurgy, T2 transport, portable tools, automated excavation, finite-fertility farming, renewable Ethanol for T2 tools, Biofuel Locomotive, Minecart T2, planned Railway Station T2 |
+| 2 | Heavy Industry | MV generation, multiblock production, advanced metallurgy, T2 transport, portable tools, automated excavation, finite-fertility farming, renewable Ethanol for T2 tools, Biofuel Locomotive, Minecart T2, Railway Station T2 |
 | 3 | Petrochemical Industry | Future planning, including battery production and survival access to T3 tools and the Charging Station |
 | 4 | Atomic Industry | Future planning |
 | 5 | Space Age | Future planning |
@@ -25,9 +25,9 @@ Both locomotives can haul mixed consists of freight and passenger wagons on shar
 | Minecart Unloader | 1 | Registered, recipe pending |
 | Biofuel Locomotive | 2 | Available |
 | Minecart T2 | 2 | Available |
-| Railway Station T2 with integrated coal and Ethanol refueling | 2 | Planned |
+| Railway Station T2 with integrated coal and Ethanol refueling | 2 | Available |
 
-Station T1 connects automatically to its adjacent front rail and supplies Coal during a dwell without electricity. Named stations provide stops for Single Journey, Repeat Timetable and Shuttle. Each stop can wait for time, full cargo, empty cargo, a fuel target or an owner's departure command. Minecart Loaders and Unloaders automate freight transfer during station service. Their proposed crafting components are absent from the current item registry. Station T2 will supply Ethanol. [Station design](docs/architecture/railway.md#stations) · [Timetable verification](tests/tier2p10/railway_timetables/README.md)
+Station T1 connects automatically to its adjacent front rail and supplies Coal during a dwell without electricity. Station T2 additionally receives Ethanol by pipe, holds 200 L and refuels Biofuel Locomotives directly during station service. Named stations provide stops for Single Journey, Repeat Timetable and Shuttle. Each stop can wait for time, full cargo, empty cargo, a fuel target or an owner's departure command. Minecart Loaders and Unloaders automate freight transfer during station service. Their proposed crafting components are absent from the current item registry. [Station design](docs/architecture/railway.md#stations) · [Station T2 verification](tests/tier2p10/railway_station_t2/README.md) · [Timetable verification](tests/tier2p10/railway_timetables/README.md)
 
 ## Railway development
 
@@ -42,7 +42,7 @@ Station T1 connects automatically to its adjacent front rail and supplies Coal d
 | [10.1i.1](Task%2010.1i.1.md) | Railway Station T1 and station infrastructure | Implemented |
 | [10.1i.2](Task%2010.1i.2.md) | Timetable System and Automatic Dispatch | Implemented |
 | [10.1i.3](Task%2010.1i.3.md) | Minecart Loader and Minecart Unloader | [Runtime verified](tests/tier2p10/railway_freight/README.md), recipes pending |
-| 10.1i.4 | Railway Station T2 and Ethanol refueling | Planned |
+| [10.1i.4](Task%2010.1i.4.md) | Railway Station T2 and Ethanol refueling | [Implemented and runtime-verified](tests/tier2p10/railway_station_t2/README.md) |
 | 10.1i.5 | Automated Railway Integration and Balancing | Planned |
 | 10.1j | Railway Integration and Acceptance | Planned |
 | 10.2 | Technology Progression Audit | Planned |
